@@ -25,8 +25,8 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 
 | # | Phase | Status |
 |---|---|---|
-| v2-1 | **Design foundation:** design skills in `.claude/skills/` (git-ignored), [`PRODUCT.md`](../PRODUCT.md), [`DESIGN.md`](../DESIGN.md) (the "Pre-dawn" direction), and the [UX audit of the current app](ux-audit-current-app-2026-11-30.md) | 🔍 in review (2026-11-30) |
-| v2-1b | Fix the audit's shared-logic findings (FLOW-01 swapped session, FORM-01 unanswered check-in, COPY-01/02) in the Python coaching code | ⏳ next |
+| v2-1 | **Design foundation:** design skills in `.claude/skills/` (git-ignored), [`PRODUCT.md`](../PRODUCT.md), [`DESIGN.md`](../DESIGN.md) (the "Pre-dawn" direction), and the [UX audit of the current app](ux-audit-current-app-2026-11-30.md) | ✅ 2026-11-30 |
+| v2-1b | Fix the audit's shared-logic findings: FLOW-01 (swapped session), FORM-01 (check-in starts unanswered), COPY-01 (plan said once), COPY-02 (gym titles without filler, "Long run (Fri or Sat)") | ✅ 2026-11-30, local; not yet deployed to the cloud |
 | v2-2 | **New phone-first app:** a React + Vite + TS + Tailwind PWA and a JSON API over the existing services, served from the same Cloud Run service behind IAP. Screens: Today · Plan · Progress · Coach. Streamlit stays until parity. | ⏳ |
 | v2-3 | **Adaptive engine** (pure, tested): training load (descriptive), your own paces and a predicted race time, plan-change *proposals* with reasons (approve → calendar), check-ins that close the loop | ⏳ (can run alongside v2-2) |
 | v2-4 | Web Push notifications for the 05:30 brief and the 17:30 check-in (Android) | ⏳ |

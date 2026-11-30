@@ -33,7 +33,7 @@ from coach.ui import components as ui
 from coach.ui import format as fmt
 from coach.week_plan import WeekPlanView, build_week_plan, scheduled_session
 from coach.weekly_review import build_weekly_review, session_text
-from coach.workout_analysis import analyze_workout
+from coach.workout_analysis import analyze_workout, session_family, session_short
 
 ICONS = {"run": "🏃", "strength": "🏋️", "other": "⚡"}
 FAMILY_NAME = {"run": "Run", "strength": "Gym", "other": "Workout"}
@@ -116,6 +116,8 @@ def _today_card(
     planned = scheduled_session(program, snap.data.planned, today) if program else None
     if not todays.empty:
         parts, notes = [], []
+        plan_family = session_family(planned.kind) if planned else None
+        plan_done = plan_family is None or plan_family in set(todays["family"])
         for r in todays.itertuples():
             facts = service.facts(snap, int(r.id))
             if r.family == "run":
@@ -130,8 +132,19 @@ def _today_card(
                 parts.append(f"Workout {r.duration_s / 60:.0f} min")
             if facts:
                 notes.extend(workout_insights(facts)[:2])
-        desc = f"Planned: {planned.title}." if planned and planned.kind != "none" else ""
-        return ui.card(f"Today · {today:%A} · done ✓", " + ".join(parts), desc, insights=notes[:3])
+        if planned is not None and not plan_done:
+            # A swapped session: what you did is not what was planned (UX audit FLOW-01).
+            notes = [n for n in notes if not n.text.startswith("Extra session")]
+            desc = f"Planned: {session_short(planned)}, not done yet."
+            status = "trained"
+        else:
+            desc = (
+                f"Planned: {session_short(planned)}." if planned and planned.kind != "none" else ""
+            )
+            status = "done ✓"
+        return ui.card(
+            f"Today · {today:%A} · {status}", " + ".join(parts), desc, insights=notes[:3]
+        )
 
     rules = [
         Insight("warn" if g.severity != "info" else "note", g.reason)
@@ -515,38 +528,47 @@ def _checkin_section(snap: CoachSnapshot, today: date, db_path: DbTarget, traine
     current = for_day(snap.data.feedback, today)
     if current is not None:
         parts = []
-        if current["rpe"]:
-            parts.append(f"effort {current['rpe']}/10")
-        parts.append(f"soreness {current['soreness']}/10")
-        parts.append(f"tiredness {current['fatigue']}/10")
+        for key, name in (("rpe", "effort"), ("soreness", "soreness"), ("fatigue", "tiredness")):
+            if current[key] is not None:
+                parts.append(f"{name} {current[key]}/10")
         if current["pain"]:
             parts.append(f"pain: {current['pain_location'] or 'yes'}")
         if current["ill"]:
             parts.append("feeling ill")
-        _html(ui.checkin_done(" · ".join(parts) + "."))
+        _html(ui.checkin_done(" · ".join(parts) + "." if parts else "Saved."))
     label = "✏️ Update today's check-in" if current else "✅ Daily check-in · 10 seconds"
     expanded = current is None and datetime.now(get_settings().tz).hour >= 12
+    prev = current or {}
     with st.expander(label, expanded=expanded), st.form("checkin", border=False):
+        # Every scale starts unanswered: tap a number, or leave it out (UX audit FORM-01).
+        st.caption("Tap a number for each question you want to answer. Unanswered stays blank.")
         rpe = None
         if trained:
-            rpe = st.select_slider(
+            rpe = st.pills(
                 "How hard did today's workout feel? (1 = very easy, 10 = all-out)",
-                options=list(range(1, 11)),
-                value=(current or {}).get("rpe") or 5,
+                list(range(1, 11)),
+                default=prev.get("rpe"),
+                key="checkin_rpe",
             )
+        soreness = st.pills(
+            "Muscle soreness (0 = none)",
+            list(range(11)),
+            default=prev.get("soreness"),
+            key="checkin_soreness",
+        )
+        fatigue = st.pills(
+            "How tired are you? (0 = fresh)",
+            list(range(11)),
+            default=prev.get("fatigue"),
+            key="checkin_fatigue",
+        )
         c1, c2 = st.columns(2)
-        soreness = c1.slider(
-            "Muscle soreness (0 = none)", 0, 10, (current or {}).get("soreness") or 0
-        )
-        fatigue = c2.slider(
-            "How tired are you? (0 = fresh)", 0, 10, (current or {}).get("fatigue") or 0
-        )
         options = ["No pain", *checkin_service.PAIN_AREAS]
-        prev_pain = (current or {}).get("pain_location")
+        prev_pain = prev.get("pain_location")
         pain = c1.selectbox(
             "Any pain?", options, index=options.index(prev_pain) if prev_pain in options else 0
         )
-        ill = c2.toggle("Feeling ill", value=bool((current or {}).get("ill")))
+        ill = c2.toggle("Feeling ill", value=bool(prev.get("ill")))
         if st.form_submit_button("Save check-in", type="primary"):
             today_acts = snap.data.activities[snap.data.activities["date"] == pd.Timestamp(today)]
             activity_id = (
@@ -554,20 +576,21 @@ def _checkin_section(snap: CoachSnapshot, today: date, db_path: DbTarget, traine
                 if not today_acts.empty
                 else None
             )
-            checkin_service.save(
-                db_path,
-                checkin_service.CheckIn(
-                    day=today,
-                    rpe=int(rpe) if rpe is not None else None,
-                    soreness=int(soreness),
-                    fatigue=int(fatigue),
-                    pain=None if pain == "No pain" else str(pain),
-                    ill=bool(ill),
-                    activity_id=activity_id,
-                ),
+            checkin = checkin_service.CheckIn(
+                day=today,
+                rpe=int(rpe) if rpe is not None else None,
+                soreness=int(soreness) if soreness is not None else None,
+                fatigue=int(fatigue) if fatigue is not None else None,
+                pain=None if pain == "No pain" else str(pain),
+                ill=bool(ill),
+                activity_id=activity_id,
             )
-            st.cache_data.clear()  # the dashboard data is cached; show the new check-in now
-            st.rerun()
+            if checkin.is_empty:
+                st.warning("Nothing to save yet: tap at least one answer.")
+            else:
+                checkin_service.save(db_path, checkin)
+                st.cache_data.clear()  # the dashboard data is cached; show the new check-in now
+                st.rerun()
 
 
 def _review_html(

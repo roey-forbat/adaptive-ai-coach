@@ -118,7 +118,9 @@ The latest workout of the last 3 days, compared with **the session your calendar
 - **Effort:** Garmin's Training Effect with Garmin's published scale (0 none, 1 minor, 2 maintaining, 3 improving, 4 highly improving, 5 overreaching). Aerobic TE ≥ 3.5 on an easy run is noted as high; anaerobic TE ≥ 2 on a quality session confirms the fast work.
 - **History:** the existing per-workout rules (pace and heart rate against your own runs of the same kind over the last 28 days, recovery that morning).
 - **Next:** the next session in your calendar. If the safety rules forbid intensity, the next run should be easy/shorter. After a long or quality run, the next run stays easy, and leg day keeps reps in reserve (the plan's own leg-fatigue rule).
-- **Tag:** Extra session (not planned) / Shorter than planned / Faster than planned / Harder than planned / Check recovery (a warning) / On target.
+- **Same family only:** a workout is judged only against a planned session of its own family (run or gym). A gym workout on a run day, or a run on a gym day, with no plan of its own family that day is a **swapped session**. The planned session is reported as "not done yet" and never shown as done. If the calendar had a session of both families that day, the workout counts as planned, and the other session stays open.
+- **The plan is said once:** a single "Planned:" line, not repeated in the title or as a ✓ point.
+- **Tag:** Extra session (not planned) / Swapped session (a different family than planned) / Shorter than planned / Faster than planned / Harder than planned / Check recovery (a warning) / On target.
 
 ## Weekly review (`coach/weekly_review.py`, every Saturday)
 
@@ -130,6 +132,7 @@ The program week (Sunday–Saturday) against the calendar-driven plan. It is sho
 ## Daily check-in (`coach/checkins.py`, `services/checkin.py`, Today tab)
 
 A 10-second form, with a reminder from a daily 17:30 calendar event. It records how hard the workout felt (effort/RPE 1–10, only on days with a workout), muscle soreness 0–10, tiredness 0–10, any pain (area), and illness. There is one check-in per day; saving again updates it. It is stored in the `feedback` table, which the safety rules already read: **pain means no intensity, illness means rest**.
+- **No invented answers:** every 0–10 scale starts unanswered. A question you skip is stored as missing (`NULL`), never as a default like 0 or 5. Pain and illness are "report if present" flags. A check-in with nothing answered and nothing reported is not saved.
 - **Coach's take:** effort ≥ 7 on an easy or long run is a warning ("felt hard for an easy run"). Effort ≤ 4 there is good. A quality session at ≥ 9 means keep the next two days easy; at ≤ 5 the paces may be conservative. Soreness ≥ 6, pain, or illness add their own notes.
 - **Weekly review:** number of check-ins, average effort on easy and long days (≥ 6 is flagged), average soreness (≥ 6) and tiredness (≥ 7), and pain days with their areas. Suggestions: pain means no quality sessions; worn down means easy until Wednesday.
 

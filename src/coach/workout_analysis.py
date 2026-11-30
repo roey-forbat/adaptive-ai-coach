@@ -62,6 +62,19 @@ def _gym_title(title: str) -> str:
     return title.replace("Gym: ", "Gym – ")
 
 
+def session_family(kind: str | None) -> str | None:
+    """The workout family a planned session needs: "strength", "run", or None (rest/none)."""
+    if kind == "strength":
+        return "strength"
+    return "run" if kind in RUN_KINDS else None
+
+
+def session_short(session: DaySession) -> str:
+    """'Quality run · 8 km' / 'Gym – Legs': the session in a few words."""
+    title = "Long run" if session.flexible else _gym_title(session.title)
+    return f"{title} · {session.km:g} km" if session.km else title
+
+
 def _minutes(value: float | None) -> str:
     if value is None:
         return "–"
@@ -251,41 +264,50 @@ def analyze_workout(
     checkin: dict[str, Any] | None = None,
 ) -> WorkoutAnalysis:
     """`session` is what the calendar/program planned that day (None if nothing);
-    `checkin` is that day's check-in (coach.checkins.for_day), if you did one."""
+    `checkin` is that day's check-in (coach.checkins.for_day), if you did one.
+
+    A workout is only judged against a session of its own family. A gym workout on a run
+    day (or a run on a gym day) with no plan of its own family is a *swapped session*: the
+    planned one is reported as not done, never as done (UX audit FLOW-01).
+    """
     family = facts["family"]
     base = workout_insights(facts)
     planned_session = (
         session if session is not None and session.kind not in ("rest", "none") else None
     )
-    if family == "run" and planned_session is not None and planned_session.kind != "strength":
-        title = planned_session.title
+    same = other = None
+    if planned_session is not None:
+        if session_family(planned_session.kind) == family:
+            same = planned_session
+        else:
+            other = planned_session
+    swapped = other is not None and not facts.get("planned")
+    if family == "run" and same is not None:
+        title = "Long run" if same.flexible else same.title
     elif family == "strength":
-        title = _gym_title(
-            planned_session.title
-            if planned_session and planned_session.kind == "strength"
-            else "Gym"
-        )
+        title = _gym_title(same.title if same is not None else "Gym")
     else:
         title = workout_label(facts.get("sport") or family)
     if family == "run":
-        extra, tag = _run_points(facts, planned_session, program)
+        extra, tag = _run_points(facts, same, program)
         # The generic "Done as planned/On plan" line duplicates the distance line.
         base = [i for i in base if not i.text.startswith(("On plan:", "Done as planned"))] or base
         points = [*extra, *base]
     else:
         tag = None
         points = base
-        if planned_session and planned_session.detail and planned_session.detail not in title:
-            points.insert(0, Insight("good", f"Planned: {planned_session.detail}."))
-    points += checkin_points(checkin, planned_session.kind if planned_session else None, family)
-    if not facts.get("planned") and planned_session is None:
+    if swapped:
+        # "Extra session: not in your calendar plan" is wrong too: something *was* planned.
+        points = [p for p in points if not p.text.startswith("Extra session")]
+    points += checkin_points(checkin, same.kind if same is not None else None, family)
+    if swapped:
+        tag = "Swapped session"
+    elif not facts.get("planned") and planned_session is None:
         tag = "Extra session"
     warns = [p for p in points if p.tone == "warn"]
-    tone: Tone = "warn" if warns else "good" if not tag or tag == "Extra session" else "note"
+    tone: Tone = "warn" if warns else "note" if tag else "good"
     if tag is None:
         tag = "Check recovery" if warns else "On target"
-    if tag == "Extra session" and not warns:
-        tone = "note"
     if any("harder than easy" in p.text for p in points) and tag == "On target":
         tag = "Harder than planned"
 
@@ -315,13 +337,25 @@ def analyze_workout(
         else _minutes(facts.get("duration_min"))
     )
     headline = f"{title} · {summary}"
-    if lead is not None:
+    if swapped and other is not None:
+        headline += f" — instead of today's {session_short(other)}."
+    elif lead is not None and (family == "run" or lead.tone == "warn"):
+        # A gym verdict ("Done as planned: Gym, 47 min") would only repeat the summary.
         verdict = lead.text.split(". ")[0].rstrip(".")
         if pace and verdict.startswith(pace):  # don't repeat the pace already in the summary
             verdict = verdict.removeprefix(pace).removeprefix(" is ").strip()
         headline += f" — {verdict}."
 
-    kind = planned_session.kind if planned_session else None
+    # One "Planned:" line, said once (UX audit COPY-01).
+    if swapped and other is not None:
+        planned_line: str | None = f"{session_short(other)}, not done yet"
+    elif same is not None:
+        planned_line = same.detail if same.detail and same.detail not in title else None
+    elif facts.get("planned"):  # the calendar also had a session of this family that day
+        planned_line = workout_label(facts["planned"]["workout_type"])
+    else:
+        planned_line = None
+    kind = same.kind if same is not None else None
     return WorkoutAnalysis(
         activity_id=int(facts["activity_id"]),
         day=date.fromisoformat(facts["date"]),
@@ -330,7 +364,7 @@ def analyze_workout(
         tag=tag,
         tone=tone,
         headline=headline,
-        planned=planned_session.detail if planned_session else None,
+        planned=planned_line,
         stats=stats,
         points=points,
         next_step=_next_step(kind, tone, next_session, safety, program),

@@ -165,9 +165,9 @@ class DaySession:
 
 
 _STRENGTH_DAYS = {
-    6: "Strength: Upper body (strength)",
-    1: "Strength: Lower body",
-    3: "Strength: Upper hypertrophy + leg strengthening",
+    6: "Gym: Upper body",
+    1: "Gym: Lower body",
+    3: "Gym: Upper hypertrophy + leg strengthening",
 }
 
 
@@ -198,7 +198,8 @@ def session_for(program: Program, day: date) -> DaySession:
         return DaySession(day, "none", "Outside the program", "", None)
     wd = day.weekday()  # Monday = 0 ... Sunday = 6
     if wd in _STRENGTH_DAYS:
-        return DaySession(day, "strength", _STRENGTH_DAYS[wd], "Gym session from your plan.", None)
+        # No filler detail: the title says it all (UX audit COPY-02).
+        return DaySession(day, "strength", _STRENGTH_DAYS[wd], "", None)
     if wd == 0:
         kind = _run_kind(week.monday, "quality")
         return DaySession(
@@ -208,7 +209,7 @@ def session_for(program: Program, day: date) -> DaySession:
         kind = _run_kind(week.wednesday, "easy")
         title = "Test run" if kind == "test" else "Easy run"
         return DaySession(day, kind, title, week.wednesday, week.wednesday_km)
-    return DaySession(day, "long", "Long run (or rest)", week.long, week.long_km, flexible=True)
+    return DaySession(day, "long", "Long run (Fri or Sat)", week.long, week.long_km, flexible=True)
 
 
 def week_sessions(program: Program, week: ProgramWeek) -> list[DaySession]:

@@ -86,6 +86,31 @@ def test_pain_checkin_is_stored_for_the_safety_rules(db: Path) -> None:
     assert bool(row["pain_flag"]) and row["pain_location"] == "Knee" and not row["illness_flag"]
 
 
+def test_unanswered_checkin_scores_are_stored_as_missing(db: Path) -> None:
+    """UX audit FORM-01: a skipped question is None, never a default like 0 or 5."""
+    day = date(2026, 11, 18)
+    checkin_service.save(
+        db, checkin_service.CheckIn(day, rpe=None, soreness=4, fatigue=None, pain=None, ill=False)
+    )
+    got = for_day(_feedback(db), day)
+    assert got is not None
+    assert (got["rpe"], got["soreness"], got["fatigue"]) == (None, 4, None)
+
+
+def test_empty_checkin_is_refused(db: Path) -> None:
+    empty = checkin_service.CheckIn(
+        date(2026, 11, 18), rpe=None, soreness=None, fatigue=None, pain=None, ill=False
+    )
+    assert empty.is_empty
+    with pytest.raises(ValueError, match="empty check-in"):
+        checkin_service.save(db, empty)
+    assert _feedback(db).empty
+    ill_only = checkin_service.CheckIn(
+        date(2026, 11, 18), rpe=None, soreness=None, fatigue=None, pain=None, ill=True
+    )
+    assert not ill_only.is_empty
+
+
 # --- check-in in the workout analysis -------------------------------------------------------
 
 
@@ -156,13 +181,13 @@ def test_weekly_review_uses_checkins(program: Program) -> None:
 def test_brief_for_each_kind_of_day(program: Program) -> None:
     rec = _recovery(7.1)
     gym = build_morning_brief(program, session_for(program, WEEK2[0]), rec, CLEAR, None, None)
-    assert gym is not None and gym.title == "☀️ Today: Strength: Upper body (strength)"
+    assert gym is not None and gym.title == "☀️ Today: Gym – Upper body"
     assert "Workout A – Upper Strength" in gym.plan
     assert any(line.startswith("Bench Press: 4×5–6") for line in gym.plan)
     quality = build_morning_brief(program, session_for(program, WEEK2[1]), rec, CLEAR, None, None)
     assert quality is not None and any("Warm-up: 2 km easy" in p for p in quality.plan)
     long_run = build_morning_brief(program, session_for(program, WEEK2[5]), rec, CLEAR, None, None)
-    assert long_run is not None and long_run.title == "☀️ Today: Long run (or rest) · 11 km"
+    assert long_run is not None and long_run.title == "☀️ Today: Long run (Fri or Sat) · 11 km"
     assert any("Pace: Easy / Recovery 6:05-6:40 /km" in p for p in long_run.plan)
     assert long_run.readiness[0].startswith("Last night: 7.1 h of sleep")
     rest = DaySession(WEEK2[6], "rest", "Rest day", "", None)

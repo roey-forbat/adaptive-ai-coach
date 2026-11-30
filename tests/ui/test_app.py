@@ -142,20 +142,30 @@ def test_calendar_writer_shows_on_real_data(
 def test_daily_checkin_form_saves(demo_db: Path) -> None:
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception, at.exception
-    save = next(b for b in at.button if b.label == "Save check-in")
-    at.slider[0].set_value(4)  # soreness
-    save.click().run()
+    # Nothing answered: nothing is saved (no invented defaults, UX audit FORM-01).
+    next(b for b in at.button if b.label == "Save check-in").click().run()
     assert not at.exception, at.exception
-    conn = connect(demo_db, read_only=True)
+    assert any("Nothing to save yet" in w.value for w in at.warning)
+    assert _checkin_rows(demo_db) == []
+    # Answer only soreness: the other scores stay missing.
+    at.pills(key="checkin_soreness").set_value(4)
+    next(b for b in at.button if b.label == "Save check-in").click().run()
+    assert not at.exception, at.exception
+    assert _checkin_rows(demo_db) == [(None, 4, None, 0)]
+    page = " ".join(m.value for m in at.markdown)
+    assert "Checked in today." in page
+
+
+def _checkin_rows(db: Path) -> list[tuple[object, ...]]:
+    conn = connect(db, read_only=True)
     try:
         rows = conn.execute(
-            "SELECT soreness, pain_flag FROM feedback WHERE source_id LIKE 'checkin-%'"
+            "SELECT rpe, soreness, fatigue, pain_flag FROM feedback "
+            "WHERE source_id LIKE 'checkin-%'"
         ).fetchall()
     finally:
         conn.close()
-    assert [tuple(r) for r in rows] == [(4, 0)]
-    page = " ".join(m.value for m in at.markdown)
-    assert "Checked in today." in page
+    return [tuple(r) for r in rows]
 
 
 def test_cloud_mode_refuses_visitors_without_iap(

@@ -32,17 +32,28 @@ PAIN_AREAS = [
 
 @dataclass(frozen=True)
 class CheckIn:
+    """Scores are None when you didn't answer: an unanswered question is stored as missing,
+    never as a default value (UX audit FORM-01)."""
+
     day: date
-    rpe: int | None  # 1-10, how hard the workout felt (None on a rest day)
-    soreness: int  # 0-10
-    fatigue: int  # 0-10, how tired you feel
+    rpe: int | None  # 1-10, how hard the workout felt (None: rest day or not answered)
+    soreness: int | None  # 0-10
+    fatigue: int | None  # 0-10, how tired you feel
     pain: str | None  # area, or None
     ill: bool
     activity_id: int | None = None
     note: str | None = None
 
+    @property
+    def is_empty(self) -> bool:
+        """Nothing answered and nothing reported: not worth saving."""
+        scores = (self.rpe, self.soreness, self.fatigue)
+        return all(v is None for v in scores) and self.pain is None and not self.ill
+
 
 def save(db_path: DbTarget, checkin: CheckIn) -> int:
+    if checkin.is_empty:
+        raise ValueError("an empty check-in (nothing answered) is not saved")
     feedback = Feedback(
         date=checkin.day,
         source=FeedbackSource.MANUAL,

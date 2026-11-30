@@ -79,7 +79,7 @@ def test_long_run_too_fast_is_flagged_against_the_easy_zone(program: Program) ->
     fri = session_for(program, date(2026, 11, 20))  # 11 km easy long run
     a = analyze_workout(_facts(), fri, program=program, safety=CLEAR)
     assert a.tag == "Faster than planned" and a.tone == "warn"
-    assert a.headline.startswith("Long run (or rest) · 11.0 km at 5:42/km — 23 s/km faster")
+    assert a.headline.startswith("Long run · 11.0 km at 5:42/km — 23 s/km faster")
     texts = " ".join(p.text for p in a.points)
     assert "Distance on plan: 11.0 of 11 km." in texts
     assert "faster than your easy range (6:05–6:40/km)" in texts
@@ -133,7 +133,55 @@ def test_extra_session_and_gym(program: Program) -> None:
         program=program,
     )
     assert gym.title == "Gym – Legs" and gym.tag == "On target"
-    assert gym.points[0].text == "Planned: Workout B – Lower Body."
+    # The plan is said once, on its own line, not again as a ✓ point (UX audit COPY-01).
+    assert gym.planned == "Workout B – Lower Body"
+    assert not any(p.text.startswith("Planned:") for p in gym.points)
+    assert gym.headline == "Gym – Legs · 40 min"
+
+
+GYM_FACTS: dict[str, Any] = {
+    "family": "strength",
+    "sport": "strength",
+    "distance_km": None,
+    "pace": None,
+    "pace_s_per_km": None,
+    "duration_min": 47.0,
+    "aerobic_te": None,
+}
+
+
+def test_gym_on_a_run_day_is_a_swapped_session(program: Program) -> None:
+    """UX audit FLOW-01: the planned run is reported as not done, never as done."""
+    mon = DaySession(date(2026, 11, 16), "quality", "Quality run", "8 km: 6x800 m at 5:00", 8)
+    a = analyze_workout(_facts(**GYM_FACTS, planned=None), mon, program=program)
+    assert a.tag == "Swapped session" and a.tone == "note"
+    assert a.headline == "Gym · 47 min — instead of today's Quality run · 8 km."
+    assert a.planned == "Quality run · 8 km, not done yet"
+    texts = [p.text for p in a.points]
+    assert not any("6x800" in t or t.startswith(("Planned:", "Extra session")) for t in texts)
+    assert all(p.tone != "good" or "Quality run" not in p.text for p in a.points)
+
+
+def test_run_on_a_gym_day_is_a_swapped_session(program: Program) -> None:
+    legs = DaySession(date(2026, 11, 17), "strength", "Gym: Legs", "Workout B – Lower Body", None)
+    a = analyze_workout(_facts(planned=None), legs, program=program)
+    assert a.tag == "Swapped session" and a.tone == "note"
+    assert a.title == "Run" and a.planned == "Gym – Legs, not done yet"
+    assert "instead of today's Gym – Legs" in a.headline
+
+
+def test_two_sessions_planned_the_same_day_are_not_a_swap(program: Program) -> None:
+    """Calendar had both a run and a gym session; the gym one was done (matched in facts)."""
+    mon = DaySession(date(2026, 11, 16), "quality", "Quality run + 1 more", "6x800", 8)
+    planned = {
+        "workout_type": "strength_lower",
+        "target_duration_min": 60,
+        "duration_vs_target_pct": 80,
+    }
+    a = analyze_workout(_facts(**GYM_FACTS, planned=planned), mon, program=program)
+    assert a.tag == "On target"
+    assert a.planned == "Strength · lower body"
+    assert not any("6x800" in p.text for p in a.points)
 
 
 def test_next_step_follows_calendar_and_safety(program: Program) -> None:

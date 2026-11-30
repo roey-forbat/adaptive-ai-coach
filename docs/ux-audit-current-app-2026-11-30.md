@@ -357,6 +357,8 @@ The "TODAY ·" session card with the planned workout starts at **~1,647px**, tom
 
 ## 5. Prioritized backlog
 
+> **Status 2026-11-30 (v2-1b):** FLOW-01, FORM-01, COPY-01 and COPY-02 are fixed in the shared Python logic, with tests. COPY-02's Friday/Saturday item is now titled "Long run (Fri or Sat)" rather than merged into one row; merging it belongs to the new Plan screen. The rest is for the Phase 2 rebuild.
+
 | # | ID | What to do | Severity | Effort | Why it's here |
 |---|---|---|---|---|---|
 | 1 | FLOW-01 | Grade a swapped session as "Swapped", show the planned one as "Not done yet", and add a test | High | S | Wrong verdicts break trust, and Phase 3 needs this fact. The logic is shared, so fix it now. |
