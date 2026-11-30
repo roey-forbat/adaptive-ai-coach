@@ -117,7 +117,19 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
 
 - **No logic in the API or the app.** `services/today.py` builds Today from the existing pure modules, and the Streamlit tab now shares its helpers (`pace_hint`, `plan_progress_pct`, …), so the two can't drift apart.
 - **No AI import:** the API never imports `coach.ai.coach` or `coach.ai.llm`; `coach.ai.context` is plain Python.
-- **Screens:** Today · Plan · Progress · Coach, in a bottom bar. The tab is kept in the URL hash, so Android's back gesture works. Progress and Coach are placeholders until step v2-2c.
+- **Screens:** Today · Plan · Progress · Coach, in a bottom bar. The tab is kept in the URL hash, so Android's back gesture works.
+- **Progress** (`services/progress.py`, `GET /api/progress?weeks=4|8|12|26`) shows:
+  - 7-day tiles against the 4-week average, and the goal's long-run progress;
+  - weekly km, a pace trend (each run plus a 28-day median), weekly training time (run plus gym) and gym working sets;
+  - HRV against your personal range, resting HR against baseline, and sleep.
+  
+  Every chart is hand-built SVG (`web/src/components/charts.tsx`, maths in `web/src/lib/chart.ts`; no chart library) and follows the dataviz rules:
+  - one axis; text in text colours; a legend for two or more series;
+  - a tooltip on touch, hover and keyboard (arrow keys), and a "Show table" view;
+  - a minimum value span so small wobbles aren't exaggerated.
+  
+  Missing values stay as gaps.
+- **Coach** (`services/coach_view.py`, `GET /api/coach`): this week so far and last week's review (the one posted on Saturdays), plus the numbers-only summary to copy into the athlete's own Claude chat. No AI call.
 - **Plan** (`services/plan.py`, `GET /api/plan`): this week from `week_plan.build_week_plan`, with each day's status (done, missed, today, upcoming, rest), what was done instead, and the week's suggestions. It also returns the full program and whether the calendar can be read and written.
 - **Sending the plan** to the calendar uses `POST /api/calendar/preview`, which returns a one-time ID, then `POST /api/calendar/apply`. Both go through `services.calendar_write` (see `security.md` → "Phone app API").
 - **Dev:** `python -m coach.api` (port 8600, loopback) and `npm run dev` in `web/` (Vite proxies `/api`). Alternatively, `npm run build`, then the API serves `web/dist`.
@@ -138,6 +150,7 @@ Phase 1 installs only `pydantic`, `pydantic-settings`, `tzdata` and the dev tool
 | Data wrangling | `pandas` | Rolling-window analytics |
 | Dashboard | `streamlit`, `plotly` | As required |
 | Phone app (v2) | React 19 + Vite 8 + TypeScript + Tailwind 4 + `vite-plugin-pwa`, `lucide-react` icons, Barlow fonts (`@fontsource`, self-hosted) | Same stack as the owner's baby-tracker PWA; installable, works offline |
+| Phone charts (v2) | Hand-built SVG (no package; the user chose this on 2026-11-30) | About 6 KB, exact Pre-dawn styling and accessibility |
 | Phone API (v2) | `starlette` + `uvicorn` (already installed with Streamlit) | Small, no new dependency |
 | HTTP | `httpx` | Timeouts and easy mocking (`respx`) |
 | Google | `google-auth-oauthlib`, `google-api-python-client` | Official libraries |

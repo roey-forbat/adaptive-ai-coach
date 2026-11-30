@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { CalendarDays, MessageSquareText, Sunrise, TrendingUp, type LucideIcon } from 'lucide-react'
 import TodayScreen from './screens/Today'
 import PlanScreen from './screens/Plan'
-import Placeholder from './screens/Placeholder'
+import ProgressScreen from './screens/Progress'
+import CoachScreen from './screens/Coach'
 
 type Tab = 'today' | 'plan' | 'progress' | 'coach'
 
@@ -47,12 +48,8 @@ export default function App() {
       <main className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(88px+env(safe-area-inset-bottom))]">
         {tab === 'today' ? <TodayScreen /> : null}
         {tab === 'plan' ? <PlanScreen /> : null}
-        {tab === 'progress' ? (
-          <Placeholder title="Progress" text="Pace trend, fitness and your race prediction come in a later step." />
-        ) : null}
-        {tab === 'coach' ? (
-          <Placeholder title="Coach" text="The weekly review moves here in a later step." />
-        ) : null}
+        {tab === 'progress' ? <ProgressScreen /> : null}
+        {tab === 'coach' ? <CoachScreen /> : null}
       </main>
       <nav
         aria-label="Main"

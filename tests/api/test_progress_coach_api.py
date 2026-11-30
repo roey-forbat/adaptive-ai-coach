@@ -1,0 +1,70 @@
+"""The Progress and Coach screens' API: GET /api/progress and GET /api/coach.
+
+Synthetic data and a synthetic program only; no network.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+from starlette.testclient import TestClient
+
+from coach.api import app as api
+from coach.program import load_program
+from coach.services.coach_view import build_coach
+from coach.services.progress import build_progress
+from tests.api.test_api import LOCAL, TZ, _settings
+
+pytest_plugins = ["tests.api.test_api"]
+
+
+@pytest.fixture
+def c(db: Path, program_file: Path, tmp_path: Path) -> TestClient:
+    return TestClient(api.create_app(_settings(db, program_file, tmp_path)), **LOCAL)
+
+
+def test_progress_has_every_series_and_no_nan(db: Path, program_file: Path) -> None:
+    out = build_progress(db, TZ, load_program(program_file), date(2026, 11, 20), weeks=8)
+    text = json.dumps(out, allow_nan=False)  # NaN would break the app's JSON parser
+    assert out["weeks"] == 8 and out["demo"] is True
+    assert 1 <= len(out["weekly_km"]) <= 9
+    assert out["pace"] and all(p["pace_s"] is None or p["pace_s"] > 150 for p in out["pace"])
+    assert {"run_h", "strength_h", "other_h"} <= set(out["training"][0])
+    assert out["recovery"] and "hrv_low" in out["recovery"][0]
+    assert "NaN" not in text
+
+
+def test_progress_range_is_validated(c: TestClient) -> None:
+    assert c.get("/api/progress?weeks=12").json()["weeks"] == 12
+    for bad in ("5", "abc", "-4", "1000"):
+        assert c.get(f"/api/progress?weeks={bad}").status_code == 422
+    with pytest.raises(ValueError):
+        build_progress(Path("unused"), TZ, None, date(2026, 11, 20), weeks=3)
+
+
+def test_coach_reviews_and_numbers_only_summary(db: Path, program_file: Path) -> None:
+    out = build_coach(db, TZ, load_program(program_file), date(2026, 11, 18))
+    json.dumps(out, allow_nan=False)
+    assert out["available"] is True
+    assert out["this_week"]["week"] == 2 and out["this_week"]["headline"]
+    assert out["last_week"]["week"] == 1
+    assert out["summary"]  # numbers-only context for the athlete's own Claude chat
+    assert "@" not in out["summary"]
+
+
+def test_coach_without_a_program_still_offers_the_summary(db: Path) -> None:
+    out = build_coach(db, TZ, None, date(2026, 11, 18))
+    assert out["available"] is False and out["this_week"] is None and out["summary"]
+
+
+def test_endpoints_need_the_same_login(db: Path, program_file: Path, tmp_path: Path) -> None:
+    outsider = TestClient(
+        api.create_app(_settings(db, program_file, tmp_path)),
+        base_url="http://localhost",
+        client=("10.0.0.9", 1),
+    )
+    assert outsider.get("/api/progress").status_code == 403
+    assert outsider.get("/api/coach").status_code == 403

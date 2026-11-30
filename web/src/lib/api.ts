@@ -74,6 +74,34 @@ export async function loadPlan(): Promise<{ plan: Plan; offline: boolean }> {
   return { plan, offline: false }
 }
 
+/** GET a screen's data; falls back to the last copy (by `key`) when offline. */
+export async function loadCached<T>(url: string, key: string): Promise<{ value: T; offline: boolean }> {
+  let res: Response
+  try {
+    res = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'manual' })
+  } catch {
+    try {
+      const raw = localStorage.getItem(key)
+      if (raw && !navigator.onLine) return { value: JSON.parse(raw) as T, offline: true }
+    } catch {
+      // no offline copy
+    }
+    if (navigator.onLine) throw new SignInExpired('sign-in needed')
+    throw new Error('offline and nothing cached yet')
+  }
+  if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
+    throw new SignInExpired('sign-in needed')
+  }
+  if (!res.ok) throw new Error(`server error ${res.status}`)
+  const value = (await res.json()) as T
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // fine without the offline copy
+  }
+  return { value, offline: false }
+}
+
 type Outcome<T> = { ok: true; value: T } | { ok: false; reason: string }
 
 async function postJson<T>(url: string, body: unknown): Promise<Outcome<T>> {

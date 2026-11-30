@@ -171,6 +171,78 @@ export type CalendarPreview = {
 
 export type WriteResult = { created: number; updated: number; stale: number; failed: number; errors: string[] }
 
+// GET /api/progress (src/coach/services/progress.py)
+type Compare = { last_7d: number | null; prior_avg: number | null }
+
+export type Progress = {
+  weeks: number
+  ranges: number[]
+  start: string
+  end: string
+  demo: boolean
+  overview: {
+    run_km: Compare
+    runs: Compare
+    strength_sessions: Compare
+    training_hours: Compare
+    adherence_pct_7d: number | null
+    sleep_h_7d: number | null
+    hrv_7d: number | null
+    hrv_status: string
+    rhr_7d: number | null
+  }
+  weekly_km: { week: string; km: number | null; runs: number; pace_s: number | null }[]
+  pace: { date: string; pace_s: number | null; median_s: number | null; km: number | null }[]
+  training: { week: string; run_h: number; strength_h: number; other_h: number }[]
+  strength: { week: string; sessions: number; sets: number }[]
+  recovery: {
+    date: string
+    hrv: number | null
+    hrv_7d: number | null
+    hrv_low: number | null
+    hrv_high: number | null
+    rhr_7d: number | null
+    rhr_base: number | null
+    sleep_h: number | null
+    sleep_7d: number | null
+  }[]
+  goal: {
+    name: string
+    date: string
+    days_to_go: number | null
+    longest_km: number | null
+    peak_km: number | null
+    peak_by: string | null
+    status: string
+    insights: Insight[]
+  } | null
+}
+
+// GET /api/coach (src/coach/services/coach_view.py)
+export type Review = {
+  week: number
+  of: number
+  phase: string
+  start: string
+  end: string
+  headline: string
+  tone: Tone
+  stats: { label: string; value: string; sub: string | null }[]
+  went_well: Insight[]
+  watch: Insight[]
+  next: { week: number; phase: string; target_km: number | null; sessions: { date: string; text: string }[] } | null
+  suggestions: Insight[]
+}
+
+export type CoachData = {
+  today: string
+  available: boolean
+  this_week: Review | null
+  last_week: Review | null
+  posted: string | null
+  summary: string
+}
+
 export type CheckInBody = {
   rpe: number | null
   soreness: number | null

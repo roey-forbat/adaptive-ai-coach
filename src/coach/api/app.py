@@ -46,8 +46,11 @@ from coach.program import Program, load_program
 from coach.services import calendar_write
 from coach.services import checkin as checkin_service
 from coach.services import sync as live_sync
+from coach.services.coach_view import build_coach
 from coach.services.dashboard import load_dashboard_data
 from coach.services.plan import build_plan
+from coach.services.progress import RANGES as PROGRESS_RANGES
+from coach.services.progress import build_progress
 from coach.services.today import build_today
 
 MAX_BODY_BYTES = 2048
@@ -158,6 +161,30 @@ async def today(request: Request) -> Response:
     settings: Settings = request.app.state.settings
     out = await run_in_threadpool(
         build_today, settings.db_target, settings.tz, _program(settings), _today(settings)
+    )
+    return JSONResponse(out)
+
+
+async def progress(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    raw = request.query_params.get("weeks", "8")
+    if not raw.isdigit() or int(raw) not in PROGRESS_RANGES:
+        return JSONResponse({"error": "invalid", "fields": ["weeks"]}, status_code=422)
+    out = await run_in_threadpool(
+        build_progress,
+        settings.db_target,
+        settings.tz,
+        _program(settings),
+        _today(settings),
+        int(raw),
+    )
+    return JSONResponse(out)
+
+
+async def coach(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    out = await run_in_threadpool(
+        build_coach, settings.db_target, settings.tz, _program(settings), _today(settings)
     )
     return JSONResponse(out)
 
@@ -409,6 +436,8 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/today", today),
         Route("/api/checkin", checkin, methods=["POST"]),
         Route("/api/plan", plan),
+        Route("/api/progress", progress),
+        Route("/api/coach", coach),
         Route("/api/calendar/preview", calendar_preview, methods=["POST"]),
         Route("/api/calendar/apply", calendar_apply, methods=["POST"]),
     ]
