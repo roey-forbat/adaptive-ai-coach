@@ -29,8 +29,8 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 | v2-1b | Fix the audit's shared-logic findings: FLOW-01 (swapped session), FORM-01 (check-in starts unanswered), COPY-01 (plan said once), COPY-02 (gym titles without filler, "Long run (Fri or Sat)") | ✅ 2026-11-30, local; not yet deployed to the cloud |
 | v2-2 | **New phone-first app:** a React + Vite + TS + Tailwind PWA and a JSON API over the existing services, served from the same Cloud Run service behind IAP. Screens: Today · Plan · Progress · Coach. Streamlit stays until parity. | 🔧 in progress |
 | v2-2a | API (`coach.api`: auth, `/api/today`, `POST /api/checkin`), `services/today.py`, PWA shell (Pre-dawn tokens, bottom bar, icons, offline copy), the Today screen and the check-in panel | ✅ 2026-11-30, local only |
-| v2-2b | Plan: the week, the full program, plan → calendar (preview + one click) | ⏳ next |
-| v2-2c | Progress (charts; library to be approved) and Coach (weekly review) | ⏳ |
+| v2-2b | Plan: the week, the full program, plan → calendar (preview + one click; one-time preview IDs) | ✅ 2026-11-30, local only |
+| v2-2c | Progress (charts; library to be approved) and Coach (weekly review) | ⏳ next |
 | v2-2d | Deploy as a second Cloud Run service behind the same IAP; test on the phone | ⏳ 🔒 |
 | v2-2e | Switch the main URL to the new app; retire Streamlit | ⏳ 🔒 |
 | v2-3 | **Adaptive engine** (pure, tested): training load (descriptive), your own paces and a predicted race time, plan-change *proposals* with reasons (approve → calendar), check-ins that close the loop | ⏳ (can run alongside v2-2) |

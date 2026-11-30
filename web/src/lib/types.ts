@@ -76,6 +76,101 @@ export type Today = {
   sync: { garmin: string | null; calendar: string | null }
 }
 
+// GET /api/plan (src/coach/services/plan.py)
+export type DayStatus = 'done' | 'today' | 'upcoming' | 'missed' | 'rest'
+
+export type PlanDay = {
+  date: string
+  status: DayStatus
+  kind: Session['kind'] | 'none'
+  kind_label: string
+  title: string
+  km: number | null
+  detail: string | null
+  actual: string | null
+  flexible: boolean
+}
+
+export type ProgramWeekRow = {
+  week: number
+  start: string
+  end: string
+  phase: string
+  quality: string
+  easy: string
+  long: string
+  total_km: number | null
+  state: 'past' | 'current' | 'future'
+}
+
+export type Plan =
+  | { available: false }
+  | {
+      available: true
+      today: string
+      race: {
+        name: string
+        date: string
+        distance_km: number
+        goal_time: string | null
+        goal_pace: string | null
+        start_date: string
+      }
+      week: {
+        number: number
+        of: number
+        phase: string
+        start: string
+        end: string
+        block: { number: number; name: string } | null
+        target_km: number | null
+        done_km: number
+        from_calendar: boolean
+        days: PlanDay[]
+        suggestions: Insight[]
+      } | null
+      program: {
+        title: string
+        notes: string[]
+        weekly_structure: { day: string; session: string }[]
+        paces: { type: string; pace: string; rpe: string; purpose: string }[]
+        blocks: { number: number; name: string; goal: string; weeks: ProgramWeekRow[] }[]
+        race_week: { date: string; plan: string }[]
+        race_strategy: { segment: string; pace: string; guidance: string }[]
+        race_note: string | null
+        success_signs: string[]
+      }
+      calendar: {
+        read: boolean
+        write: boolean
+        default_from: string
+        default_to: string
+        min: string
+        max: string
+      }
+    }
+
+export type CalendarChange = {
+  date: string
+  action: 'create' | 'update' | 'unchanged'
+  title: string
+  time: string
+  current: string | null
+  description: string
+}
+
+export type CalendarPreview = {
+  id: string
+  start: string
+  end: string
+  counts: { create: number; update: number; unchanged: number }
+  pending: number
+  can_write: boolean
+  changes: CalendarChange[]
+}
+
+export type WriteResult = { created: number; updated: number; stale: number; failed: number; errors: string[] }
+
 export type CheckInBody = {
   rpe: number | null
   soreness: number | null

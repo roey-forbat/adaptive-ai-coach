@@ -1,4 +1,4 @@
-import type { CheckInBody, Today } from './types'
+import type { CalendarPreview, CheckInBody, Plan, Today, WriteResult } from './types'
 
 const CACHE_KEY = 'coach.today.v1'
 
@@ -43,6 +43,72 @@ export async function loadToday(): Promise<Loaded> {
   writeCache(today)
   return { today, offline: false }
 }
+
+const PLAN_KEY = 'coach.plan.v1'
+
+/** The Plan screen; falls back to the last copy when offline. */
+export async function loadPlan(): Promise<{ plan: Plan; offline: boolean }> {
+  let res: Response
+  try {
+    res = await fetch('/api/plan', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+  } catch {
+    try {
+      const raw = localStorage.getItem(PLAN_KEY)
+      if (raw && !navigator.onLine) return { plan: JSON.parse(raw) as Plan, offline: true }
+    } catch {
+      // no offline copy
+    }
+    if (navigator.onLine) throw new SignInExpired('sign-in needed')
+    throw new Error('offline and nothing cached yet')
+  }
+  if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
+    throw new SignInExpired('sign-in needed')
+  }
+  if (!res.ok) throw new Error(`server error ${res.status}`)
+  const plan = (await res.json()) as Plan
+  try {
+    localStorage.setItem(PLAN_KEY, JSON.stringify(plan))
+  } catch {
+    // fine without the offline copy
+  }
+  return { plan, offline: false }
+}
+
+type Outcome<T> = { ok: true; value: T } | { ok: false; reason: string }
+
+async function postJson<T>(url: string, body: unknown): Promise<Outcome<T>> {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Coach-Request': '1' },
+      body: JSON.stringify(body),
+      redirect: 'manual',
+    })
+    if (res.ok) return { ok: true, value: (await res.json()) as T }
+    if (res.type === 'opaqueredirect' || res.status === 403) {
+      return { ok: false, reason: 'Your sign-in expired. Reload the app and try again.' }
+    }
+    let reason = "Couldn't do that. Try again in a moment."
+    try {
+      const data = (await res.json()) as { error?: string }
+      if (data.error && data.error !== 'invalid') reason = data.error
+      else if (res.status === 422) reason = 'Check the dates and times.'
+    } catch {
+      // keep the generic message
+    }
+    return { ok: false, reason }
+  } catch {
+    return { ok: false, reason: "You're offline. Try again when you have signal." }
+  }
+}
+
+export type PreviewRequest = { start: string; end: string; time: string; minutes: number }
+
+export const previewCalendar = (req: PreviewRequest) =>
+  postJson<CalendarPreview>('/api/calendar/preview', req)
+
+export const applyCalendar = (previewId: string) =>
+  postJson<WriteResult>('/api/calendar/apply', { preview_id: previewId })
 
 export type SaveResult = { ok: true; today: Today } | { ok: false; reason: string }
 

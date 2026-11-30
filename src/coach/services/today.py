@@ -7,6 +7,7 @@ readiness), returned as JSON-ready dicts. No Streamlit, no HTML, and no AI SDK i
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -19,12 +20,18 @@ from coach.checkins import for_day
 from coach.db import connect
 from coach.db.connection import DbTarget
 from coach.db.repositories import GoalRepository
+from coach.domain import Goal
 from coach.engine.safety import SafetyAssessment, assess
 from coach.insights import GoalProgress, Insight, goal_progress
 from coach.morning_brief import build_morning_brief
 from coach.program import DaySession, Program
 from coach.services import checkin as checkin_service
-from coach.services.dashboard import DashboardData, build_view, load_dashboard_data
+from coach.services.dashboard import (
+    DashboardData,
+    DashboardView,
+    build_view,
+    load_dashboard_data,
+)
 from coach.services.sync import GARMIN, GCAL, last_success
 from coach.timeutil import to_db
 from coach.week_plan import build_week_plan, scheduled_session
@@ -253,10 +260,17 @@ def _iso(value: Any) -> str | None:
     return to_db(value) if value is not None else None
 
 
-def build_today(
-    db_path: DbTarget, tz: ZoneInfo, program: Program | None, today: date
-) -> dict[str, Any]:
-    """Everything the Today screen needs, as JSON-ready data."""
+@dataclass(frozen=True)
+class State:
+    """Everything the screens are built from, loaded read-only once per request."""
+
+    data: DashboardData
+    view: DashboardView
+    goals: list[Goal]
+    safety: SafetyAssessment
+
+
+def load_state(db_path: DbTarget, tz: ZoneInfo, today: date) -> State:
     data = load_dashboard_data(db_path, tz, today)
     view = build_view(data, 8)
     conn = connect(db_path, read_only=True)
@@ -264,7 +278,17 @@ def build_today(
         goals = GoalRepository(conn).list()
     finally:
         conn.close()
-    safety = assess(view.recovery, data.activities, data.feedback, data.as_of)
+    return State(
+        data, view, goals, assess(view.recovery, data.activities, data.feedback, data.as_of)
+    )
+
+
+def build_today(
+    db_path: DbTarget, tz: ZoneInfo, program: Program | None, today: date
+) -> dict[str, Any]:
+    """Everything the Today screen needs, as JSON-ready data."""
+    state = load_state(db_path, tz, today)
+    data, view, goals, safety = state.data, state.view, state.goals, state.safety
     context = build_context(data, view, goals, safety)
     todays = data.activities[data.activities["date"] == pd.Timestamp(today)]
     trained = not todays.empty

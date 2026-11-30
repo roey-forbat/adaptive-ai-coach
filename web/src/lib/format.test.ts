@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, hasAnswer, km, latest, num, syncAge } from './format'
+import { dateRange, dayLabel, hasAnswer, km, latest, num, pct, syncAge } from './format'
+
+describe('dateRange / pct', () => {
+  it('formats a week', () => {
+    expect(dateRange('2026-11-29', '2026-12-05')).toBe('29 Nov – 5 Dec')
+  })
+  it('clamps progress and needs a target', () => {
+    expect(pct(4.7, 27)).toBeCloseTo(17.4, 1)
+    expect(pct(40, 27)).toBe(100)
+    expect(pct(3, null)).toBeNull()
+    expect(pct(3, 0)).toBeNull()
+  })
+})
 
 describe('km', () => {
   it('drops a trailing .0 and keeps one decimal', () => {

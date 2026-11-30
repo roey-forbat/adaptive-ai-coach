@@ -42,6 +42,24 @@ export function num(value: number | null | undefined, digits = 0): string | null
   return value.toFixed(digits)
 }
 
+/** "29 Nov – 5 Dec" for two ISO dates. */
+export function dateRange(start: string, end: string): string {
+  const fmt = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+    })
+  }
+  return `${fmt(start)} – ${fmt(end)}`
+}
+
+/** Share of the way from done to target, 0–100; null without a target. */
+export function pct(done: number, target: number | null): number | null {
+  if (!target || target <= 0) return null
+  return Math.max(0, Math.min(100, (100 * done) / target))
+}
+
 /** Whether a check-in form has anything worth saving. */
 export function hasAnswer(v: {
   rpe: number | null

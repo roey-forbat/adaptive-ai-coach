@@ -6,27 +6,32 @@ Security (docs/security.md -> "Phone app API"):
 - **Who:** every request except /api/health is checked. In the cloud (`COACH_AUTH_MODE=iap`)
   Google IAP's signed header must verify and name an allowed email (`access.iap_user`); fail
   closed. Locally, only requests straight from this PC are served (no proxy headers).
-- **Writes:** only POST /api/checkin. It needs the custom `X-Coach-Request: 1` header (a
-  cross-site form or script can't send it without a CORS preflight, which is never allowed),
-  a same-origin `Origin` when present, a small JSON body, and passes strict validation.
+- **Writes** (all POST): the check-in, a calendar *preview* (a read, but it starts a write
+  flow), and the calendar *apply*. Each needs the custom `X-Coach-Request: 1` header (a
+  cross-site form or script can't send it without a CORS preflight, which is never
+  allowed), a same-origin `Origin` when present, a small JSON body, and strict validation.
+- **Calendar:** apply writes only a preview this same caller made in the last 10 minutes,
+  once. The writer still skips events that changed since, and never deletes anything.
 - **Headers:** a strict Content-Security-Policy, no framing, no referrer, `no-store` on API
   responses. No CORS.
-- Calendar writes and syncs are not exposed here yet (later v2 steps).
 """
 
 from __future__ import annotations
 
 import hashlib
 import logging
+import secrets as pysecrets
 import threading
-import time
-from datetime import datetime
+import time as time_
+from dataclasses import dataclass
+from datetime import date, datetime, time
 from typing import Any
 from urllib.parse import urlsplit
 
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
@@ -38,8 +43,11 @@ from coach import access
 from coach.config import Settings, get_settings
 from coach.logging import redact
 from coach.program import Program, load_program
+from coach.services import calendar_write
 from coach.services import checkin as checkin_service
+from coach.services import sync as live_sync
 from coach.services.dashboard import load_dashboard_data
+from coach.services.plan import build_plan
 from coach.services.today import build_today
 
 MAX_BODY_BYTES = 2048
@@ -90,7 +98,7 @@ def caller(request: Request, settings: Settings) -> str | None:
         token = request.headers.get(access.IAP_HEADER)
         if not token:
             return None
-        now = time.monotonic()
+        now = time_.monotonic()
         if (email := _tokens.get(token, now)) is not None:
             return email
         email = access.iap_user(request.headers, settings.iap_audience, settings.allowed_email_set)
@@ -106,7 +114,9 @@ def caller(request: Request, settings: Settings) -> str | None:
 class Guard(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         settings: Settings = request.app.state.settings
-        if request.url.path != "/api/health" and caller(request, settings) is None:
+        who = caller(request, settings)
+        request.state.caller = who
+        if request.url.path != "/api/health" and who is None:
             response: Response = PlainTextResponse("Not allowed.", status_code=403)
         else:
             response = await call_next(request)
@@ -146,9 +156,18 @@ async def health(_: Request) -> Response:
 
 async def today(request: Request) -> Response:
     settings: Settings = request.app.state.settings
-    return JSONResponse(
-        build_today(settings.db_target, settings.tz, _program(settings), _today(settings))
+    out = await run_in_threadpool(
+        build_today, settings.db_target, settings.tz, _program(settings), _today(settings)
     )
+    return JSONResponse(out)
+
+
+async def plan(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    out = await run_in_threadpool(
+        build_plan, settings.db_target, settings.tz, _program(settings), _today(settings)
+    )
+    return JSONResponse(out)
 
 
 class CheckInBody(BaseModel):
@@ -177,7 +196,12 @@ def _same_origin(request: Request) -> bool:
     return urlsplit(origin).netloc == request.headers.get("host", "")
 
 
-async def checkin(request: Request) -> Response:
+async def _write_body[M: BaseModel](request: Request, model: type[M]) -> M | Response:
+    """A validated JSON body for a write, or the response that refuses it.
+
+    Writes need the custom header (no cross-site page can send it without a CORS
+    preflight, which is never allowed), a same-origin Origin when present, JSON, and a
+    small body that passes strict validation."""
     if request.headers.get(CSRF_HEADER) != "1" or not _same_origin(request):
         return PlainTextResponse("Forbidden.", status_code=403)
     if not request.headers.get("content-type", "").startswith("application/json"):
@@ -186,10 +210,16 @@ async def checkin(request: Request) -> Response:
     if len(raw) > MAX_BODY_BYTES:
         return PlainTextResponse("Too large.", status_code=413)
     try:
-        body = CheckInBody.model_validate_json(raw)
+        return model.model_validate_json(raw)
     except ValidationError as exc:
         fields = sorted({str(e["loc"][0]) for e in exc.errors() if e.get("loc")})
         return JSONResponse({"error": "invalid", "fields": fields}, status_code=422)
+
+
+async def checkin(request: Request) -> Response:
+    body = await _write_body(request, CheckInBody)
+    if isinstance(body, Response):
+        return body
 
     settings: Settings = request.app.state.settings
     day = _today(settings)
@@ -215,6 +245,157 @@ async def checkin(request: Request) -> Response:
     return JSONResponse(build_today(settings.db_target, settings.tz, _program(settings), day))
 
 
+# --- plan -> Google Calendar: preview, then one approving click --------------------------
+#
+# The preview is a live READ of the calendar. It is kept on the server under a random id
+# for PREVIEW_TTL_S, for the caller who made it, and can be applied once: the write can only
+# ever be exactly the list the athlete just saw. Each update is still skipped if the event
+# changed since the preview (content check in the writer). Nothing is ever deleted.
+
+PREVIEW_TTL_S = 600.0
+MAX_PREVIEW_DAYS = 200
+
+
+@dataclass
+class _Stored:
+    owner: str
+    preview: calendar_write.Preview
+    expires: float
+
+
+class _Previews:
+    def __init__(self) -> None:
+        self._items: dict[str, _Stored] = {}
+        self._lock = threading.Lock()
+
+    def put(self, owner: str, preview: calendar_write.Preview, now: float) -> str:
+        key = pysecrets.token_urlsafe(18)
+        with self._lock:
+            self._items = {k: v for k, v in self._items.items() if v.expires > now}
+            if len(self._items) >= 20:
+                self._items.clear()
+            self._items[key] = _Stored(owner, preview, now + PREVIEW_TTL_S)
+        return key
+
+    def take(self, key: str, owner: str, now: float) -> calendar_write.Preview | None:
+        """The preview, once: it is removed whether or not it is still valid."""
+        with self._lock:
+            item = self._items.pop(key, None)
+        if item is None or item.expires <= now or item.owner != owner:
+            return None
+        return item.preview
+
+
+_previews = _Previews()
+
+
+class PreviewBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    start: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(default="06:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    minutes: int = Field(default=60, ge=15, le=240, multiple_of=15)
+
+
+class ApplyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    preview_id: str = Field(min_length=10, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+def _change(c: calendar_write.Change) -> dict[str, Any]:
+    return {
+        "date": c.planned.day.isoformat(),
+        "action": c.action,
+        "title": c.planned.title,
+        "time": f"{c.planned.start:%H:%M}–{c.planned.end:%H:%M}",
+        "current": c.existing.title if c.existing else None,
+        "description": c.planned.description,
+    }
+
+
+async def calendar_preview(request: Request) -> Response:
+    body = await _write_body(request, PreviewBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    program = _program(settings)
+    if program is None:
+        return JSONResponse({"error": "No training program is loaded."}, status_code=409)
+    try:
+        first, last = date.fromisoformat(body.start), date.fromisoformat(body.end)
+        hour, minute = (int(x) for x in body.time.split(":"))
+    except ValueError:
+        return JSONResponse({"error": "invalid", "fields": ["start"]}, status_code=422)
+    today_ = _today(settings)
+    if not (today_ <= first <= last <= program.race.date) or (last - first).days > MAX_PREVIEW_DAYS:
+        return JSONResponse(
+            {"error": "Pick dates from today to race day, start before end."}, status_code=422
+        )
+    try:
+        preview = await run_in_threadpool(
+            calendar_write.preview,
+            settings,
+            program,
+            first,
+            last,
+            start_time=time(hour, minute),
+            minutes=body.minutes,
+        )
+    except calendar_write.CalendarWriteError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    except Exception as exc:
+        log.error("calendar preview failed: %s", redact(f"{type(exc).__name__}: {exc}"))
+        return JSONResponse({"error": "Couldn't read your calendar. Try again."}, status_code=502)
+    key = _previews.put(str(request.state.caller), preview, time_.monotonic())
+    return JSONResponse(
+        {
+            "id": key,
+            "start": preview.first.isoformat(),
+            "end": preview.last.isoformat(),
+            "counts": {a: preview.count(a) for a in ("create", "update", "unchanged")},
+            "pending": len(preview.pending),
+            "can_write": calendar_write.write_connected(),
+            "changes": [_change(c) for c in preview.changes],
+        }
+    )
+
+
+async def calendar_apply(request: Request) -> Response:
+    body = await _write_body(request, ApplyBody)
+    if isinstance(body, Response):
+        return body
+    preview = _previews.take(body.preview_id, str(request.state.caller), time_.monotonic())
+    if preview is None:
+        return JSONResponse(
+            {"error": "That preview expired. Preview again, then write."}, status_code=409
+        )
+    settings: Settings = request.app.state.settings
+    try:
+        result = await run_in_threadpool(
+            calendar_write.apply, settings.db_target, settings, preview
+        )
+    except calendar_write.CalendarWriteError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    except Exception as exc:
+        log.error("calendar write failed: %s", redact(f"{type(exc).__name__}: {exc}"))
+        return JSONResponse({"error": "Writing failed. Nothing else was changed."}, status_code=502)
+    try:  # read the calendar back so the app shows the new plan (read-only)
+        await run_in_threadpool(live_sync.sync_calendar, settings.db_target, settings)
+    except Exception as exc:
+        log.warning("calendar re-sync after write failed: %s", redact(type(exc).__name__))
+    return JSONResponse(
+        {
+            "created": result.created,
+            "updated": result.updated,
+            "stale": result.stale,
+            "failed": result.failed,
+            "errors": [redact(e) for e in result.errors[:5]],
+        }
+    )
+
+
 async def no_app(_: Request) -> Response:
     return PlainTextResponse(
         "The phone app isn't built yet: run `npm run build` in web/.", status_code=503
@@ -227,6 +408,9 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/health", health),
         Route("/api/today", today),
         Route("/api/checkin", checkin, methods=["POST"]),
+        Route("/api/plan", plan),
+        Route("/api/calendar/preview", calendar_preview, methods=["POST"]),
+        Route("/api/calendar/apply", calendar_apply, methods=["POST"]),
     ]
     dist = settings.web_dist
     if (dist / "index.html").is_file():

@@ -117,7 +117,9 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
 
 - **No logic in the API or the app.** `services/today.py` builds Today from the existing pure modules, and the Streamlit tab now shares its helpers (`pace_hint`, `plan_progress_pct`, …), so the two can't drift apart.
 - **No AI import:** the API never imports `coach.ai.coach` or `coach.ai.llm`; `coach.ai.context` is plain Python.
-- **Screens:** Today · Plan · Progress · Coach, in a bottom bar. The tab is kept in the URL hash, so Android's back gesture works. Plan, Progress and Coach are placeholders until steps v2-2b and v2-2c.
+- **Screens:** Today · Plan · Progress · Coach, in a bottom bar. The tab is kept in the URL hash, so Android's back gesture works. Progress and Coach are placeholders until step v2-2c.
+- **Plan** (`services/plan.py`, `GET /api/plan`): this week from `week_plan.build_week_plan`, with each day's status (done, missed, today, upcoming, rest), what was done instead, and the week's suggestions. It also returns the full program and whether the calendar can be read and written.
+- **Sending the plan** to the calendar uses `POST /api/calendar/preview`, which returns a one-time ID, then `POST /api/calendar/apply`. Both go through `services.calendar_write` (see `security.md` → "Phone app API").
 - **Dev:** `python -m coach.api` (port 8600, loopback) and `npm run dev` in `web/` (Vite proxies `/api`). Alternatively, `npm run build`, then the API serves `web/dist`.
 - **Deploy (v2-2d):** a second Cloud Run service behind the same IAP, for phone testing. In v2-2e it takes over the main URL and Streamlit is retired.
 

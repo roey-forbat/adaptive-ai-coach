@@ -62,12 +62,17 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
   - **In the cloud** (`COACH_AUTH_MODE=iap`), IAP's signed header must verify through `access.iap_user`: signature, issuer, audience, expiry and the email allow-list. Anything else fails closed. A verified token is cached for at most 5 minutes, keyed by its SHA-256, so Google's keys aren't fetched on every request.
   - **Locally**, only loopback clients with no proxy headers and a local `Host` are served.
 - **Reads** use the read-only dashboard loader. The API imports no AI code.
-- **The only write** is `POST /api/checkin`:
+- **Writes:** the check-in, plus the calendar flow below. `POST /api/checkin`:
   - It requires the custom `X-Coach-Request: 1` header, which a cross-site page can't send without a CORS preflight; no CORS is ever allowed.
   - A same-origin `Origin`, when present, and `Content-Type: application/json`.
   - A body of at most 2 KB, validated strictly: numbers are numbers, unknown fields are refused, and pain must be a known area.
   - An empty check-in is refused. Errors are logged redacted, and the client only gets "failed".
-  - Calendar writes and syncs are not exposed yet. They come later in v2, with the same preview-and-click rule.
+- **Plan → calendar from the app** (v2-2b): two steps, the same rule as the dashboard.
+  - `POST /api/calendar/preview` is a live **read** of the calendar. The dates must run from today to race day, at most 200 days, with 15-minute steps. The preview is kept on the server under a random 24-character ID for **10 minutes**, for **the caller who made it**.
+  - `POST /api/calendar/apply {preview_id}` writes **exactly that preview, once**. The ID is removed whether or not the write succeeds.
+  - The writer still skips any event that changed since the preview, and it never deletes anything.
+  - Apply goes through `services.calendar_write.apply`, which refuses a database with demo data and records an audit entry. The calendar is then re-read (read-only).
+  - Both calls need the same write protections as the check-in. Errors reach the app only as plain messages; details are logged redacted.
 - **Headers:**
   - a strict CSP: `default-src 'self'`, no inline scripts, `frame-ancestors 'none'`;
   - `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `nosniff`;
