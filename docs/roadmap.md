@@ -15,9 +15,23 @@ Ordering principle: build and validate everything on **synthetic data** first, s
 | 8 | Scheduled brief / review / sync | ✅ 2026-11-18 on Windows; moved to Cloud Scheduler 2026-11-19 |
 | 9 | Calendar write via approved preview | ✅ 2026-11-18 |
 | 10 | Hardening & polish: backups, cloud deployment (Cloud Run + IAP + Neon) | ✅ 2026-11-19, see `cloud-deployment.md` |
-| 11 | Multi-user product: anyone connects their Garmin and gets a plan for their race | 💡 next big idea |
+| 11 | Multi-user product: anyone connects their Garmin and gets a plan for their race | 💡 later (v2 Phase 6) |
 
 The full story is in [`project-journey.md`](project-journey.md).
+
+## v2: the best adaptive coach (plan approved 2026-11-30)
+
+The goal is a phone-first app that looks good and a coach that *adapts* the plan. The method comes from the owner's baby-tracker project: a written product brief, a design system checked for contrast, evidence-based UX audits, and a polish pass. Each phase stops for review.
+
+| # | Phase | Status |
+|---|---|---|
+| v2-1 | **Design foundation:** design skills in `.claude/skills/` (git-ignored), [`PRODUCT.md`](../PRODUCT.md), [`DESIGN.md`](../DESIGN.md) (the "Pre-dawn" direction), and the [UX audit of the current app](ux-audit-current-app-2026-11-30.md) | 🔍 in review (2026-11-30) |
+| v2-1b | Fix the audit's shared-logic findings (FLOW-01 swapped session, FORM-01 unanswered check-in, COPY-01/02) in the Python coaching code | ⏳ next |
+| v2-2 | **New phone-first app:** a React + Vite + TS + Tailwind PWA and a JSON API over the existing services, served from the same Cloud Run service behind IAP. Screens: Today · Plan · Progress · Coach. Streamlit stays until parity. | ⏳ |
+| v2-3 | **Adaptive engine** (pure, tested): training load (descriptive), your own paces and a predicted race time, plan-change *proposals* with reasons (approve → calendar), check-ins that close the loop | ⏳ (can run alongside v2-2) |
+| v2-4 | Web Push notifications for the 05:30 brief and the 17:30 check-in (Android) | ⏳ |
+| v2-5 | 🔒 Optional AI voice (weekly review in prose, chat), with a hard monthly cost cap. Only with explicit approval. | 💡 |
+| v2-6 | Multi-user product | 💡 |
 
 **Revised order (2026-11-17):** the dashboard moved ahead of the advanced analytics so the app is visible and usable early. Phase 2 ships *basic descriptive* metrics only; the load models and readiness move to Phase 3, and their charts are added to the existing dashboard.
 

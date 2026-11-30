@@ -8,6 +8,8 @@ Adaptive AI Coach: a local-first personal coach for running + strength training.
 
 **Check `docs/roadmap.md` for the current phase and implement only that phase.** Each phase ends with green tests and updated docs, then stops for user review.
 
+**UI work (v2):** read `PRODUCT.md` (who, when, principles) and `DESIGN.md` (the "Pre-dawn" tokens, type and rules) first. The design skills `impeccable`, `ui-ux-pro-max` and `ux-audit` live in `.claude/skills/`. They are third-party, git-ignored, and copied from the owner's baby-tracker project. Ask before running impeccable's launcher, which downloads a helper binary. The current-app baseline is `docs/ux-audit-current-app-2026-11-30.md`.
+
 Read the relevant doc before touching a subsystem:
 - `docs/architecture.md`: layers, dependency rule, data flow, proposal/approval flow for calendar writes
 - `docs/coaching-methodology.md`: priorities, load metrics and their limitations, baselines, safety rules

@@ -1,0 +1,47 @@
+{
+  "conditions": {
+    "date": "2026-11-30",
+    "url": "http://localhost:8502 (demo instance: synthetic DB, made-up program, empty keyring)",
+    "viewport": "412x915, dark color scheme, in-app Chromium (not a real Android device)",
+    "data_state": "120 days synthetic, Monday of week 5/19, a gym session logged at 18:00 on a day the program plans intervals"
+  },
+  "navigation": {
+    "tabs": ["Today", "Overview", "Running", "Strength", "Recovery", "Training Calendar"],
+    "tabs_fully_visible_at_412px": [true, true, true, false, false, false],
+    "tab_strip_scroll_width_px": 682,
+    "tab_strip_client_width_px": 388,
+    "tab_strip_top_px": 304,
+    "tab_height_px": 40,
+    "sidebar_width_px_when_loaded": 1
+  },
+  "today_tab": {
+    "page_height_px": 8431,
+    "today_session_card_top_px": 1647,
+    "tomorrow_card_top_px": 1859,
+    "recovery_card_top_px": 2062,
+    "week_program_top_px": 2294,
+    "suggestions_top_px": 3124,
+    "save_checkin_button": { "width_px": 105, "height_px": 40, "page_y_px": 1772 },
+    "checkin_toggle_label_heights_px": { "Any pain?": 24, "Feeling ill": 21 }
+  },
+  "font_sizes_px_count_of_visible_text_elements": {
+    "10.88": 8, "11.52": 55, "12": 15, "12.48": 9, "12.8": 117, "13.12": 60, "13.6": 20,
+    "14": 1202, "14.08": 14, "14.4": 13, "14.72": 36, "14.88": 1, "15.2": 5,
+    "16": 14, "16.8": 8, "18.4": 4, "19.2": 4, "20": 1, "20.8": 12, "22.4": 1, "28": 1, "35.2": 1
+  },
+  "small_text_samples": [
+    [10.88, "of plan"], [11.52, "Time"], [11.52, "Avg HR"], [12, "usual 116"], [12, "Next"],
+    [12.48, "Coach's take · today's workout · Mon 30 Nov"], [12.48, "On target"],
+    [13.6, "Week 5/19 · Build"], [13.6, "4.7 / 27 km this week"]
+  ],
+  "training_calendar_tab": {
+    "plotly_chart_sizes_px": [[388, 470], [387, 470], [388, 330], [387, 330]],
+    "chart_tick_font_px": 12
+  },
+  "code_counts": {
+    "emoji_like_characters_in_src_coach_ui": 57,
+    "ui_python_files": 8,
+    "ui_python_lines": 2534
+  },
+  "time_to_tabs_rendered_ms_local": 2771
+}
