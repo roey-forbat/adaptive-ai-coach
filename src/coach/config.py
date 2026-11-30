@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     timezone: str = "UTC"
     store_raw: bool = False
     program_file: Path = Path("data/program.json")  # COACH_PROGRAM_FILE (personal, git-ignored)
+    web_dist: Path = Path("web/dist")  # COACH_WEB_DIST: the built phone app the API serves
     # Paid AI calls are OFF unless explicitly enabled (COACH_AI_ENABLED=true). Default off at
     # the user's request: no button, chat or job may call the Anthropic API while this is false.
     ai_enabled: bool = False

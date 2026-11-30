@@ -1,0 +1,320 @@
+import { useCallback, useEffect, useState } from 'react'
+import { CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
+import { loadToday, SignInExpired, type Loaded } from '../lib/api'
+import { dayLabel, km, latest, num, syncAge } from '../lib/format'
+import type { Session, Today } from '../lib/types'
+import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
+import CheckInSheet from '../components/CheckInSheet'
+
+type State =
+  | { kind: 'loading' }
+  | { kind: 'ready'; data: Loaded }
+  | { kind: 'signin' }
+  | { kind: 'error'; message: string }
+
+export default function TodayScreen() {
+  const [state, setState] = useState<State>({ kind: 'loading' })
+  const [sheet, setSheet] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      setState({ kind: 'ready', data: await loadToday() })
+    } catch (e) {
+      if (e instanceof SignInExpired) setState({ kind: 'signin' })
+      else setState({ kind: 'error', message: "Can't load today. Check your connection." })
+    }
+  }, [])
+
+  useEffect(() => {
+    // Initial load, then again whenever the app comes back to the foreground.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh()
+    const onVisible = () => document.visibilityState === 'visible' && void refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [refresh])
+
+  if (state.kind === 'loading') return <Skeleton />
+  if (state.kind === 'signin') {
+    return (
+      <Message title="Sign in again" text="Your Google sign-in expired. Reload to continue.">
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise"
+        >
+          Reload
+        </button>
+      </Message>
+    )
+  }
+  if (state.kind === 'error') return <Message title="No data" text={state.message} />
+
+  const { today: t, offline } = state.data
+  const onSaved = (next: Today) => {
+    setState({ kind: 'ready', data: { today: next, offline: false } })
+    setSheet(false)
+  }
+
+  return (
+    <div className="space-y-4 pt-2">
+      <Header t={t} offline={offline} />
+      {t.demo ? (
+        <p className="rounded-[14px] border border-caution/40 px-3 py-2 text-caution">
+          Demo data: synthetic, not your real training.
+        </p>
+      ) : null}
+
+      {t.phase === 'before' ? <BeforeRun t={t} /> : <AfterRun t={t} />}
+
+      <CheckInEntry t={t} primary={t.phase === 'after'} onOpen={() => setSheet(true)} />
+
+      {t.phase === 'before' && t.take ? <TakeCard take={t.take} compact /> : null}
+      <Tomorrow s={t.tomorrow} />
+      <Recovery t={t} />
+      {t.goal ? (
+        <p className="px-1 text-muted">
+          <span className="font-display text-[1.75rem] text-ink num">{t.goal.days_to_go}</span> days to{' '}
+          {t.goal.name}
+          {t.goal.goal_time ? ` · goal ${t.goal.goal_time}` : ''}
+        </p>
+      ) : null}
+
+      {sheet ? <CheckInSheet t={t} onClose={() => setSheet(false)} onSaved={onSaved} /> : null}
+    </div>
+  )
+}
+
+function Header({ t, offline }: { t: Today; offline: boolean }) {
+  const synced = syncAge(latest(t.sync.garmin, t.sync.calendar))
+  const week = t.week ? ` · Week ${t.week.number}/${t.week.of} · ${t.week.phase}` : ''
+  return (
+    <header className="flex items-start justify-between gap-3">
+      <Kicker>
+        {dayLabel(t.date)}
+        {week}
+      </Kicker>
+      <p className="flex shrink-0 items-center gap-1.5 text-muted" aria-live="polite">
+        {offline ? <CloudOff aria-hidden className="size-4" /> : <RefreshCw aria-hidden className="size-4" />}
+        {offline ? 'Offline' : synced ? `Synced ${synced}` : 'Not synced'}
+      </p>
+    </header>
+  )
+}
+
+function familyIcon(s: Session) {
+  return s.family === 'strength' ? Dumbbell : Footprints
+}
+
+/** 05:30: what, how fast, am I OK — the first thing on the screen (UX audit HIER-01). */
+function BeforeRun({ t }: { t: Today }) {
+  const s = t.session
+  return (
+    <>
+      <Card>
+        <Kicker>Today</Kicker>
+        {s && s.kind !== 'rest' ? (
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              {(() => {
+                const Icon = familyIcon(s)
+                return (
+                  <Icon
+                    aria-hidden
+                    className={`size-6 ${s.family === 'strength' ? 'text-strength' : 'text-run'}`}
+                  />
+                )
+              })()}
+              <h1 className="font-display text-[1.75rem] leading-tight">{s.title}</h1>
+            </div>
+            {s.km ? <p className="font-display text-[3.5rem] leading-none num">{km(s.km)}</p> : null}
+            {s.detail ? <p className="mt-2">{s.detail}</p> : null}
+            {s.hint ? (
+              <p className="mt-3 flex gap-2 text-muted">
+                <Timer aria-hidden className="mt-0.5 size-5 shrink-0" />
+                {s.hint}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <h1 className="mt-2 font-display text-[1.75rem] leading-tight">
+            {s?.kind === 'rest' ? 'Rest day' : 'Nothing planned'}
+          </h1>
+        )}
+        <div className="mt-4">
+          <LevelPill level={t.readiness.level} label={t.readiness.label} />
+        </div>
+        <Points items={[...(s?.notes ?? []), ...t.readiness.reasons]} />
+      </Card>
+      {t.brief ? <BriefCard brief={t.brief} /> : null}
+    </>
+  )
+}
+
+function BriefCard({ brief }: { brief: NonNullable<Today['brief']> }) {
+  // The card above already shows the session and its distance: don't say them twice.
+  const plan = brief.plan.filter((line) => line && !/^(Session|Distance):/.test(line))
+  return (
+    <Card>
+      <Kicker>Before you go</Kicker>
+      {plan.length ? (
+        <ul className="mt-3 space-y-1.5">
+          {plan.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
+      {brief.readiness.length ? (
+        <ul className="mt-3 space-y-1 text-muted">
+          {brief.readiness.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
+      <Points items={brief.adjustments} />
+      {brief.focus ? (
+        <ul className="mt-2">
+          <PointRow tone={brief.focus.tone} text={brief.focus.text} />
+        </ul>
+      ) : null}
+    </Card>
+  )
+}
+
+/** After the workout: the Coach's take first, then the check-in. */
+function AfterRun({ t }: { t: Today }) {
+  const s = t.session
+  return (
+    <>
+      {t.take ? <TakeCard take={t.take} /> : null}
+      {s && s.done === false ? (
+        <Card>
+          <Kicker>Planned today</Kicker>
+          <p className="mt-2 font-semibold">{s.short}: not done yet.</p>
+          <p className="mt-1 text-muted">You trained, just not this session. The week plan shows what's left.</p>
+        </Card>
+      ) : null}
+    </>
+  )
+}
+
+function TakeCard({ take, compact = false }: { take: NonNullable<Today['take']>; compact?: boolean }) {
+  const when = take.when === 'today' ? "Today's workout" : take.when === 'yesterday' ? "Yesterday's workout" : 'Last workout'
+  // Don't repeat a number the headline already says ("Gym · 47 min" + "Time 47 min").
+  const stats = take.stats.filter((s) => !take.headline.includes(s.value))
+  return (
+    <Card>
+      <div className="flex items-center justify-between gap-2">
+        <Kicker>Coach's take · {when}</Kicker>
+        <TagPill tone={take.tone}>{take.tag}</TagPill>
+      </div>
+      <h2 className="mt-2 text-[1.125rem] font-semibold leading-snug">{take.headline}</h2>
+      {take.planned ? <p className="mt-1 text-muted">Planned: {take.planned}</p> : null}
+      {!compact && stats.length ? (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {stats.map((s) => (
+            <Stat key={s.label} value={s.value} label={s.label} sub={s.sub} />
+          ))}
+        </div>
+      ) : null}
+      <Points items={compact ? take.points.slice(0, 2) : take.points} />
+      {take.next ? (
+        <p className="mt-3 border-l-2 border-hairline pl-3 text-muted">
+          <span className="label text-ink">Next</span> {take.next.text}
+        </p>
+      ) : null}
+    </Card>
+  )
+}
+
+function CheckInEntry({ t, primary, onOpen }: { t: Today; primary: boolean; onOpen: () => void }) {
+  const v = t.checkin.values
+  if (t.checkin.done && v) {
+    const parts = [
+      v.rpe != null ? `effort ${v.rpe}/10` : null,
+      v.soreness != null ? `soreness ${v.soreness}/10` : null,
+      v.fatigue != null ? `tiredness ${v.fatigue}/10` : null,
+      v.pain_location ? `pain: ${v.pain_location}` : null,
+      v.ill ? 'feeling ill' : null,
+    ].filter(Boolean)
+    return (
+      <Card className="flex items-center justify-between gap-3">
+        <div>
+          <Kicker>Checked in</Kicker>
+          <p className="mt-1">{parts.length ? parts.join(' · ') : 'Saved.'}</p>
+        </div>
+        <button type="button" onClick={onOpen} className="h-12 shrink-0 rounded-[14px] bg-raised px-5 font-semibold">
+          Update
+        </button>
+      </Card>
+    )
+  }
+  return primary ? (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="h-14 w-full rounded-[14px] bg-sunrise text-[1.125rem] font-semibold text-on-sunrise"
+    >
+      Check in · 10 seconds
+    </button>
+  ) : (
+    <button type="button" onClick={onOpen} className="h-12 w-full rounded-[14px] bg-raised font-semibold">
+      How do you feel? Check in
+    </button>
+  )
+}
+
+function Tomorrow({ s }: { s: Session | null }) {
+  if (!s) return null
+  return (
+    <Card>
+      <Kicker>Tomorrow</Kicker>
+      <p className="mt-2 text-[1.125rem] font-semibold">{s.short}</p>
+      {s.flexible ? <p className="text-muted">Long run on Friday or Saturday; rest on the other day.</p> : null}
+      {s.hint ? <p className="mt-1 text-muted">{s.hint}</p> : null}
+    </Card>
+  )
+}
+
+function Recovery({ t }: { t: Today }) {
+  const r = t.recovery
+  const range = r.hrv_range_ms ? `range ${num(r.hrv_range_ms[0])}–${num(r.hrv_range_ms[1])}` : 'range pending'
+  return (
+    <Card>
+      <Kicker>Recovery</Kicker>
+      <p className="mt-2 text-[1.125rem] font-semibold">{r.title}</p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Stat value={num(r.hrv_7d_ms)} label="HRV ms" sub={range} />
+        <Stat
+          value={num(r.resting_hr_7d)}
+          label="Rest HR"
+          sub={r.resting_hr_baseline ? `base ${num(r.resting_hr_baseline)}` : null}
+        />
+        <Stat value={num(r.sleep_7d_h, 1)} label="Sleep h" sub="7-day avg" />
+      </div>
+    </Card>
+  )
+}
+
+function Skeleton() {
+  return (
+    <div className="space-y-4 pt-2" aria-busy="true" aria-label="Loading today">
+      <div className="h-4 w-40 rounded bg-surface" />
+      <div className="h-56 rounded-[20px] bg-surface" />
+      <div className="h-14 rounded-[14px] bg-surface" />
+      <div className="h-32 rounded-[20px] bg-surface" />
+    </div>
+  )
+}
+
+function Message({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className="pt-8">
+      <Card>
+        <h1 className="font-display text-[1.75rem]">{title}</h1>
+        <p className="mt-2 text-muted">{text}</p>
+        {children}
+      </Card>
+    </div>
+  )
+}

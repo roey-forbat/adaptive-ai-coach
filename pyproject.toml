@@ -25,6 +25,9 @@ dependencies = [
     "anthropic>=2.9,<3",
     # Cloud (2026-11-18): Postgres (Neon) and verifying Google IAP's signed login header
     "psycopg[binary]>=3.2,<4",
+    # Phone app API (v2): already installed with Streamlit; declared because we use them directly
+    "starlette>=1.10,<2",
+    "uvicorn>=0.54,<1",
     "requests>=2.31,<3",
     "cryptography>=42",
 ]

@@ -57,6 +57,23 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
 - **Image:** no personal data (`.dockerignore`), non-root user, Streamlit hardened (XSRF on, error details off, uploads ≤ 1 MB, telemetry off).
 - **Postgres:** TLS required. The dashboard's session is read-only. The audit log is append-only there too, enforced by triggers.
 
+## Phone app API (v2, `coach/api/app.py`; local only so far)
+- **Who may call:** every request except `GET /api/health` (which returns no data) is checked.
+  - **In the cloud** (`COACH_AUTH_MODE=iap`), IAP's signed header must verify through `access.iap_user`: signature, issuer, audience, expiry and the email allow-list. Anything else fails closed. A verified token is cached for at most 5 minutes, keyed by its SHA-256, so Google's keys aren't fetched on every request.
+  - **Locally**, only loopback clients with no proxy headers and a local `Host` are served.
+- **Reads** use the read-only dashboard loader. The API imports no AI code.
+- **The only write** is `POST /api/checkin`:
+  - It requires the custom `X-Coach-Request: 1` header, which a cross-site page can't send without a CORS preflight; no CORS is ever allowed.
+  - A same-origin `Origin`, when present, and `Content-Type: application/json`.
+  - A body of at most 2 KB, validated strictly: numbers are numbers, unknown fields are refused, and pain must be a known area.
+  - An empty check-in is refused. Errors are logged redacted, and the client only gets "failed".
+  - Calendar writes and syncs are not exposed yet. They come later in v2, with the same preview-and-click rule.
+- **Headers:**
+  - a strict CSP: `default-src 'self'`, no inline scripts, `frame-ancestors 'none'`;
+  - `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `nosniff`;
+  - `Cache-Control: no-store` on every `/api/` response.
+- **The PWA** keeps one offline copy of the last Today response in the browser's `localStorage`. It holds the same numbers the screen shows, and no tokens or credentials. The service worker never caches `/api/`.
+
 ## Network & runtime
 - Streamlit binds to `localhost` only (`server.address = "localhost"`). It is never opened on the LAN or the internet, and no firewall rule is added.
 - **Windows scheduled tasks (user-approved 2026-11-18):** two tasks for the current user only, with no admin rights or elevation (`scripts/install_tasks.ps1`; remove with `uninstall_tasks.ps1`). *Adaptive Coach - Dashboard* runs at log-on and starts the dashboard on localhost:8501 if it is not already running. *Adaptive Coach - Weekly review* runs on Saturdays at 20:05; if the PC was off, it runs when the PC is next on, and it posts only until Monday 08:00, once per week. Both run `pythonw.exe -m coach.launch …` (no console window). Output goes to `logs/` (git-ignored, redacted). The weekly-review path deliberately does not import the AI code: the Anthropic SDK hung the window-less process while loading.

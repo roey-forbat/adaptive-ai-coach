@@ -16,16 +16,16 @@ import streamlit as st
 from coach.ai.coach import rules_only_daily
 from coach.ai.context import summary_for_chat, weekly_summary
 from coach.ai.llm import CoachLLM
-from coach.analytics.workout import pace_str
 from coach.checkins import for_day
 from coach.config import get_settings
 from coach.db.connection import DbTarget, as_target
 from coach.domain.labels import workout_label
 from coach.insights import GoalProgress, Insight, goal_progress, week_review, workout_insights
 from coach.morning_brief import build_morning_brief
-from coach.program import DaySession, Program, load_program
+from coach.program import Program, load_program
 from coach.services import calendar_write
 from coach.services import checkin as checkin_service
+from coach.services import today as today_service
 from coach.services import weekly_review as weekly_review_service
 from coach.services.coach import CoachService, CoachSnapshot
 from coach.services.dashboard import DashboardData
@@ -65,44 +65,11 @@ def _html(markup: str) -> None:
     st.markdown(markup, unsafe_allow_html=True)
 
 
-def _longest_recent_km(data: DashboardData, today: date, days: int = 28) -> float | None:
-    acts = data.activities
-    runs = acts[
-        (acts["family"] == "run") & (acts["date"] > pd.Timestamp(today) - pd.Timedelta(days=days))
-    ]
-    longest = runs["distance_m"].max()
-    return None if pd.isna(longest) else round(float(longest) / 1000, 1)
-
-
-def _primary_goal(progress: list[GoalProgress]) -> GoalProgress | None:
-    dated = [p for p in progress if p.days_to_go is not None and p.days_to_go >= 0]
-    return min(dated, key=lambda p: (p.goal.priority, p.days_to_go or 0)) if dated else None
-
-
-def _plan_progress_pct(program: Program | None, today: date) -> float | None:
-    """How far through the training program we are (by days), for the hero ring."""
-    if program is None:
-        return None
-    total = (program.race.date - program.start_date).days + 1
-    done = (today - program.start_date).days + 1
-    return max(0.0, min(100.0, 100 * done / total)) if total > 0 else None
-
-
-def _pace_hint(program: Program | None, s: DaySession) -> str:
-    if s.kind in ("easy", "long") and program and (rng := program.pace_range("Easy")):
-        return (
-            f"Easy pace {pace_str(rng[0])} to {pace_str(rng[1])}, RPE 2-3: "
-            "you can talk in full sentences."
-        )
-    if s.kind == "quality":
-        return "Warm up well, hit the paces in the session, keep the recoveries easy."
-    if s.kind == "test":
-        return "Warm up fully, then run the test evenly: start controlled, finish strong."
-    if s.kind == "strength":
-        return "Follow your gym program; keep 1-2 reps in reserve on the big lifts."
-    if s.kind == "race":
-        return "Race day: start calm (5:18-5:20 for km 1-3) and settle at goal pace."
-    return ""
+# Shared with the phone app's API (services.today), so both show the same thing.
+_longest_recent_km = today_service.longest_recent_km
+_primary_goal = today_service.primary_goal
+_plan_progress_pct = today_service.plan_progress_pct
+_pace_hint = today_service.pace_hint
 
 
 # --- cards -------------------------------------------------------------------------------

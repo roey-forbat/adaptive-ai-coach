@@ -54,3 +54,7 @@ Thumbs.db
 # Third-party Claude Code design skills (copied locally, not ours to publish)
 .claude/skills/
 .claude/launch.json
+
+# Phone app (web/)
+node_modules/
+dev-dist/

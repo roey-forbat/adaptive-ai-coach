@@ -101,6 +101,26 @@ Full detail in [`coaching-methodology.md`](coaching-methodology.md). In short:
 - Missing data is never invented: metrics carry an `ok / incomplete / insufficient_baseline` status.
 - All thresholds are config values in `athlete_profile.settings_json`.
 
+## v2: the phone app (since 2026-11-30)
+
+```
+web/ (React + Vite + TS + Tailwind PWA, "Pre-dawn" design in DESIGN.md)
+   │  fetch /api/today, POST /api/checkin   (same origin; offline copy of Today)
+   ▼
+coach.api (Starlette + uvicorn)  ── auth: IAP JWT (cloud) / loopback only (local)
+   │                                 serves web/dist as static files
+   ▼
+services.today  ── the same rules as the Streamlit Today tab, as JSON-ready data
+   ▼
+week_plan · workout_analysis · morning_brief · engine.safety · checkins · services.checkin
+```
+
+- **No logic in the API or the app.** `services/today.py` builds Today from the existing pure modules, and the Streamlit tab now shares its helpers (`pace_hint`, `plan_progress_pct`, …), so the two can't drift apart.
+- **No AI import:** the API never imports `coach.ai.coach` or `coach.ai.llm`; `coach.ai.context` is plain Python.
+- **Screens:** Today · Plan · Progress · Coach, in a bottom bar. The tab is kept in the URL hash, so Android's back gesture works. Plan, Progress and Coach are placeholders until steps v2-2b and v2-2c.
+- **Dev:** `python -m coach.api` (port 8600, loopback) and `npm run dev` in `web/` (Vite proxies `/api`). Alternatively, `npm run build`, then the API serves `web/dist`.
+- **Deploy (v2-2d):** a second Cloud Run service behind the same IAP, for phone testing. In v2-2e it takes over the main URL and Streamlit is retired.
+
 ## Deployment and decisions (confirmed 2026-11-17)
 Local Windows machine only; `venv` + `pip`; Windows Task Scheduler for the daily review; timezone `Asia/Jerusalem`; Anthropic with default model `claude-sonnet-5-5`; Google Calendar read-only at first.
 
@@ -115,6 +135,8 @@ Phase 1 installs only `pydantic`, `pydantic-settings`, `tzdata` and the dev tool
 | Models/validation | `pydantic` v2, `pydantic-settings` | Boundary validation for untrusted data |
 | Data wrangling | `pandas` | Rolling-window analytics |
 | Dashboard | `streamlit`, `plotly` | As required |
+| Phone app (v2) | React 19 + Vite 8 + TypeScript + Tailwind 4 + `vite-plugin-pwa`, `lucide-react` icons, Barlow fonts (`@fontsource`, self-hosted) | Same stack as the owner's baby-tracker PWA; installable, works offline |
+| Phone API (v2) | `starlette` + `uvicorn` (already installed with Streamlit) | Small, no new dependency |
 | HTTP | `httpx` | Timeouts and easy mocking (`respx`) |
 | Google | `google-auth-oauthlib`, `google-api-python-client` | Official libraries |
 | Garmin | Official `garmin-connect-personal-api-python` client (recommended), with key from keyring and no file caches | Maintained by Garmin, Apache-2.0, only depends on `requests` |
