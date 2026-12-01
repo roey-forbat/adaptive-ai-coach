@@ -6,7 +6,7 @@ Synthetic data and a synthetic program only; no network.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -35,6 +35,19 @@ def test_progress_has_every_series_and_no_nan(db: Path, program_file: Path) -> N
     assert {"run_h", "strength_h", "other_h"} <= set(out["training"][0])
     assert out["recovery"] and "hrv_low" in out["recovery"][0]
     assert "NaN" not in text
+
+
+def test_progress_includes_descriptive_training_load(db: Path, program_file: Path) -> None:
+    today = datetime.now(TZ).date()
+    out = build_progress(db, TZ, load_program(program_file), today, weeks=8)
+    load = out["load"]
+    assert load is not None
+    s = load["summary"]
+    assert s["status"] in {"ok", "incomplete", "insufficient_baseline"}
+    assert s["history_days"] >= 60  # the synthetic data covers 70 days
+    assert s["acwr"] is None  # under 12 weeks of history: not shown yet
+    assert load["series"] and load["series"][0]["date"] >= out["start"]
+    assert load["series"][-1]["date"] < today.isoformat()  # completed days only
 
 
 def test_progress_range_is_validated(c: TestClient) -> None:

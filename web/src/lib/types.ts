@@ -227,6 +227,19 @@ export type Progress = {
     sleep_h: number | null
     sleep_7d: number | null
   }[]
+  load: {
+    summary: {
+      status: 'ok' | 'incomplete' | 'insufficient_baseline'
+      reasons: string[]
+      atl: number | null
+      ctl: number | null
+      tsb: number | null
+      acwr: number | null
+      ctl_change_7d: number | null
+      history_days: number
+    }
+    series: { date: string; load: number | null; atl: number | null; ctl: number | null; tsb: number | null }[]
+  } | null
   goal: {
     name: string
     date: string

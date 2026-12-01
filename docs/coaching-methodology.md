@@ -43,6 +43,18 @@ These describe *how training has changed*. They are **not** injury predictors, f
 | **ACWR** | EWMA acute (7 d) / EWMA chronic (28 d) (Williams et al., 2017) | how fast load is changing vs. what the athlete is used to |
 | Monotony | 7-day mean daily load / SD | lack of day-to-day variation |
 
+### As built (v2-3a, `analytics/load.py`; Progress → "Training load")
+- **Session load:** only Garmin's `training_load` so far. A session without it makes its day *unknown*: TRIMP and sRPE are on other scales, and they are never mixed silently. They can be added later as separate, labelled series.
+- **Rest days:** a day with no session counts as 0 only when there is a wellness row that day (the watch was worn). Otherwise it is unknown.
+- **Unknown days** are left out: the averages carry over unchanged, and the summary is `incomplete`, saying how many such days there were in the last 42.
+- **Starting point:** the averages start at 0, so nothing is assumed. CTL is flagged `insufficient_baseline` for the first 42 days of history. ACWR is not shown before **84 days**, because its 28-day side needs about 3 time constants to settle; shown earlier, steady training would read as a rise.
+- **Completed days only:** today is left out until it is over.
+- **In the app:**
+  - "Form" is TSB, described against your usual: "fresher than your usual", or "carrying more fatigue than usual".
+  - "Load change" is ACWR, shown as "this week vs. the last 4".
+  - A "Fitness and fatigue" chart shows CTL and ATL.
+  - The caveat is on screen: the numbers are not injury predictions or targets, and they don't tell a hard gym day from an easy run of the same load.
+
 ### Limitations (documented in the UI too)
 - **ACWR** has contested validity as an injury-risk measure. The ratio is mathematically coupled when acute load is part of chronic load, it is unstable when chronic load is low (e.g., returning from a break), and published "sweet spot" thresholds do not generalize to individuals (Lolli et al., 2019; Impellizzeri et al., 2020). We use the EWMA form, display it as a trend, and use thresholds only as *prompts to look closer*, combined with other signals. On its own it never blocks a session.
 - **ATL/CTL/TSB** come from an impulse-response model (Banister). The time constants are population defaults, not fitted to the individual. They are only as good as the load input, and they ignore load type (a hard strength day and an easy run of equal "load" are not equivalent).

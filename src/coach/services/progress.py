@@ -7,12 +7,13 @@ Descriptive numbers only (see docs/coaching-methodology.md). Missing values stay
 from __future__ import annotations
 
 import math
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from coach.analytics.load import daily_loads, load_series, summarize
 from coach.db.connection import DbTarget
 from coach.insights import goal_progress
 from coach.program import Program
@@ -119,6 +120,39 @@ def build_progress(
             "insights": [{"tone": i.tone, "text": i.text} for i in p.insights],
         }
 
+    # Training load over the whole history (so the averages are as settled as they can be),
+    # then shown for the chosen range. Completed days only (up to yesterday).
+    load_out = None
+    if data.data_start is not None and data.data_start < data.as_of:
+        days = daily_loads(
+            data.activities, data.wellness, data.data_start, data.as_of - timedelta(days=1)
+        )
+        series = load_series(days)
+        s = summarize(series)
+        load_out = {
+            "summary": {
+                "status": s.status,
+                "reasons": s.reasons,
+                "atl": s.atl,
+                "ctl": s.ctl,
+                "tsb": s.tsb,
+                "acwr": s.acwr,
+                "ctl_change_7d": s.ctl_change_7d,
+                "history_days": s.history_days,
+            },
+            "series": [
+                {
+                    "date": d.day.isoformat(),
+                    "load": _num(d.load, 0),
+                    "atl": _num(d.atl, 1),
+                    "ctl": _num(d.ctl, 1),
+                    "tsb": _num(d.tsb, 1),
+                }
+                for d in series
+                if d.day >= view.start
+            ],
+        }
+
     def cmp(c: Any, digits: int = 1) -> dict[str, float | None]:
         return {"last_7d": _num(c.last_7d, digits), "prior_avg": _num(c.prior_weekly_avg, digits)}
 
@@ -144,5 +178,6 @@ def build_progress(
         "training": training,
         "strength": strength,
         "recovery": recovery,
+        "load": load_out,
         "goal": goal,
     }

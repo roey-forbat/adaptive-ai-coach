@@ -101,6 +101,8 @@ export default function ProgressScreen() {
           <Tile label="Training · 7 days" value={o.training_hours.last_7d != null ? `${o.training_hours.last_7d} h` : null} sub={avg(o.training_hours.prior_avg, ' h')} />
         </section>
 
+        {p.load ? <LoadSection load={p.load} /> : null}
+
         <ColumnChart
           title="Weekly running distance"
           subtitle="km per week"
@@ -190,6 +192,56 @@ export default function ProgressScreen() {
         </p>
       </div>
     </div>
+  )
+}
+
+/** Training load: descriptive trends (docs/coaching-methodology.md), never targets or warnings. */
+function LoadSection({ load }: { load: NonNullable<Progress['load']> }) {
+  const s = load.summary
+  const form =
+    s.tsb == null ? null : s.tsb > 2 ? 'fresher than your usual' : s.tsb < -2 ? 'carrying more fatigue than usual' : 'about your usual'
+  const change = s.ctl_change_7d
+  return (
+    <>
+      <p className="label px-1 pt-2 text-muted">Training load · from Garmin's load per session</p>
+      {s.status !== 'ok' ? (
+        <Card>
+          <Kicker>{s.status === 'insufficient_baseline' ? 'Building your baseline' : 'Some days have no data'}</Kicker>
+          <Points items={s.reasons.map((text) => ({ tone: 'note' as const, text }))} />
+        </Card>
+      ) : null}
+      <section aria-label="Training load now" className="grid grid-cols-2 gap-3">
+        <Tile
+          label="Form"
+          value={s.tsb != null ? `${s.tsb > 0 ? '+' : ''}${s.tsb}` : null}
+          sub={form ? `fitness − fatigue: ${form}` : null}
+        />
+        <Tile
+          label="Load change"
+          value={s.acwr != null ? `${s.acwr}×` : null}
+          sub={s.acwr != null ? 'this week vs. the last 4' : 'shown after 12 weeks of data'}
+        />
+      </section>
+      {load.series.length ? (
+        <LineChart
+          title="Fitness and fatigue"
+          subtitle={`6-week and 1-week load averages${change != null ? ` · fitness ${change >= 0 ? '+' : ''}${change} this week` : ''}`}
+          dates={load.series.map((d) => d.date)}
+          series={[
+            { key: 'ctl', label: 'Fitness (6-week)', color: INK, values: load.series.map((d) => d.ctl) },
+            { key: 'atl', label: 'Fatigue (1-week)', color: MUTED, values: load.series.map((d) => d.atl) },
+          ]}
+          format={(v) => `${Math.round(v)}`}
+          minSpan={20}
+          minStep={1}
+          endLabel="ctl"
+        />
+      ) : null}
+      <p className="px-1 text-muted">
+        These describe how your training has changed. They are not injury predictions or targets, and they don't
+        know a hard gym day from an easy run of the same load.
+      </p>
+    </>
   )
 }
 
