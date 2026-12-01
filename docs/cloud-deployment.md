@@ -22,7 +22,13 @@
 
 **Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1`, using the previous v2 revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
 
-**Image storage:** keep two images, the current build (the service and the jobs) and the previous build (for rollback). That is about 464 MB, inside the 0.5 GB free tier. After a deploy, delete the older one (ask first). There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, six unused images and the Streamlit image were deleted.
+**Image storage (the user pays nothing, ever):** keep **at most 2 images**, the current build and the previous one for rollback. That is about 465 MB, inside the 0.5 GB free tier. **Before building a new image, delete the oldest**, so there are never 3. There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, the unused images and the Streamlit image were deleted.
+
+**Free-tier check (2026-12-01):**
+- Within the free limits: Secret Manager 3 active versions (6 free); Cloud Scheduler 3 jobs (3 free); Cloud Run min 0 / max 1 instance; about 3 Cloud Build minutes per build.
+- Paid extras: no container scanning, no minimum instances.
+- Buckets: the backups bucket is in a free-tier region. The two build-upload buckets (`*_cloudbuild`, US; `run-sources-*`, europe-west1) hold about 2 MB, which is below billing rounding. An auto-delete rule for them awaits the user's OK.
+- **Free trial:** it started around 2026-11-18. After 90 days Google requires upgrading to a paid account to keep running. The Free Tier then continues at $0, with the hard cap and the alert as guards.
 **One posting path:** in the cloud only the jobs post the brief, review and backup; the dashboard doesn't. `upsert_tagged_event` removes duplicates of the app's own events, and the calendar reader ignores those events.
 
 ## Original plan
