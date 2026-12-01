@@ -33,6 +33,7 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 | v2-2c | Progress (hand-built SVG charts, no library) and Coach (weekly reviews, copy-summary) | ✅ 2026-11-30, local only |
 | v2-2d | Deploy as a second Cloud Run service behind the same IAP; test on the phone | ✅ 2026-12-01: `coach-app` deployed; the user confirmed it works on their phone (signed in, real data) |
 | v2-2d+ | Before switching: sync on open + "Sync now" (`POST /api/sync`, same freshness rules as the dashboard) and the last-7-days workout list | ✅ 2026-12-01 |
+| v2-2d fix | Renewing Google sign-in after IAP's ~1 h session expires (`/api/signin`, automatic at most once a minute); the offline copy had blocked reloads | ✅ 2026-12-01, confirmed on the phone |
 | v2-2e | Switch the main URL to the new app; retire Streamlit | ⏳ 🔒 next |
 | v2-3 | **Adaptive engine** (pure, tested): training load (descriptive), your own paces and a predicted race time, plan-change *proposals* with reasons (approve → calendar), check-ins that close the loop | ⏳ (can run alongside v2-2) |
 | v2-4 | Web Push notifications for the 05:30 brief and the 17:30 check-in (Android) | ⏳ |
