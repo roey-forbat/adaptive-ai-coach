@@ -27,7 +27,7 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 |---|---|---|
 | v2-1 | **Design foundation:** design skills in `.claude/skills/` (git-ignored), [`PRODUCT.md`](../PRODUCT.md), [`DESIGN.md`](../DESIGN.md) (the "Pre-dawn" direction), and the [UX audit of the current app](ux-audit-current-app-2026-11-30.md) | ✅ 2026-11-30 |
 | v2-1b | Fix the audit's shared-logic findings: FLOW-01 (swapped session), FORM-01 (check-in starts unanswered), COPY-01 (plan said once), COPY-02 (gym titles without filler, "Long run (Fri or Sat)") | ✅ 2026-11-30, local; not yet deployed to the cloud |
-| v2-2 | **New phone-first app:** a React + Vite + TS + Tailwind PWA and a JSON API over the existing services, served from the same Cloud Run service behind IAP. Screens: Today · Plan · Progress · Coach. Streamlit stays until parity. | 🔧 in progress |
+| v2-2 | **New phone-first app:** a React + Vite + TS + Tailwind PWA and a JSON API over the existing services, served from the same Cloud Run service behind IAP. Screens: Today · Plan · Progress · Coach. Streamlit stays until parity. | ✅ 2026-12-01 (2a–2e) |
 | v2-2a | API (`coach.api`: auth, `/api/today`, `POST /api/checkin`), `services/today.py`, PWA shell (Pre-dawn tokens, bottom bar, icons, offline copy), the Today screen and the check-in panel | ✅ 2026-11-30, local only |
 | v2-2b | Plan: the week, the full program, plan → calendar (preview + one click; one-time preview IDs) | ✅ 2026-11-30, local only |
 | v2-2c | Progress (hand-built SVG charts, no library) and Coach (weekly reviews, copy-summary) | ✅ 2026-11-30, local only |
