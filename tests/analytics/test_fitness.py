@@ -76,6 +76,21 @@ def test_a_named_test_run_is_an_estimate() -> None:
     assert est.reasons == []
 
 
+@pytest.mark.parametrize(
+    ("name", "test_like"),
+    [
+        ("5 km test", True),
+        ("טסט 5 קמ", True),
+        ("מרוץ", True),
+        ("parkrun", True),
+        ("Easy run", False),
+    ],
+)
+def test_test_and_race_names(name: str, test_like: bool) -> None:
+    est = estimate(_runs([(4, 5, 23, name)]), AS_OF)
+    assert est.best is not None and est.best.test_like is test_like
+
+
 def test_short_old_and_impossible_runs_are_ignored() -> None:
     rows = [
         (1, 2.0, 8, "short"),  # under 3 km

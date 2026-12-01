@@ -34,7 +34,7 @@ TEN_K_M = 10000.0
 MARATHON_M = 42195.0
 # Effort words in an activity's own name (untrusted text, used only for matching).
 TEST_WORDS = re.compile(
-    r"\b(test|race|time ?trial|tt|parkrun|10k race|half marathon)\b|מבחן|מרוץ|תחרות", re.I
+    r"\b(test|race|time ?trial|tt|parkrun|10k race|half marathon)\b|מבחן|מרוץ|תחרות|טסט", re.I
 )
 
 # Daniels' training intensities as fractions of VDOT (lower, upper).
