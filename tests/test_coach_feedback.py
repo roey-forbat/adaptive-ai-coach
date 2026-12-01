@@ -294,8 +294,8 @@ def test_session_text_does_not_repeat() -> None:
 def test_due_saturday_window() -> None:
     sat = date(2026, 11, 21)
     at = lambda d, h, m=0: datetime.combine(d, time(h, m), tzinfo=TZ)  # noqa: E731
-    assert wr.due_saturday(at(sat, 19, 59)) is None
-    assert wr.due_saturday(at(sat, 20, 0)) == sat
+    assert wr.due_saturday(at(sat, 17, 29)) is None
+    assert wr.due_saturday(at(sat, 17, 30)) == sat
     assert wr.due_saturday(at(sat + timedelta(days=1), 22)) == sat
     assert wr.due_saturday(at(sat + timedelta(days=2), 9)) is None
     assert wr.saturday_of(date(2026, 11, 18)) == sat and wr.saturday_of(sat) == sat
@@ -364,7 +364,7 @@ def test_publish_creates_then_updates_one_review_event(
     assert cal.calls == ["insert", "patch"] and len(cal.items) == 1
     (event,) = cal.items.values()
     assert event["summary"] == "📋 Weekly review · Week 2 of 3"
-    assert event["start"] == {"dateTime": "2026-11-21T20:00:00", "timeZone": "Asia/Jerusalem"}
+    assert event["start"] == {"dateTime": "2026-11-21T17:30:00", "timeZone": "Asia/Jerusalem"}
     assert event["extendedProperties"]["private"] == {"adaptiveCoachReview": "2026-11-21"}
     assert "SUGGESTIONS FOR NEXT WEEK" in event["description"]
     assert wr.last_posted(db) == sat

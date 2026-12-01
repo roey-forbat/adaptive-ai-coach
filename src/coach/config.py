@@ -62,10 +62,24 @@ class Settings(BaseSettings):
     google_calendar_owner: str | None = None  # COACH_GOOGLE_CALENDAR_OWNER: the shared calendar
     # The calendar the plan is written to (only after approval in the app).
     google_calendar_write_id: str = "primary"  # COACH_GOOGLE_CALENDAR_WRITE_ID
+    # Phone notifications (v2-4): the VAPID "sub" contact the push service may use to reach
+    # the app's operator, a mailto: or https: URI (e.g. the app's own URL). Not a secret, but
+    # personal: set it in the cloud env, never in the repo.
+    push_contact: str | None = None  # COACH_PUSH_CONTACT
     garmin_base_url: str = Field(
         default="https://personal.connectapi.garmin.com",
         validation_alias=AliasChoices("GARMIN_PERSONAL_API_BASE_URL", "COACH_GARMIN_BASE_URL"),
     )
+
+    @field_validator("push_contact")
+    @classmethod
+    def _valid_push_contact(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        value = value.strip()
+        if not value.startswith(("mailto:", "https://")):
+            raise ValueError("COACH_PUSH_CONTACT must start with mailto: or https://")
+        return value
 
     @field_validator("timezone")
     @classmethod

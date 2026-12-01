@@ -409,6 +409,66 @@ class ProposalRepository:
         return data
 
 
+class PushSubscriptionRepository:
+    """Phones that turned notifications on (v2-4). Endpoints are capabilities: never log them."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def upsert(self, endpoint: str, p256dh: str, auth: str) -> int:
+        """Add a phone, or refresh its keys (resubscribing resets its failure count)."""
+        with self._conn:
+            row = self._conn.execute(
+                "INSERT INTO push_subscriptions (endpoint, p256dh, auth, created_utc) "
+                "VALUES (?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET "
+                "p256dh = excluded.p256dh, auth = excluded.auth, failures = 0 RETURNING id",
+                (endpoint, p256dh, auth, to_db(utc_now())),
+            ).fetchone()
+        return int(row["id"])
+
+    def count(self) -> int:
+        row = self._conn.execute("SELECT COUNT(*) AS n FROM push_subscriptions").fetchone()
+        return int(row["n"])
+
+    def has(self, endpoint: str) -> bool:
+        row = self._conn.execute(
+            "SELECT 1 AS x FROM push_subscriptions WHERE endpoint = ?", (endpoint,)
+        ).fetchone()
+        return row is not None
+
+    def all(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute("SELECT * FROM push_subscriptions ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
+
+    def delete(self, endpoint: str) -> bool:
+        with self._conn:
+            cur = self._conn.execute(
+                "DELETE FROM push_subscriptions WHERE endpoint = ?", (endpoint,)
+            )
+        return int(cur.rowcount) > 0
+
+    def delete_id(self, sub_id: int) -> None:
+        with self._conn:
+            self._conn.execute("DELETE FROM push_subscriptions WHERE id = ?", (sub_id,))
+
+    def mark_ok(self, sub_id: int) -> None:
+        with self._conn:
+            self._conn.execute(
+                "UPDATE push_subscriptions SET last_ok_utc = ?, failures = 0 WHERE id = ?",
+                (to_db(utc_now()), sub_id),
+            )
+
+    def mark_failed(self, sub_id: int) -> int:
+        """Count a failed delivery; returns the new consecutive-failure count."""
+        with self._conn:
+            row = self._conn.execute(
+                "UPDATE push_subscriptions SET failures = failures + 1 WHERE id = ? "
+                "RETURNING failures",
+                (sub_id,),
+            ).fetchone()
+        return int(row["failures"]) if row else 0
+
+
 class ChatRepository:
     def __init__(self, conn: Connection) -> None:
         self._conn = conn

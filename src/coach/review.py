@@ -3,7 +3,7 @@
     python -m coach.review                       # this week's review so far
     python -m coach.review --date 2026-11-21     # the week containing that date
     python -m coach.review --publish             # sync, then post this week's review now
-    python -m coach.review --publish --if-due    # post only when due (Sat 20:00..Mon 08:00)
+    python -m coach.review --publish --if-due    # post only when due (Sat 17:30..Mon 05:30)
 
 `--publish` first syncs Garmin and Google Calendar (read-only), then creates or updates the
 one "Weekly review" event for that Saturday. It never touches your training events.

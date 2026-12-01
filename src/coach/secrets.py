@@ -23,6 +23,7 @@ GOOGLE_CALENDAR_READONLY_TOKEN = "google-calendar-readonly-token"  # noqa: S105 
 GOOGLE_CALENDAR_WRITE_TOKEN = "google-calendar-write-token"  # noqa: S105 - item name
 ANTHROPIC_API_KEY = "anthropic-api-key"
 DASHBOARD_PASSCODE_HASH = "dashboard-passcode-hash"
+PUSH_VAPID_KEY = "push-vapid-private-key"  # v2-4: signs phone notifications (RFC 8292)
 
 
 class SecretNotFoundError(LookupError):

@@ -19,7 +19,7 @@ It runs on **Google Cloud** for free. It works from my phone with the PC switche
 | **Today** | The day's session with the full workout, tomorrow's session, and a "Coach's take" banner. The banner compares the latest workout with what was planned (pace zones, Garmin Training Effect, check-in) and suggests the next step. |
 | **Dashboards** | Overview, Running, Strength and Recovery tabs: weekly distance, time-weighted pace, a 28-day pace trend, strength volume per muscle group, sleep, HRV against a personal baseline band, resting HR and plan adherence. |
 | **Training Calendar** | Turns the training program into Google Calendar events (06:00–07:00, title = session, description = full workout). You see a **preview first** and nothing is written until you click once. Existing events are updated in place, with an etag check, and nothing is ever deleted. |
-| **Daily loop** | A **05:30 morning brief** with the day's workout, a **17:30 check-in** (RPE, soreness, sleep, pain or illness) and a **Saturday 20:00 weekly review** that covers this week against the plan and gives suggestions for next week. |
+| **Daily loop** | A **05:30 morning brief** with the day's workout, a **17:30 check-in** (RPE, soreness, sleep, pain or illness) and a **Saturday 17:30 weekly review** that covers this week against the plan and gives suggestions for next week. |
 | **Safety rules** | Deterministic rules (`engine.safety`) look at HRV against your personal range, resting HR against a 60-day baseline, sleep, jumps in run volume, and reported pain or illness. They always override any suggestion. |
 | **Live sync** | Garmin (official Personal API) and Google Calendar are synced on a schedule and on demand, read-only. |
 

@@ -2,7 +2,7 @@
 
 Free and rule-based (see docs/coaching-methodology.md -> "Weekly review"). Pure function of
 the stored data: activities, the calendar-driven week plan, recovery, and the program. The
-same review is shown on the Today tab and written to Google Calendar every Saturday at 20:00.
+same review is shown on the Today tab and written to Google Calendar every Saturday at 17:30.
 
 Next-week rules (in order; each produces at most one suggestion):
 1. Safety first: low recovery markers -> start the week easy, quality only once they recover.

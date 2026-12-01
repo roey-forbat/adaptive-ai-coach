@@ -1,8 +1,8 @@
-"""The Saturday review: built from your data and posted to Google Calendar at 20:00.
+"""The Saturday review: built from your data and posted to Google Calendar at 17:30.
 
 Automatic by the athlete's choice (2026-11-18): once the calendar write grant exists, the
 app posts (or refreshes) ONE event per week, "Weekly review · Week N of M", on Saturday
-20:00-20:15, tagged privately so it can only ever update that same event. Training events
+17:30-17:45, tagged privately so it can only ever update that same event. Training events
 are never touched by this path. It runs from the dashboard (when open) and from
 `python -m coach.review --publish --if-due` (for a scheduled task). Free; no AI.
 """
@@ -27,9 +27,9 @@ from coach.weekly_review import WeeklyReview, build_weekly_review
 
 SOURCE = "weekly_review"
 TAG_KEY = "adaptiveCoachReview"
-POST_TIME = time(20, 0)
+POST_TIME = time(17, 30)  # with the evening job (v2-4, 2026-12-01); was 20:00
 POST_MINUTES = 15
-CATCH_UP = timedelta(hours=36)  # a review missed on Saturday is still posted until Mon 08:00
+CATCH_UP = timedelta(hours=36)  # a review missed on Saturday is still posted until Mon 05:30
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ def saturday_of(day: date) -> date:
 
 
 def due_saturday(now: datetime) -> date | None:
-    """The Saturday whose review should be posted by `now` (Sat 20:00 .. Mon 08:00)."""
+    """The Saturday whose review should be posted by `now` (Sat 17:30 .. Mon 05:30)."""
     local = now.date()
     sat = local - timedelta(days=(local.weekday() - 5) % 7)
     post_at = datetime.combine(sat, POST_TIME, tzinfo=now.tzinfo)
@@ -137,7 +137,7 @@ def publish(
 
     With `as_of` before that Saturday it is a PREVIEW ("your week so far"): the event is
     written, but the week is not marked as posted, so the final review still replaces it
-    on Saturday at 20:00.
+    on Saturday at 17:30.
     """
     final = as_of is None or as_of >= saturday
     program = program or load_program(settings.program_file)

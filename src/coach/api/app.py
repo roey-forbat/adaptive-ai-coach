@@ -14,6 +14,8 @@ Security (docs/security.md -> "Phone app API"):
   once. The writer still skips events that changed since, and never deletes anything.
 - **Coach suggestions** (plan-change proposals): listing and dismissing them only touch the
   app's own `proposals` table; applying one is the calendar preview/apply flow above.
+- **Notifications** (v2-4): turning them on stores the phone's push subscription after
+  checking it (a known push service, valid keys); a test send counts at most once a minute.
 - **Headers:** a strict Content-Security-Policy, no framing, no referrer, `no-store` on API
   responses. No CORS.
 """
@@ -48,6 +50,7 @@ from coach.program import Program, load_program
 from coach.services import calendar_write
 from coach.services import checkin as checkin_service
 from coach.services import proposals as proposals_service
+from coach.services import push as push_service
 from coach.services import sync as live_sync
 from coach.services.coach_view import build_coach
 from coach.services.dashboard import load_dashboard_data
@@ -505,6 +508,91 @@ async def proposal_preview(request: Request) -> Response:
     return JSONResponse(_preview_json(key, preview))
 
 
+# --- phone notifications (v2-4) -----------------------------------------------------------
+#
+# The phone subscribes with the app's public key; the scheduled jobs send. Subscriptions are
+# untrusted input: the endpoint must be a known push service and the keys must be valid.
+
+PUSH_TEST_MIN_INTERVAL_S = 60.0
+_last_push_test: float | None = None
+_B64URL = r"^[A-Za-z0-9_-]+$"
+
+
+class PushKeys(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    p256dh: str = Field(min_length=80, max_length=100, pattern=_B64URL)
+    auth: str = Field(min_length=16, max_length=32, pattern=_B64URL)
+
+
+class SubscribeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    endpoint: str = Field(min_length=20, max_length=1000, pattern=r"^https://")
+    expirationTime: int | None = None
+    keys: PushKeys
+
+
+class UnsubscribeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    endpoint: str = Field(min_length=20, max_length=1000, pattern=r"^https://")
+
+
+async def push_status(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    return JSONResponse(await run_in_threadpool(push_service.status, settings))
+
+
+async def push_subscribe(request: Request) -> Response:
+    body = await _write_body(request, SubscribeBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    sub = push_service.Subscription(body.endpoint, body.keys.p256dh, body.keys.auth)
+    try:
+        await run_in_threadpool(push_service.subscribe, settings.db_target, sub)
+    except push_service.PushError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+    return JSONResponse({"ok": True})
+
+
+async def push_unsubscribe(request: Request) -> Response:
+    body = await _write_body(request, UnsubscribeBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    removed = await run_in_threadpool(push_service.unsubscribe, settings.db_target, body.endpoint)
+    return JSONResponse({"ok": True, "removed": removed})
+
+
+class EmptyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+async def push_test(request: Request) -> Response:
+    global _last_push_test
+    body = await _write_body(request, EmptyBody)
+    if isinstance(body, Response):
+        return body
+    now = time_.monotonic()
+    if _last_push_test is not None and now - _last_push_test < PUSH_TEST_MIN_INTERVAL_S:
+        return JSONResponse(
+            {"error": "Wait a minute before sending another test."}, status_code=429
+        )
+    _last_push_test = now
+    settings: Settings = request.app.state.settings
+    message = push_service.Message(
+        "🔔 Test notification", "Notifications from your coach are working.", "/#/today", "test"
+    )
+    out = await run_in_threadpool(
+        push_service.send_all, settings.db_target, settings, message, actor="user"
+    )
+    if not out.ok:
+        return JSONResponse({"error": out.message}, status_code=409)
+    return JSONResponse({"ok": True, "message": out.message, "sent": out.sent})
+
+
 # --- keeping data fresh: sync on open / "Sync now" ---------------------------------------
 #
 # The same rule as the old dashboard: on open, Google Calendar is re-read when older than
@@ -586,6 +674,10 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/proposals", proposals),
         Route("/api/proposals/dismiss", proposal_dismiss, methods=["POST"]),
         Route("/api/proposals/preview", proposal_preview, methods=["POST"]),
+        Route("/api/push", push_status),
+        Route("/api/push/subscribe", push_subscribe, methods=["POST"]),
+        Route("/api/push/unsubscribe", push_unsubscribe, methods=["POST"]),
+        Route("/api/push/test", push_test, methods=["POST"]),
     ]
     dist = settings.web_dist
     if (dist / "index.html").is_file():

@@ -1,10 +1,13 @@
 """Scheduled jobs for the cloud (Cloud Run jobs started by Cloud Scheduler).
 
-    python -m coach.jobs morning-brief   # daily 05:25: sync, post today's brief if due
-    python -m coach.jobs weekly-review   # Saturday 20:05: sync, post the weekly review if due
-    python -m coach.jobs nightly         # nightly: sync, check-in reminder, backup
+    python -m coach.jobs morning-brief   # daily 05:25: sync, post today's brief + notify
+    python -m coach.jobs evening         # daily 17:30: check-in notification; Saturdays the
+                                         # weekly review too
+    python -m coach.jobs weekly-review   # the weekly review only (the old Saturday command)
+    python -m coach.jobs nightly         # nightly: sync, check-in reminder event, backup
 
-Exactly three jobs: Cloud Scheduler's free tier is three jobs per billing account. Output is
+Exactly three scheduled jobs: Cloud Scheduler's free tier is three jobs per billing account,
+so the evening job carries both the daily check-in notification and the Saturday review. Output is
 plain lines on stdout (Cloud Logging), already redacted. Never imports the AI code.
 Exit code 0 = done or nothing to do; 1 = a step failed (Cloud Run marks the run failed).
 """
@@ -19,8 +22,33 @@ from coach.logging import redact
 
 def morning_brief() -> int:
     from coach import brief
+    from coach.config import get_settings
+    from coach.program import load_program
+    from coach.services import push
 
-    return brief.main(["--publish", "--if-due"])
+    code = brief.main(["--publish", "--if-due"])
+    settings = get_settings()
+    out = push.notify_brief_if_due(
+        settings.db_target, settings, load_program(settings.program_file)
+    )
+    if out is not None:
+        print(f"push: {out.message}")
+        if not out.ok:
+            code = code or 1
+    return code
+
+
+def evening() -> int:
+    """The check-in notification (daily), then the weekly review when it is due (Saturday)."""
+    from coach import review
+    from coach.config import get_settings
+    from coach.services import push
+
+    settings = get_settings()
+    out = push.notify_checkin_if_due(settings.db_target, settings)
+    print(f"push: {out.message if out else 'check-in reminder not due'}")
+    code = review.main(["--publish", "--if-due"])
+    return code or (0 if out is None or out.ok else 1)
 
 
 def weekly_review() -> int:
@@ -55,6 +83,7 @@ def nightly() -> int:
 
 JOBS: dict[str, Callable[[], int]] = {
     "morning-brief": morning_brief,
+    "evening": evening,
     "weekly-review": weekly_review,
     "nightly": nightly,
 }

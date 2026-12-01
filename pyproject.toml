@@ -30,6 +30,10 @@ dependencies = [
     "uvicorn>=0.54,<1",
     "requests>=2.31,<3",
     "cryptography>=42",
+    # Phone notifications (v2-4, approved 2026-12-01): Web Push encryption (RFC 8291) and
+    # signing (RFC 8292); the parts pywebpush is built on, without its aiohttp stack
+    "http-ece>=1.2.1,<2",
+    "py-vapid>=1.9.6,<2",
 ]
 
 [project.optional-dependencies]
@@ -80,5 +84,5 @@ packages = ["coach"]
 
 [[tool.mypy.overrides]]
 # No bundled type information; treated as Any (pandas-stubs not installed on purpose).
-module = ["plotly.*", "pandas.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*"]
+module = ["plotly.*", "pandas.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "py_vapid.*", "http_ece.*"]
 ignore_missing_imports = true

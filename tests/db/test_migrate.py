@@ -22,7 +22,7 @@ def _tables(conn: sqlite3.Connection) -> set[str]:
 
 def test_fresh_database_gets_full_schema() -> None:
     conn = connect(":memory:")
-    assert migrate(conn) == [1, 2, 3, 4, 5, 6, 7]
+    assert migrate(conn) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert _tables(conn) >= EXPECTED_TABLES
     assert conn.execute("SELECT COUNT(*) FROM exercises").fetchone()[0] > 0
     conn.close()
@@ -30,7 +30,7 @@ def test_fresh_database_gets_full_schema() -> None:
 
 def test_migrate_is_idempotent(conn: sqlite3.Connection) -> None:
     assert migrate(conn) == []
-    assert applied_versions(conn) == {1, 2, 3, 4, 5, 6, 7}
+    assert applied_versions(conn) == {1, 2, 3, 4, 5, 6, 7, 8}
 
 
 def test_file_database_uses_wal_and_foreign_keys(tmp_path: Path) -> None:
@@ -112,7 +112,7 @@ def test_0007_keeps_proposals_and_allows_the_effort_rule(tmp_path: Path) -> None
     conn.execute(insert, ("b", "ease_quality", "pending"))
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(insert, ("c", "ease_after_effort", "pending"))
-    assert migrate(conn) == [7]
+    assert migrate(conn) == [7, 8]
     rows = conn.execute("SELECT id, key, status FROM proposals ORDER BY id").fetchall()
     assert [tuple(r) for r in rows] == [(1, "a", "dismissed"), (2, "b", "pending")]
     conn.execute(insert, ("c", "ease_after_effort", "pending"))
