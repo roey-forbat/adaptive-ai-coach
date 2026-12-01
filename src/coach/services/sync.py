@@ -61,6 +61,37 @@ def is_stale(
     return last is None or (now or datetime.now(UTC)) - last > max_age
 
 
+# How fresh each source must be when an app is opened (both apps use these).
+CALENDAR_MAX_AGE = timedelta(minutes=5)
+GARMIN_MAX_AGE = timedelta(minutes=30)
+FRESHNESS = ((GCAL, CALENDAR_MAX_AGE), (GARMIN, GARMIN_MAX_AGE))
+
+
+def refresh(db_path: DbTarget, settings: Settings, *, force: bool = False) -> list[dict[str, Any]]:
+    """Sync each connected source that is stale (or all of them with `force`). Read-only and
+    free; never raises: each source reports "off", "fresh", "ok" or "failed" (redacted)."""
+    out: list[dict[str, Any]] = []
+    for source, max_age in FRESHNESS:
+        if not connected(source):
+            out.append({"source": source, "status": "off", "changed": False})
+            continue
+        if not force and not is_stale(db_path, source, max_age):
+            out.append({"source": source, "status": "fresh", "changed": False})
+            continue
+        outcome = (
+            sync_calendar(db_path, settings) if source == GCAL else sync_garmin(db_path, settings)
+        )
+        out.append(
+            {
+                "source": source,
+                "status": "ok" if outcome.ok else "failed",
+                "changed": outcome.changed,
+                "message": None if outcome.ok else redact(outcome.message),
+            }
+        )
+    return out
+
+
 def _calendar_fingerprint(conn: Connection) -> str:
     rows = conn.execute(
         "SELECT date, workout_type, target_duration_s, target_distance_m, notes, detail "

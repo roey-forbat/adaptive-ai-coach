@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
-import { CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
-import { loadToday, SignInExpired, type Loaded } from '../lib/api'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Activity, CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
+import { loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
 import { dayLabel, km, latest, num, syncAge } from '../lib/format'
-import type { Session, Today } from '../lib/types'
+import type { RecentWorkout, Session, Today } from '../lib/types'
 import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
 import CheckInSheet from '../components/CheckInSheet'
 
@@ -15,6 +15,9 @@ type State =
 export default function TodayScreen() {
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [sheet, setSheet] = useState(false)
+  const [syncing, setSyncing] = useState(false)
+  const [syncNote, setSyncNote] = useState<string | null>(null)
+  const busy = useRef(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -25,14 +28,39 @@ export default function TodayScreen() {
     }
   }, [])
 
+  /** Pull fresh Garmin / Calendar data (stale-only unless forced), then reload if it changed. */
+  const sync = useCallback(
+    async (force: boolean) => {
+      if (busy.current || !navigator.onLine) return
+      busy.current = true
+      setSyncing(true)
+      const r = await syncNow(force)
+      busy.current = false
+      setSyncing(false)
+      if (!r.ok) {
+        if (force) setSyncNote(r.reason)
+        return
+      }
+      const failed = r.value.sources.filter((s) => s.status === 'failed')
+      const names = failed.map((s) => (s.source === 'garmin' ? 'Garmin' : 'Calendar')).join(' and ')
+      setSyncNote(failed.length ? `${names} didn't sync. Showing the last data.` : null)
+      if (r.value.changed || force) await refresh()
+    },
+    [refresh],
+  )
+
   useEffect(() => {
-    // Initial load, then again whenever the app comes back to the foreground.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh()
-    const onVisible = () => document.visibilityState === 'visible' && void refresh()
+    // Show what we have at once, then sync in the background (UX: data first, fresh second).
+    // Again whenever the app comes back to the foreground.
+    const open = async () => {
+      await refresh()
+      await sync(false)
+    }
+    void open()
+    const onVisible = () => document.visibilityState === 'visible' && void open()
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [refresh])
+  }, [refresh, sync])
 
   if (state.kind === 'loading') return <Skeleton />
   if (state.kind === 'signin') {
@@ -58,7 +86,12 @@ export default function TodayScreen() {
 
   return (
     <div className="space-y-4 pt-2">
-      <Header t={t} offline={offline} />
+      <Header t={t} offline={offline} syncing={syncing} onSync={() => void sync(true)} />
+      {syncNote ? (
+        <p role="status" className="text-caution">
+          {syncNote}
+        </p>
+      ) : null}
       {t.demo ? (
         <p className="rounded-[14px] border border-caution/40 px-3 py-2 text-caution">
           Demo data: synthetic, not your real training.
@@ -72,6 +105,7 @@ export default function TodayScreen() {
       {t.phase === 'before' && t.take ? <TakeCard take={t.take} compact /> : null}
       <Tomorrow s={t.tomorrow} />
       <Recovery t={t} />
+      <Recent items={t.recent} />
       {t.goal ? (
         <p className="px-1 text-muted">
           <span className="font-display text-[1.75rem] text-ink num">{t.goal.days_to_go}</span> days to{' '}
@@ -85,19 +119,40 @@ export default function TodayScreen() {
   )
 }
 
-function Header({ t, offline }: { t: Today; offline: boolean }) {
+function Header({
+  t,
+  offline,
+  syncing,
+  onSync,
+}: {
+  t: Today
+  offline: boolean
+  syncing: boolean
+  onSync: () => void
+}) {
   const synced = syncAge(latest(t.sync.garmin, t.sync.calendar))
   const week = t.week ? ` · Week ${t.week.number}/${t.week.of} · ${t.week.phase}` : ''
+  const label = offline ? 'Offline' : syncing ? 'Syncing…' : synced ? `Synced ${synced}` : 'Not synced'
   return (
-    <header className="flex items-start justify-between gap-3">
+    <header className="flex items-center justify-between gap-3">
       <Kicker>
         {dayLabel(t.date)}
         {week}
       </Kicker>
-      <p className="flex shrink-0 items-center gap-1.5 text-muted" aria-live="polite">
-        {offline ? <CloudOff aria-hidden className="size-4" /> : <RefreshCw aria-hidden className="size-4" />}
-        {offline ? 'Offline' : synced ? `Synced ${synced}` : 'Not synced'}
-      </p>
+      <button
+        type="button"
+        onClick={onSync}
+        disabled={offline || syncing}
+        aria-label={`Sync now. ${label}`}
+        className="-mr-2 flex h-12 shrink-0 items-center gap-1.5 rounded-full px-2 text-muted disabled:opacity-70"
+      >
+        {offline ? (
+          <CloudOff aria-hidden className="size-5" />
+        ) : (
+          <RefreshCw aria-hidden className={`size-5 ${syncing ? 'animate-spin' : ''}`} />
+        )}
+        <span aria-live="polite">{label}</span>
+      </button>
     </header>
   )
 }
@@ -292,6 +347,51 @@ function Recovery({ t }: { t: Today }) {
         />
         <Stat value={num(r.sleep_7d_h, 1)} label="Sleep h" sub="7-day avg" />
       </div>
+    </Card>
+  )
+}
+
+const FAMILY = {
+  run: { icon: Footprints, cls: 'text-run', label: 'Run' },
+  strength: { icon: Dumbbell, cls: 'text-strength', label: 'Gym' },
+} as const
+
+/** The last 7 days of workouts, newest first. */
+function Recent({ items }: { items: RecentWorkout[] }) {
+  return (
+    <Card>
+      <Kicker>Last 7 days</Kicker>
+      {items.length ? (
+        <ul className="mt-2 divide-y divide-hairline">
+          {items.map((w) => {
+            const f = FAMILY[w.family as keyof typeof FAMILY] ?? { icon: Activity, cls: 'text-muted', label: 'Workout' }
+            const Icon = f.icon
+            const facts = [
+              w.km != null ? `${w.km} km` : null,
+              w.minutes != null ? `${w.minutes} min` : null,
+              w.pace,
+              w.avg_hr != null ? `HR ${w.avg_hr}` : null,
+            ].filter(Boolean)
+            return (
+              <li key={w.id} className="flex gap-3 py-3">
+                <Icon aria-label={f.label} className={`mt-0.5 size-6 shrink-0 ${f.cls}`} />
+                <div className="min-w-0">
+                  <p>
+                    <span className="label mr-2 text-muted">
+                      {dayLabel(w.date).split(' ').slice(0, 2).join(' ')}
+                      {w.time ? ` · ${w.time}` : ''}
+                    </span>
+                    <span className="font-semibold">{w.name ?? f.label}</span>
+                  </p>
+                  <p className="text-muted num">{facts.join(' · ')}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="mt-2 text-muted">No workouts recorded in the last 7 days.</p>
+      )}
     </Card>
   )
 }

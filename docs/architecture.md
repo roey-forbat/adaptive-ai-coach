@@ -130,6 +130,11 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
   
   Missing values stay as gaps.
 - **Coach** (`services/coach_view.py`, `GET /api/coach`): this week so far and last week's review (the one posted on Saturdays), plus the numbers-only summary to copy into the athlete's own Claude chat. No AI call.
+- **Fresh data** (`POST /api/sync`, `services.sync.refresh`): when the app opens or returns to the foreground, it shows the last data at once, then asks the server to sync.
+  - The rules are the old dashboard's: Calendar is re-read when older than 5 minutes, Garmin when older than 30 (shared constants). Both reads are free and read-only.
+  - "Sync now" (the sync time in the Today header) forces a sync at most once a minute.
+  - One sync runs at a time. A failed source is reported, redacted, and the last data stays on screen.
+  - Today also lists the last 7 days of workouts (`recent`).
 - **Plan** (`services/plan.py`, `GET /api/plan`): this week from `week_plan.build_week_plan`, with each day's status (done, missed, today, upcoming, rest), what was done instead, and the week's suggestions. It also returns the full program and whether the calendar can be read and written.
 - **Sending the plan** to the calendar uses `POST /api/calendar/preview`, which returns a one-time ID, then `POST /api/calendar/apply`. Both go through `services.calendar_write` (see `security.md` → "Phone app API").
 - **Dev:** `python -m coach.api` (port 8600, loopback) and `npm run dev` in `web/` (Vite proxies `/api`). Alternatively, `npm run build`, then the API serves `web/dist`.

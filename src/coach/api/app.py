@@ -423,6 +423,54 @@ async def calendar_apply(request: Request) -> Response:
     )
 
 
+# --- keeping data fresh: sync on open / "Sync now" ---------------------------------------
+#
+# The same rule as the old dashboard: on open, Google Calendar is re-read when older than
+# 5 minutes and Garmin when older than 30 (services.sync.refresh). Read-only and free. One
+# sync at a time; a forced "Sync now" counts at most once a minute (Garmin rate limits),
+# otherwise it falls back to the stale-only rule.
+
+FORCE_MIN_INTERVAL_S = 60.0
+_sync_lock = threading.Lock()
+_last_forced = [0.0]
+
+
+class SyncBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    force: bool = False
+
+
+async def sync(request: Request) -> Response:
+    body = await _write_body(request, SyncBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    if not _sync_lock.acquire(blocking=False):
+        return JSONResponse({"busy": True, "changed": False, "sources": []})
+    try:
+        now = time_.monotonic()
+        force = body.force and now - _last_forced[0] >= FORCE_MIN_INTERVAL_S
+        if force:
+            _last_forced[0] = now
+        results = await run_in_threadpool(
+            live_sync.refresh, settings.db_target, settings, force=force
+        )
+    finally:
+        _sync_lock.release()
+    for r in results:
+        if r["status"] == "failed":
+            log.warning("sync %s failed: %s", r["source"], r.get("message"))
+    return JSONResponse(
+        {
+            "busy": False,
+            "forced": force,
+            "changed": any(r["changed"] for r in results),
+            "sources": results,
+        }
+    )
+
+
 async def no_app(_: Request) -> Response:
     return PlainTextResponse(
         "The phone app isn't built yet: run `npm run build` in web/.", status_code=503
@@ -438,6 +486,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/plan", plan),
         Route("/api/progress", progress),
         Route("/api/coach", coach),
+        Route("/api/sync", sync, methods=["POST"]),
         Route("/api/calendar/preview", calendar_preview, methods=["POST"]),
         Route("/api/calendar/apply", calendar_apply, methods=["POST"]),
     ]

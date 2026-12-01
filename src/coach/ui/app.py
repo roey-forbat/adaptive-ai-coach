@@ -75,8 +75,8 @@ def _ago(when: datetime | None) -> str:
     )
 
 
-CALENDAR_MAX_AGE = timedelta(minutes=5)
-GARMIN_MAX_AGE = timedelta(minutes=30)
+CALENDAR_MAX_AGE = live_sync.CALENDAR_MAX_AGE  # shared with the phone app's /api/sync
+GARMIN_MAX_AGE = live_sync.GARMIN_MAX_AGE
 
 
 @st.fragment(run_every=timedelta(minutes=5))

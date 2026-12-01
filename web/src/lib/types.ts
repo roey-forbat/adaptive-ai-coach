@@ -74,6 +74,27 @@ export type Today = {
     plan_pct: number | null
   } | null
   sync: { garmin: string | null; calendar: string | null }
+  recent: RecentWorkout[]
+}
+
+export type RecentWorkout = {
+  id: number
+  date: string
+  time: string | null
+  family: string
+  name: string | null
+  km: number | null
+  minutes: number | null
+  pace: string | null
+  avg_hr: number | null
+}
+
+// POST /api/sync (services.sync.refresh)
+export type SyncResult = {
+  busy: boolean
+  forced?: boolean
+  changed: boolean
+  sources: { source: 'gcal' | 'garmin'; status: 'off' | 'fresh' | 'ok' | 'failed'; changed: boolean; message?: string | null }[]
 }
 
 // GET /api/plan (src/coach/services/plan.py)

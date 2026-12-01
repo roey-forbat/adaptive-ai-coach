@@ -67,6 +67,10 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
   - A same-origin `Origin`, when present, and `Content-Type: application/json`.
   - A body of at most 2 KB, validated strictly: numbers are numbers, unknown fields are refused, and pain must be a known area.
   - An empty check-in is refused. Errors are logged redacted, and the client only gets "failed".
+- **Sync** (`POST /api/sync`): the same write protections apply (header, origin, strict body: only `{force: bool}`).
+  - It runs only the existing read-only syncs (`services.sync.refresh`): Calendar with the read grant or the service account, and Garmin's official Personal API.
+  - One sync runs at a time, and a forced sync counts at most once a minute.
+  - It refuses a database with demo data, as the syncs already do. Failure messages are redacted before they reach the app.
 - **Plan → calendar from the app** (v2-2b): two steps, the same rule as the dashboard.
   - `POST /api/calendar/preview` is a live **read** of the calendar. The dates must run from today to race day, at most 200 days, with 15-minute steps. The preview is kept on the server under a random 24-character ID for **10 minutes**, for **the caller who made it**.
   - `POST /api/calendar/apply {preview_id}` writes **exactly that preview, once**. The ID is removed whether or not the write succeeds.

@@ -1,4 +1,4 @@
-import type { CalendarPreview, CheckInBody, Plan, Today, WriteResult } from './types'
+import type { CalendarPreview, CheckInBody, Plan, SyncResult, Today, WriteResult } from './types'
 
 const CACHE_KEY = 'coach.today.v1'
 
@@ -134,6 +134,9 @@ export type PreviewRequest = { start: string; end: string; time: string; minutes
 
 export const previewCalendar = (req: PreviewRequest) =>
   postJson<CalendarPreview>('/api/calendar/preview', req)
+
+/** Refresh Garmin / Calendar on the server: stale-only, or everything with `force`. */
+export const syncNow = (force: boolean) => postJson<SyncResult>('/api/sync', { force })
 
 export const applyCalendar = (previewId: string) =>
   postJson<WriteResult>('/api/calendar/apply', { preview_id: previewId })

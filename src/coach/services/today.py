@@ -256,6 +256,37 @@ def _checkin(data: DashboardData, today: date, trained: bool) -> dict[str, Any]:
     }
 
 
+RECENT_DAYS = 7
+
+
+def _recent(data: DashboardData, tz: ZoneInfo, today: date) -> list[dict[str, Any]]:
+    """The last week's workouts, newest first (the old Today tab's "Recent workouts")."""
+    acts = data.activities
+    window = acts[acts["date"] >= pd.Timestamp(today - timedelta(days=RECENT_DAYS - 1))]
+    out: list[dict[str, Any]] = []
+    for r in window.sort_values("start_utc", ascending=False).itertuples():
+        dist = float(r.distance_m) if pd.notna(r.distance_m) and r.distance_m > 0 else None
+        secs = float(r.duration_s) if pd.notna(r.duration_s) and r.duration_s > 0 else None
+        km = round(dist / 1000, 1) if dist else None
+        start = pd.Timestamp(r.start_utc)
+        out.append(
+            {
+                "id": int(r.id),
+                "date": pd.Timestamp(r.date).date().isoformat(),
+                "time": start.tz_convert(tz).strftime("%H:%M") if start.tzinfo else None,
+                "family": str(r.family),
+                "name": str(r.name)[:60] if isinstance(r.name, str) and r.name else None,
+                "km": km,
+                "minutes": round(secs / 60) if secs else None,
+                "pace": pace_str(secs / (dist / 1000))
+                if secs and dist and r.family == "run"
+                else None,
+                "avg_hr": int(r.avg_hr) if pd.notna(r.avg_hr) else None,
+            }
+        )
+    return out
+
+
 def _iso(value: Any) -> str | None:
     return to_db(value) if value is not None else None
 
@@ -324,6 +355,7 @@ def build_today(
         "recovery": _recovery(context),
         "goal": _goal(data, goals, program, today),
         "week": _week(data, program, safety, today),
+        "recent": _recent(data, tz, today),
         "sync": {
             "garmin": _iso(last_success(db_path, GARMIN)),
             "calendar": _iso(last_success(db_path, GCAL)),
