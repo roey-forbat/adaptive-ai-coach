@@ -35,3 +35,7 @@ scripts/
 .coverage
 *.egg-info/
 CLAUDE.md
+# phone app: dependencies and builds are made inside the image, never uploaded
+web/node_modules/
+web/dist/
+web/dev-dist/

@@ -213,6 +213,29 @@ def test_checkin_refuses_cross_site_requests(client: TestClient, db: Path) -> No
     assert client.get("/api/checkin").status_code == 405
 
 
+# --- starting the server -----------------------------------------------------------------
+
+
+def test_server_refuses_to_listen_beyond_this_pc_without_iap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from coach.api import __main__ as entry
+    from coach.config import get_settings
+
+    get_settings.cache_clear()  # settings from an earlier test must not leak in
+    any_host = "0.0.0.0"  # noqa: S104 - deliberately testing the refusal to bind it
+    started: list[str] = []
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **kw: started.append(host))
+    assert entry.main(["--host", any_host]) == 2 and started == []  # local mode: refused
+    assert entry.main(["--host", "127.0.0.1", "--port", "8601"]) == 0 and started == ["127.0.0.1"]
+    monkeypatch.setenv("COACH_AUTH_MODE", "iap")
+    get_settings.cache_clear()
+    try:
+        assert entry.main(["--host", any_host]) == 0 and started[-1] == any_host
+    finally:
+        get_settings.cache_clear()
+
+
 # --- the built app -------------------------------------------------------------------------
 
 
