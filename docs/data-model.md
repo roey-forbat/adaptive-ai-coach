@@ -81,8 +81,8 @@ UNIQUE(source, source_id). `workout_type` must match `sport` (validated in the m
 `id, created_utc, origin (daily_review|chat|manual), action (create|move|delete|update), calendar_id, event_id nullable, observed_etag nullable, payload_json (exact new event fields), rationale, status (proposed|approved|applied|rejected|expired|failed), status_reason, decided_utc, applied_utc, expires_utc`
 Invariant: the executor only acts on `status='approved'` rows whose `calendar_id` equals the configured training calendar.
 
-**proposals** (implemented, migration 0006; v2-3c "Coach suggests")
-`id, key UNIQUE, rule (ease_quality|cap_long_run|pain_long_run), day (local date of the session), status (pending|applied|dismissed|expired), title, reason, change_json ({current, proposed} sessions), created_utc, decided_utc`
+**proposals** (implemented, migration 0006; v2-3c "Coach suggests"; 0007 adds the rule `ease_after_effort` by rebuilding the table, ids renumbered)
+`id, key UNIQUE, rule (ease_quality|cap_long_run|pain_long_run|ease_after_effort), day (local date of the session), status (pending|applied|dismissed|expired), title, reason, change_json ({current, proposed} sessions), created_utc, decided_utc`
 `key` = rule + day + proposed session + km, so a dismissed or applied suggestion is never inserted again (`ON CONFLICT (key) DO NOTHING`), while changed numbers make a new one. Pending rows the rules no longer find, or whose day passed, become `expired`. Status changes only from `pending`. This table holds no calendar data; applying goes through the normal preview/apply write path.
 
 ### Operational

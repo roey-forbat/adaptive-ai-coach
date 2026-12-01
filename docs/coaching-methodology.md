@@ -178,6 +178,17 @@ distance**.
 - **Pain → short long run** (`pain_long_run`): pain reported in today's or yesterday's
   check-in and the long run is today or tomorrow → a short easy run of about half (at least
   3 km), "or rest", and see a professional if it persists. It replaces the cap suggestion.
+- **Effort says not yet** (`ease_after_effort`, v2-3d): recovery markers allow
+  intensity, but the check-ins don't, and a quality session or test is today or tomorrow
+  → an easy run of the same distance. The signals, each quoted in the reason:
+  - two or more easy or long runs rated effort 7+ in the last 7 days (one is noise: heat,
+    a bad night; two is a pattern). The same 7 the Coach's take flags as "felt hard";
+  - a quality session rated 9+ in the two days before (the Coach's take: "keep the next
+    two days easy");
+  - the latest check-in (today's, else yesterday's) tired 7+ or sore 6+ (the weekly
+    review's "worn down" thresholds). A fresh check-in today outweighs yesterday's.
+  When recovery markers already forbid intensity, the first rule applies instead, so
+  the same session never gets two suggestions.
 - **Lifecycle:** each suggestion has a key (rule, day, proposed session and distance). The
   same situation keeps the same suggestion; changed numbers make a new one. Suggestions that
   no longer apply, or whose day has passed, expire. Applied and dismissed ones never return.

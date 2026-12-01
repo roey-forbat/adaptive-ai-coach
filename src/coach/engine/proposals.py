@@ -10,6 +10,12 @@ never contradicts the weekly review or the safety rules, and no rule ever adds i
   or repeat last week's planned distance if it was missed (the weekly-review rule).
 - pain_long_run (check-ins close the loop): pain reported today or yesterday and the long
   run is today or tomorrow -> a short easy run instead (about half), or rest.
+- ease_after_effort (v2-3d, check-ins close the loop): the body says intensity is allowed,
+  but the check-ins say otherwise -> the quality/test session today or tomorrow goes easy.
+  Signals: two or more easy/long runs that felt hard (effort >= 7) in the last 7 days; a
+  quality session at effort >= 9 within the two days before; or today's/yesterday's
+  check-in tired (>= 7) or sore (>= 6). The same thresholds as the Coach's take and the
+  weekly review (workout_analysis, weekly_review).
 """
 
 from __future__ import annotations
@@ -21,14 +27,18 @@ from typing import Any
 
 import pandas as pd
 
-from coach.checkins import for_day
+from coach.checkins import HARD_FATIGUE, HARD_SORENESS, between, for_day
 from coach.engine.safety import NO_INTENSITY, REST_SUGGESTED, SafetyAssessment
-from coach.program import DaySession, Program
+from coach.program import DaySession, Program, session_for
 from coach.week_plan import WeekPlanView, long_run_target
 
 HORIZON_DAYS = 1  # proposals look at today and tomorrow (and the rest of the week for long runs)
 OPEN = ("today", "upcoming")
 MIN_CAP_KM = 1.0  # a cap smaller than this is noise, not a plan change
+HARD_EASY_EFFORT = 7  # effort (RPE 1-10) at which an easy or long run "felt hard"
+HARD_EASY_RUNS = 2  # one hard easy run is noise (heat, a bad night); two in a week is a pattern
+VERY_HARD_EFFORT = 9  # a quality session this hard -> keep the next two days easy
+EFFORT_WINDOW_DAYS = 7
 
 
 @dataclass(frozen=True)
@@ -55,6 +65,62 @@ def _session(s: DaySession) -> dict[str, Any]:
 
 def _weekday(day: date, today: date) -> str:
     return "today" if day == today else "tomorrow" if day == today + timedelta(1) else f"{day:%A}"
+
+
+def _kind_on(program: Program, view: WeekPlanView, day: date) -> str:
+    """The planned session kind that day: this week's view, else the program."""
+    for d in view.days:
+        if d.session.date == day:
+            return str(d.session.kind)
+    return str(session_for(program, day).kind)
+
+
+def _effort_reasons(
+    program: Program,
+    view: WeekPlanView,
+    feedback: pd.DataFrame | None,
+    today: date,
+    session_day: date,
+) -> list[str]:
+    """Why the check-ins say "not hard yet" before `session_day` (empty: they don't)."""
+    rows = between(feedback, today - timedelta(days=EFFORT_WINDOW_DAYS - 1), today)
+    reasons: list[str] = []
+    hard_easy = [
+        r
+        for r in rows
+        if (r["rpe"] or 0) >= HARD_EASY_EFFORT
+        and _kind_on(program, view, r["date"]) in ("easy", "long")
+    ]
+    if len(hard_easy) >= HARD_EASY_RUNS:
+        days = ", ".join(f"{r['date']:%a} {r['rpe']}/10" for r in hard_easy)
+        reasons.append(f"Your easy runs have felt hard lately (effort {days}).")
+    very_hard = [
+        r
+        for r in rows
+        if (r["rpe"] or 0) >= VERY_HARD_EFFORT
+        and 0 < (session_day - r["date"]).days <= 2
+        and _kind_on(program, view, r["date"]) in ("quality", "test")
+    ]
+    if very_hard:
+        r = very_hard[-1]
+        reasons.append(
+            f"{r['date']:%A}'s quality session felt very hard (effort {r['rpe']}/10); the "
+            "next two days should be easy."
+        )
+    for day in (today, today - timedelta(days=1)):
+        c = for_day(feedback, day)
+        if not c:
+            continue
+        worn = []
+        if (c["fatigue"] or 0) >= HARD_FATIGUE:
+            worn.append(f"tired ({c['fatigue']}/10)")
+        if (c["soreness"] or 0) >= HARD_SORENESS:
+            worn.append(f"sore ({c['soreness']}/10)")
+        if worn:
+            when = "today" if day == today else "yesterday"
+            reasons.append(f"You checked in {' and '.join(worn)} {when}.")
+        break  # the latest check-in counts
+    return reasons
 
 
 def propose(
@@ -91,6 +157,31 @@ def propose(
                         {"kind": "easy", "title": "Easy run", "km": km, "detail": detail},
                     )
                 )
+
+    # 3d. Check-ins say the body hasn't absorbed the training yet -> the next quality/test
+    # session goes easy. Only when recovery allows intensity (otherwise rule 1 covers it).
+    if safety.intensity_allowed:
+        for d in open_days:
+            s = d.session
+            if s.kind not in ("quality", "test") or s.date not in soon:
+                continue
+            reasons = _effort_reasons(program, view, feedback, today, s.date)
+            if not reasons:
+                continue
+            km = s.km
+            what = "test" if s.kind == "test" else "quality session"
+            detail = f"{km:g} km easy, no fast reps" if km else "Easy run, no fast reps"
+            out.append(
+                Proposal(
+                    "ease_after_effort",
+                    s.date,
+                    f"Run {_weekday(s.date, today)}'s {s.title.lower()} easy",
+                    " ".join(reasons) + " An easy run lets you absorb the training; do the "
+                    f"{what} once you feel fresh again.",
+                    _session(s),
+                    {"kind": "easy", "title": "Easy run", "km": km, "detail": detail},
+                )
+            )
 
     # 3d. Pain reported today or yesterday -> the next long run becomes short and easy.
     pain: str | None = None  # "" = pain without a location

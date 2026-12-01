@@ -182,3 +182,88 @@ def test_proposals_never_add_intensity(program: Program) -> None:
         for p in _run(program, **case):
             assert p.proposed["kind"] in ("easy", "long")
             assert (p.proposed["km"] or 0) <= (p.current["km"] or 0)
+
+
+# --- ease_after_effort (v2-3d: effort, soreness and tiredness feed the plan) --------------
+
+
+def _checkins(*rows: tuple[str, int | None, int | None, int | None]) -> pd.DataFrame:
+    """rows: (date, effort, soreness, tiredness); None = not answered."""
+    return pd.DataFrame(
+        [
+            {
+                "date": pd.Timestamp(d),
+                "source_id": f"checkin-{d}",
+                "rpe": rpe,
+                "soreness": sore,
+                "fatigue": tired,
+                "pain_flag": 0,
+                "pain_location": None,
+                "illness_flag": 0,
+            }
+            for d, rpe, sore, tired in rows
+        ]
+    )
+
+
+def _effort(found: list[Proposal]) -> Proposal:
+    return _only(found, "ease_after_effort")
+
+
+def test_two_hard_easy_runs_ease_tomorrows_quality_run(program: Program) -> None:
+    # Week 1: Wednesday easy and Friday long, both felt hard.
+    fb = _checkins(("2026-11-11", 7, None, None), ("2026-11-13", 8, None, None))
+    p = _effort(_run(program, date(2026, 11, 15), feedback=fb))
+    assert p.day == date(2026, 11, 16) and p.title == "Run tomorrow's quality run easy"
+    assert "Your easy runs have felt hard lately (effort Wed 7/10, Fri 8/10)." in p.reason
+    assert p.reason.endswith("do the quality session once you feel fresh again.")
+    assert p.proposed["kind"] == "easy" and p.proposed["km"] == p.current["km"] == 7
+
+
+def test_one_hard_easy_run_or_hard_quality_and_gym_days_are_not_a_pattern(
+    program: Program,
+) -> None:
+    one = _checkins(("2026-11-13", 8, None, None))
+    assert _run(program, date(2026, 11, 15), feedback=one) == []
+    # Monday 9 Nov was the quality run and Sunday 8 Nov a gym day: hard is expected there.
+    other_days = _checkins(("2026-11-09", 8, None, None), ("2026-11-15", 8, None, None))
+    assert _run(program, date(2026, 11, 15), feedback=other_days) == []
+    # Older than 7 days does not count.
+    old = _checkins(("2026-11-04", 8, None, None), ("2026-11-06", 8, None, None))
+    assert _run(program, date(2026, 11, 15), feedback=old) == []
+
+
+def test_very_hard_quality_session_keeps_the_next_two_days_easy(program: Program) -> None:
+    # Week 3: Monday's quality run at 9/10, Wednesday's test is tomorrow.
+    hard = _checkins(("2026-11-23", 9, None, None))
+    p = _effort(_run(program, date(2026, 11, 24), acts=NO_RUNS, feedback=hard))
+    assert p.day == date(2026, 11, 25) and p.current["kind"] == "test"
+    assert "Monday's quality session felt very hard (effort 9/10)" in p.reason
+    assert "do the test once you feel fresh again" in p.reason
+    fine = _checkins(("2026-11-23", 8, None, None))
+    found = _run(program, date(2026, 11, 24), acts=NO_RUNS, feedback=fine)
+    assert [p.rule for p in found] == ["cap_long_run"]  # no long run last week; effort fine
+
+
+def test_tired_or_sore_in_the_latest_checkin(program: Program) -> None:
+    tired = _checkins(("2026-11-15", None, 2, 8))
+    p = _effort(_run(program, date(2026, 11, 15), feedback=tired))
+    assert "You checked in tired (8/10) today." in p.reason
+    sore = _checkins(("2026-11-14", None, 6, 3))
+    p = _effort(_run(program, date(2026, 11, 15), feedback=sore))
+    assert "You checked in sore (6/10) yesterday." in p.reason
+    # Today's check-in is the latest: feeling fine today outweighs yesterday's soreness.
+    better = _checkins(("2026-11-14", None, 6, 3), ("2026-11-15", None, 2, 2))
+    assert _run(program, date(2026, 11, 15), feedback=better) == []
+
+
+def test_low_recovery_wins_without_a_duplicate(program: Program) -> None:
+    fb = _checkins(("2026-11-11", 7, None, None), ("2026-11-13", 8, None, 8))
+    found = _run(program, date(2026, 11, 15), safety=LOW, feedback=fb)
+    assert [p.rule for p in found] == ["ease_quality"]
+
+
+def test_effort_never_touches_easy_days_or_distant_sessions(program: Program) -> None:
+    fb = _checkins(("2026-11-11", 7, None, None), ("2026-11-13", 8, None, None))
+    # Tuesday 17 Nov: Monday's quality run is past; Wednesday is an easy run.
+    assert _run(program, date(2026, 11, 17), feedback=fb) == []

@@ -195,7 +195,7 @@ export type ProposedSession = { kind: string; title: string; km: number | null; 
 
 export type Proposal = {
   id: number
-  rule: 'ease_quality' | 'cap_long_run' | 'pain_long_run'
+  rule: 'ease_quality' | 'cap_long_run' | 'pain_long_run' | 'ease_after_effort'
   date: string
   title: string
   reason: string
