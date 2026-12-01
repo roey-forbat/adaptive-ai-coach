@@ -211,6 +211,34 @@ def _runs_between(acts: pd.DataFrame, start: date, end: date) -> pd.DataFrame:
     ]
 
 
+def last_week_long_km(
+    program: Program, week: ProgramWeek, activities: pd.DataFrame
+) -> float | None:
+    """The longest run of the program week before `week` (0.0 if none; None if no such week)."""
+    prev = program.week_for(week.start - timedelta(days=1))
+    if prev is None:
+        return None
+    runs = _runs_between(activities, prev.start, prev.end)
+    return float(runs["distance_m"].max() / 1000) if not runs.empty else 0.0
+
+
+def long_run_target(program: Program, week: ProgramWeek, activities: pd.DataFrame) -> float | None:
+    """This week's long run under the progression rule, or None to follow the plan.
+
+    Done last week (within 0.5 km): follow the plan. Short: cap at last week's + 1.5 km.
+    Missed (no run at all): repeat last week's planned distance.
+    """
+    prev = program.week_for(week.start - timedelta(days=1))
+    this_long = week.long_km
+    if prev is None or not prev.long_km or not this_long:
+        return None
+    prev_long = last_week_long_km(program, week, activities) or 0.0
+    if prev_long >= prev.long_km - 0.5:
+        return None
+    target = round(prev_long + LONG_RUN_STEP_KM, 1) if prev_long > 0 else prev.long_km
+    return target if target < this_long else None
+
+
 def build_week_plan(
     program: Program,
     activities: pd.DataFrame,
@@ -292,7 +320,7 @@ def build_week_plan(
     this_long = week.long_km
     if prev is not None and prev.long_km and this_long:
         prev_runs = _runs_between(activities, prev.start, prev.end)
-        prev_long = float(prev_runs["distance_m"].max() / 1000) if not prev_runs.empty else 0.0
+        prev_long = last_week_long_km(program, week, activities) or 0.0
         if prev_long >= prev.long_km - 0.5:
             tips.append(
                 Insight(

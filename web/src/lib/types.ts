@@ -190,6 +190,19 @@ export type CalendarPreview = {
   changes: CalendarChange[]
 }
 
+// GET /api/proposals (src/coach/services/proposals.py: refresh)
+export type ProposedSession = { kind: string; title: string; km: number | null; detail: string | null }
+
+export type Proposal = {
+  id: number
+  rule: 'ease_quality' | 'cap_long_run' | 'pain_long_run'
+  date: string
+  title: string
+  reason: string
+  current: ProposedSession
+  proposed: ProposedSession
+}
+
 export type WriteResult = { created: number; updated: number; stale: number; failed: number; errors: string[] }
 
 // GET /api/progress (src/coach/services/progress.py)

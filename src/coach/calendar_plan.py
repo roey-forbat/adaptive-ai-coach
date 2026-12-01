@@ -190,6 +190,28 @@ def plan_for_day(
     )
 
 
+def event_for_change(
+    program: Program,
+    day: date,
+    proposed: dict[str, object],
+    start: datetime,
+    end: datetime,
+) -> PlannedEvent:
+    """The run event for an approved plan change (an engine proposal), at the given time.
+
+    `proposed` is the engine's session dict: kind (easy/long), title, km, detail.
+    """
+    kind = str(proposed["kind"])
+    km_raw = proposed.get("km")
+    km = float(km_raw) if isinstance(km_raw, int | float) else None
+    detail = str(proposed.get("detail") or proposed.get("title") or "")
+    s = DaySession(day, "long" if kind == "long" else "easy", str(proposed["title"]), detail, km)
+    title = RUN_TITLES.get(s.kind, "Run")
+    return PlannedEvent(
+        day, "run", title, _run_description(program, s, s.kind), detail, km, start, end
+    )
+
+
 def planned_events(
     program: Program,
     first: date,

@@ -345,6 +345,70 @@ class CoachOutputRepository:
         return data
 
 
+class ProposalRepository:
+    """Plan-change proposals (v2-3c). Keys are unique, so a decided proposal never returns."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def add_if_new(
+        self, key: str, rule: str, day: date, title: str, reason: str, change: dict[str, Any]
+    ) -> bool:
+        """Insert a pending proposal unless that key was ever seen. True if inserted."""
+        with self._conn:
+            rows = self._conn.execute(
+                "INSERT INTO proposals (key, rule, day, status, title, reason, change_json, "
+                "created_utc) VALUES (?, ?, ?, 'pending', ?, ?, ?, ?) "
+                "ON CONFLICT (key) DO NOTHING RETURNING id",
+                (
+                    key,
+                    rule,
+                    day.isoformat(),
+                    title,
+                    reason,
+                    json.dumps(change, ensure_ascii=False),
+                    to_db(utc_now()),
+                ),
+            ).fetchall()
+        return bool(rows)
+
+    def pending(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT * FROM proposals WHERE status = 'pending' ORDER BY day, id"
+        ).fetchall()
+        return [self._to_dict(r) for r in rows]
+
+    def get(self, proposal_id: int) -> dict[str, Any] | None:
+        row = self._conn.execute("SELECT * FROM proposals WHERE id = ?", (proposal_id,)).fetchone()
+        return self._to_dict(row) if row is not None else None
+
+    def set_status(self, proposal_id: int, status: str, *, only_if_pending: bool = True) -> bool:
+        sql = "UPDATE proposals SET status = ?, decided_utc = ? WHERE id = ?"
+        if only_if_pending:
+            sql += " AND status = 'pending'"
+        with self._conn:
+            cur = self._conn.execute(sql, (status, to_db(utc_now()), proposal_id))
+        return int(cur.rowcount) > 0
+
+    def expire_except(self, keep_keys: set[str], today: date) -> int:
+        """Pending proposals that no longer apply (not in `keep_keys`, or in the past)."""
+        rows = self._conn.execute("SELECT id, key, day FROM proposals WHERE status = 'pending'")
+        stale = [
+            int(r["id"])
+            for r in rows.fetchall()
+            if r["key"] not in keep_keys or date.fromisoformat(r["day"]) < today
+        ]
+        for pid in stale:
+            self.set_status(pid, "expired")
+        return len(stale)
+
+    @staticmethod
+    def _to_dict(row: Any) -> dict[str, Any]:
+        data = dict(row)
+        data["change"] = json.loads(data.pop("change_json"))
+        return data
+
+
 class ChatRepository:
     def __init__(self, conn: Connection) -> None:
         self._conn = conn

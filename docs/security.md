@@ -77,6 +77,11 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
   - The writer still skips any event that changed since the preview, and it never deletes anything.
   - Apply goes through `services.calendar_write.apply`, which refuses a database with demo data and records an audit entry. The calendar is then re-read (read-only).
   - Both calls need the same write protections as the check-in. Errors reach the app only as plain messages; details are logged redacted.
+- **Coach suggestions** (v2-3c, plan-change proposals):
+  - `GET /api/proposals` runs the rules and stores what they found in the app's own `proposals` table (no calendar access).
+  - `POST /api/proposals/dismiss {id}` only marks a pending suggestion dismissed (audited).
+  - `POST /api/proposals/preview {id}` is a calendar **read** for that one day; it returns a one-time preview ID exactly like the plan preview. Applying it is the same `POST /api/calendar/apply`, so the same rules hold: the same caller, 10 minutes, once, stale events skipped, nothing deleted, demo data refused. A successful write marks the suggestion applied.
+  - The rules are pure code; no AI is involved, and the rules never get a write path.
 - **Headers:**
   - a strict CSP: `default-src 'self'`, no inline scripts, `frame-ancestors 'none'`;
   - `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `nosniff`;

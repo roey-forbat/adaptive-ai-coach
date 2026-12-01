@@ -5,6 +5,7 @@ import { dayLabel, km, latest, num, syncAge } from '../lib/format'
 import type { RecentWorkout, Session, Today } from '../lib/types'
 import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
 import CheckInSheet from '../components/CheckInSheet'
+import Suggestions from '../components/Suggestions'
 
 type State =
   | { kind: 'loading' }
@@ -101,6 +102,8 @@ export default function TodayScreen() {
       ) : null}
 
       {t.phase === 'before' ? <BeforeRun t={t} /> : <AfterRun t={t} />}
+
+      <Suggestions stamp={t} onApplied={() => void refresh()} />
 
       <CheckInEntry t={t} primary={t.phase === 'after'} onOpen={() => setSheet(true)} />
 

@@ -12,6 +12,8 @@ Security (docs/security.md -> "Phone app API"):
   allowed), a same-origin `Origin` when present, a small JSON body, and strict validation.
 - **Calendar:** apply writes only a preview this same caller made in the last 10 minutes,
   once. The writer still skips events that changed since, and never deletes anything.
+- **Coach suggestions** (plan-change proposals): listing and dismissing them only touch the
+  app's own `proposals` table; applying one is the calendar preview/apply flow above.
 - **Headers:** a strict Content-Security-Policy, no framing, no referrer, `no-store` on API
   responses. No CORS.
 """
@@ -45,6 +47,7 @@ from coach.logging import redact
 from coach.program import Program, load_program
 from coach.services import calendar_write
 from coach.services import checkin as checkin_service
+from coach.services import proposals as proposals_service
 from coach.services import sync as live_sync
 from coach.services.coach_view import build_coach
 from coach.services.dashboard import load_dashboard_data
@@ -288,6 +291,7 @@ class _Stored:
     owner: str
     preview: calendar_write.Preview
     expires: float
+    proposal_id: int | None = None  # set when the preview applies a coach suggestion
 
 
 class _Previews:
@@ -295,22 +299,32 @@ class _Previews:
         self._items: dict[str, _Stored] = {}
         self._lock = threading.Lock()
 
-    def put(self, owner: str, preview: calendar_write.Preview, now: float) -> str:
+    def put(
+        self,
+        owner: str,
+        preview: calendar_write.Preview,
+        now: float,
+        proposal_id: int | None = None,
+    ) -> str:
         key = pysecrets.token_urlsafe(18)
         with self._lock:
             self._items = {k: v for k, v in self._items.items() if v.expires > now}
             if len(self._items) >= 20:
                 self._items.clear()
-            self._items[key] = _Stored(owner, preview, now + PREVIEW_TTL_S)
+            self._items[key] = _Stored(owner, preview, now + PREVIEW_TTL_S, proposal_id)
         return key
 
-    def take(self, key: str, owner: str, now: float) -> calendar_write.Preview | None:
-        """The preview, once: it is removed whether or not it is still valid."""
+    def take_item(self, key: str, owner: str, now: float) -> _Stored | None:
+        """The stored preview, once: it is removed whether or not it is still valid."""
         with self._lock:
             item = self._items.pop(key, None)
         if item is None or item.expires <= now or item.owner != owner:
             return None
-        return item.preview
+        return item
+
+    def take(self, key: str, owner: str, now: float) -> calendar_write.Preview | None:
+        item = self.take_item(key, owner, now)
+        return item.preview if item is not None else None
 
 
 _previews = _Previews()
@@ -376,28 +390,31 @@ async def calendar_preview(request: Request) -> Response:
         log.error("calendar preview failed: %s", redact(f"{type(exc).__name__}: {exc}"))
         return JSONResponse({"error": "Couldn't read your calendar. Try again."}, status_code=502)
     key = _previews.put(str(request.state.caller), preview, time_.monotonic())
-    return JSONResponse(
-        {
-            "id": key,
-            "start": preview.first.isoformat(),
-            "end": preview.last.isoformat(),
-            "counts": {a: preview.count(a) for a in ("create", "update", "unchanged")},
-            "pending": len(preview.pending),
-            "can_write": calendar_write.write_connected(),
-            "changes": [_change(c) for c in preview.changes],
-        }
-    )
+    return JSONResponse(_preview_json(key, preview))
+
+
+def _preview_json(key: str, preview: calendar_write.Preview) -> dict[str, Any]:
+    return {
+        "id": key,
+        "start": preview.first.isoformat(),
+        "end": preview.last.isoformat(),
+        "counts": {a: preview.count(a) for a in ("create", "update", "unchanged")},
+        "pending": len(preview.pending),
+        "can_write": calendar_write.write_connected(),
+        "changes": [_change(c) for c in preview.changes],
+    }
 
 
 async def calendar_apply(request: Request) -> Response:
     body = await _write_body(request, ApplyBody)
     if isinstance(body, Response):
         return body
-    preview = _previews.take(body.preview_id, str(request.state.caller), time_.monotonic())
-    if preview is None:
+    item = _previews.take_item(body.preview_id, str(request.state.caller), time_.monotonic())
+    if item is None:
         return JSONResponse(
             {"error": "That preview expired. Preview again, then write."}, status_code=409
         )
+    preview = item.preview
     settings: Settings = request.app.state.settings
     try:
         result = await run_in_threadpool(
@@ -408,6 +425,13 @@ async def calendar_apply(request: Request) -> Response:
     except Exception as exc:
         log.error("calendar write failed: %s", redact(f"{type(exc).__name__}: {exc}"))
         return JSONResponse({"error": "Writing failed. Nothing else was changed."}, status_code=502)
+    if item.proposal_id is not None and not result.failed and not result.stale:
+        try:
+            await run_in_threadpool(
+                proposals_service.mark_applied, settings.db_target, item.proposal_id
+            )
+        except Exception as exc:
+            log.warning("marking a suggestion applied failed: %s", redact(type(exc).__name__))
     try:  # read the calendar back so the app shows the new plan (read-only)
         await run_in_threadpool(live_sync.sync_calendar, settings.db_target, settings)
     except Exception as exc:
@@ -421,6 +445,64 @@ async def calendar_apply(request: Request) -> Response:
             "errors": [redact(e) for e in result.errors[:5]],
         }
     )
+
+
+# --- coach suggestions (plan-change proposals, v2-3c) -------------------------------------
+#
+# The engine proposes; the athlete dismisses, or previews the calendar change and applies it
+# with the same one-time preview id as above. Listing refreshes the stored proposals (the
+# app's own table); nothing here writes to the calendar.
+
+
+class ProposalBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    id: int = Field(ge=1, le=10**9)
+
+
+async def proposals(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    items = await run_in_threadpool(
+        proposals_service.refresh,
+        settings.db_target,
+        settings.tz,
+        _program(settings),
+        _today(settings),
+    )
+    return JSONResponse({"proposals": items})
+
+
+async def proposal_dismiss(request: Request) -> Response:
+    body = await _write_body(request, ProposalBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    try:
+        await run_in_threadpool(proposals_service.dismiss, settings.db_target, body.id)
+    except proposals_service.ProposalError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse({"ok": True})
+
+
+async def proposal_preview(request: Request) -> Response:
+    body = await _write_body(request, ProposalBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    program = _program(settings)
+    if program is None:
+        return JSONResponse({"error": "No training program is loaded."}, status_code=409)
+    try:
+        preview = await run_in_threadpool(
+            proposals_service.preview, settings.db_target, settings, program, body.id
+        )
+    except (proposals_service.ProposalError, calendar_write.CalendarWriteError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    except Exception as exc:
+        log.error("suggestion preview failed: %s", redact(f"{type(exc).__name__}: {exc}"))
+        return JSONResponse({"error": "Couldn't read your calendar. Try again."}, status_code=502)
+    key = _previews.put(str(request.state.caller), preview, time_.monotonic(), body.id)
+    return JSONResponse(_preview_json(key, preview))
 
 
 # --- keeping data fresh: sync on open / "Sync now" ---------------------------------------
@@ -501,6 +583,9 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/signin", signin),
         Route("/api/calendar/preview", calendar_preview, methods=["POST"]),
         Route("/api/calendar/apply", calendar_apply, methods=["POST"]),
+        Route("/api/proposals", proposals),
+        Route("/api/proposals/dismiss", proposal_dismiss, methods=["POST"]),
+        Route("/api/proposals/preview", proposal_preview, methods=["POST"]),
     ]
     dist = settings.web_dist
     if (dist / "index.html").is_file():

@@ -1,4 +1,4 @@
-import type { CalendarPreview, CheckInBody, Plan, SyncResult, Today, WriteResult } from './types'
+import type { CalendarPreview, CheckInBody, Plan, Proposal, SyncResult, Today, WriteResult } from './types'
 
 const CACHE_KEY = 'coach.today.v1'
 
@@ -172,6 +172,22 @@ export const syncNow = (force: boolean) => postJson<SyncResult>('/api/sync', { f
 
 export const applyCalendar = (previewId: string) =>
   postJson<WriteResult>('/api/calendar/apply', { preview_id: previewId })
+
+/** The coach's open suggestions (plan changes). Empty when offline or on any error. */
+export async function loadProposals(): Promise<Proposal[]> {
+  try {
+    const res = await fetch('/api/proposals', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+    if (!res.ok) return []
+    return ((await res.json()) as { proposals: Proposal[] }).proposals
+  } catch {
+    return []
+  }
+}
+
+export const dismissProposal = (id: number) => postJson<{ ok: true }>('/api/proposals/dismiss', { id })
+
+/** The calendar change for one suggestion; applied with `applyCalendar(preview.id)`. */
+export const previewProposal = (id: number) => postJson<CalendarPreview>('/api/proposals/preview', { id })
 
 export type SaveResult = { ok: true; today: Today } | { ok: false; reason: string }
 

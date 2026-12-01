@@ -38,8 +38,8 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 | v2-3 | **Adaptive engine** (pure, tested): training load (descriptive), your own paces and a predicted race time, plan-change *proposals* with reasons (approve → calendar), check-ins that close the loop | 🔧 in progress |
 | v2-3a | Training load: Garmin load per session, ATL / CTL / TSB / ACWR with status flags (`analytics/load.py`), shown on Progress | ✅ 2026-12-01, deployed (revision coach-00010; the jobs use the same build) |
 | v2-3b | Your own paces and a predicted half-marathon time against the 1:50 goal (Daniels VDOT, labelled estimate / lower bound; zones; weekly trend) | ✅ 2026-12-01, deployed (revision coach-00011; the jobs use the same build) |
-| v2-3c | Plan-change proposals with reasons (missed key session, low readiness, long-run cap, fitness ahead or behind), approve → calendar | ⏳ next |
-| v2-3d | Check-ins close the loop (effort and pain feed the proposals) | ⏳ |
+| v2-3c | Plan-change proposals with reasons, approve → calendar: low recovery → run tomorrow's quality/test easy; short or missed long run → cap this week's; pain in a check-in → shorten tomorrow's long run (`engine/proposals.py`, "Coach suggests" on Today). A missed key session is never made up, so it proposes nothing; "fitness ahead or behind" is left for later (the race prediction is a lower bound without a test) | ✅ 2026-12-01, built and tested; not deployed yet |
+| v2-3d | Check-ins close the loop: pain feeds the proposals (done in 3c); effort (RPE) on easy runs still to add | ⏳ next |
 | v2-4 | Web Push notifications for the 05:30 brief and the 17:30 check-in (Android) | ⏳ |
 | v2-5 | 🔒 Optional AI voice (weekly review in prose, chat), with a hard monthly cost cap. Only with explicit approval. | 💡 |
 | v2-6 | Multi-user product | 💡 |

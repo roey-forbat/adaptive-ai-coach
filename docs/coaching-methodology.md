@@ -160,6 +160,30 @@ The program week (Sunday–Saturday) against the calendar-driven plan. It is sho
 - **Next week:** the sessions from your calendar (or the program), and suggestions, in this order. (1) Low recovery markers: start easy, and do the quality session only once they recover. (2) Long run: do next week's planned long run if this week's was done; otherwise cap it at this week's + 1.5 km, or repeat this week's distance if it was missed. (3) If next week's plan is more than 20% above what you ran, don't add extra. (4) A missed quality session is not made up. (5) Slow down easy runs that are too fast. (6) Do all three gym sessions. (7) Sleep 7+ h if the average was under 6.5 h. (8) Notes for the week's purpose: down week, test, peak, taper, race.
 - Mid-week ("your week so far"), later sessions count as upcoming, not missed.
 
+## Plan-change proposals: "Coach suggests" (v2-3c, `engine/proposals.py`)
+
+The adaptive part of the coach. The rules only **propose** a change to one session; nothing
+changes until the athlete opens the calendar preview and presses Apply (or Dismiss, which
+hides that suggestion for good). Each rule is one already used by the weekly review or the
+safety rules, so a suggestion never contradicts them, and **no rule ever adds intensity or
+distance**.
+
+- **Run it easy** (`ease_quality`): the safety rules forbid intensity (low HRV, resting HR
+  well above baseline, pain or illness in a recent check-in) and a quality session or test
+  is today or tomorrow → an easy run of the same distance, no fast reps. The reason quotes
+  the safety rule. Further away than tomorrow, nothing is proposed yet: recovery can change.
+- **Cap the long run** (`cap_long_run`): last week's long run fell short (more than 0.5 km
+  under plan) → this week's at last week's + 1.5 km; missed entirely → repeat last week's
+  planned distance. Proposed only if it changes the run by at least 1 km.
+- **Pain → short long run** (`pain_long_run`): pain reported in today's or yesterday's
+  check-in and the long run is today or tomorrow → a short easy run of about half (at least
+  3 km), "or rest", and see a professional if it persists. It replaces the cap suggestion.
+- **Lifecycle:** each suggestion has a key (rule, day, proposed session and distance). The
+  same situation keeps the same suggestion; changed numbers make a new one. Suggestions that
+  no longer apply, or whose day has passed, expire. Applied and dismissed ones never return.
+- **Applying** updates that day's run event in place (keeping its time; 06:00–07:00 if there
+  is none), through the normal preview → click → write path, with an audit entry.
+
 ## Daily check-in (`coach/checkins.py`, `services/checkin.py`, Today tab)
 
 A 10-second form, with a reminder from a daily 17:30 calendar event. It records how hard the workout felt (effort/RPE 1–10, only on days with a workout), muscle soreness 0–10, tiredness 0–10, any pain (area), and illness. There is one check-in per day; saving again updates it. It is stored in the `feedback` table, which the safety rules already read: **pain means no intensity, illness means rest**.

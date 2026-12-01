@@ -22,7 +22,7 @@ def _tables(conn: sqlite3.Connection) -> set[str]:
 
 def test_fresh_database_gets_full_schema() -> None:
     conn = connect(":memory:")
-    assert migrate(conn) == [1, 2, 3, 4, 5]
+    assert migrate(conn) == [1, 2, 3, 4, 5, 6]
     assert _tables(conn) >= EXPECTED_TABLES
     assert conn.execute("SELECT COUNT(*) FROM exercises").fetchone()[0] > 0
     conn.close()
@@ -30,7 +30,7 @@ def test_fresh_database_gets_full_schema() -> None:
 
 def test_migrate_is_idempotent(conn: sqlite3.Connection) -> None:
     assert migrate(conn) == []
-    assert applied_versions(conn) == {1, 2, 3, 4, 5}
+    assert applied_versions(conn) == {1, 2, 3, 4, 5, 6}
 
 
 def test_file_database_uses_wal_and_foreign_keys(tmp_path: Path) -> None:

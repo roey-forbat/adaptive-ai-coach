@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, time
 from typing import Any
 
-from coach.calendar_plan import Change, diff, planned_events
+from coach.calendar_plan import Change, ExistingEvent, diff, planned_events
 from coach.config import Settings
 from coach.db import connect, migrate
 from coach.db.connection import DbTarget
@@ -60,6 +60,17 @@ def _service(*, write: bool) -> Any:
     from coach.integrations.gcal.auth import calendar_service
 
     return calendar_service(write=write)
+
+
+def existing_events(
+    settings: Settings, first: date, last: date, *, service: Any = None
+) -> list[ExistingEvent]:
+    """The timed events in the write calendar from `first` to `last` (a read)."""
+    if service is None:
+        if not read_connected():
+            raise CalendarWriteError("Google Calendar is not connected.")
+        service = _service(write=False)
+    return fetch_existing(service, settings.google_calendar_write_id, first, last, settings.tz)
 
 
 def preview(
