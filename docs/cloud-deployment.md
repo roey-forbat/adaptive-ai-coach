@@ -4,7 +4,7 @@
 
 | What | Value |
 |---|---|
-| App | Cloud Run service `coach`, europe-west1, **gen2** (gen1 hung at start), max 1 instance, request-based billing. URL: `https://coach-<PROJECT_NUMBER>.europe-west1.run.app`. **Since 2026-12-01 (v2-2e) it runs the v2 phone app**: the command is `python -m coach.api --host 0.0.0.0`, and the API refuses a non-loopback bind unless `COACH_AUTH_MODE=iap`. The Streamlit dashboard is no longer served in the cloud; revision `coach-00008-r68` (Streamlit) is kept for rollback. |
+| App | Cloud Run service `coach`, europe-west1, **gen2** (gen1 hung at start), max 1 instance, request-based billing. URL: `https://coach-<PROJECT_NUMBER>.europe-west1.run.app`. **Since 2026-12-01 (v2-2e) it runs the v2 phone app**: the command is `python -m coach.api --host 0.0.0.0`, and the API refuses a non-loopback bind unless `COACH_AUTH_MODE=iap`. The Streamlit dashboard is no longer served in the cloud, and its image was deleted. |
 | Login | IAP directly on Cloud Run with the custom OAuth client `coach-iap`; only the user's account is allowed. The app also verifies the IAP JWT (aud `/projects/<PROJECT_NUMBER>/locations/europe-west1/services/coach`). |
 | Identity | Service account `coach-runner`: reads only its secrets, writes only the backup bucket, and has **no project-wide roles**. The user shared their Google Calendar with it ("make changes to events"). Unsharing cuts its access. |
 | Calendar | `COACH_GOOGLE_CALENDAR_AUTH=service_account`, `COACH_GOOGLE_CALENDAR_OWNER=<user's calendar>`. No refresh tokens, so nothing expires. The consent screen can stay in Testing. |
@@ -20,9 +20,9 @@
 2. Deploy: `gcloud run deploy coach --image <that image@digest> --region europe-west1`. The command (`python -m coach.api --host 0.0.0.0`), env, secrets and IAP are kept from the existing service.
 3. Point the 3 jobs at the same digest: `gcloud run jobs update <job> --image <image@digest>`. Each job keeps its own `python -m coach.jobs …` command.
 
-**Rollback to the Streamlit dashboard:** `gcloud run services update-traffic coach --to-revisions coach-00008-r68=100 --region europe-west1`. Only `coach-00008` (and the current `coach-00009`) can still start: the images of revisions 00001–00007 were deleted on 2026-12-01.
+**Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1`, using the previous v2 revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
 
-**Image storage:** on 2026-12-01 the test service `coach-app` was deleted, along with six unused images. Two images remain, 464 MB, inside the 0.5 GB free tier: the current build (the service and the jobs) and the Streamlit rollback build. After a redeploy, delete the image that is no longer used, keeping the current one and one for rollback (ask first). There is no cleanup rule on the repository.
+**Image storage:** keep two images, the current build (the service and the jobs) and the previous build (for rollback). That is about 464 MB, inside the 0.5 GB free tier. After a deploy, delete the older one (ask first). There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, six unused images and the Streamlit image were deleted.
 **One posting path:** in the cloud only the jobs post the brief, review and backup; the dashboard doesn't. `upsert_tagged_event` removes duplicates of the app's own events, and the calendar reader ignores those events.
 
 ## Original plan
