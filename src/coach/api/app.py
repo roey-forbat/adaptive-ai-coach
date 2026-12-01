@@ -35,7 +35,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import JSONResponse, PlainTextResponse, Response
+from starlette.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -471,6 +471,17 @@ async def sync(request: Request) -> Response:
     )
 
 
+async def signin(_: Request) -> Response:
+    """Renew Google's sign-in, then go back to the app.
+
+    The PWA's service worker answers page loads from its cache, so a plain reload never
+    reaches Google IAP once its session cookie expires (about an hour). /api/ is never
+    served from that cache, so navigating here goes through IAP, which signs the athlete
+    in again and returns here; the Guard has then verified the caller, and we redirect home.
+    """
+    return RedirectResponse("/", status_code=303)
+
+
 async def no_app(_: Request) -> Response:
     return PlainTextResponse(
         "The phone app isn't built yet: run `npm run build` in web/.", status_code=503
@@ -487,6 +498,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/progress", progress),
         Route("/api/coach", coach),
         Route("/api/sync", sync, methods=["POST"]),
+        Route("/api/signin", signin),
         Route("/api/calendar/preview", calendar_preview, methods=["POST"]),
         Route("/api/calendar/apply", calendar_apply, methods=["POST"]),
     ]

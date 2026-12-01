@@ -9,7 +9,7 @@ import {
   XCircle,
   type LucideIcon,
 } from 'lucide-react'
-import { applyCalendar, loadPlan, previewCalendar, SignInExpired } from '../lib/api'
+import { applyCalendar, goSignIn, loadPlan, previewCalendar, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel, km, pct } from '../lib/format'
 import type { CalendarPreview, DayStatus, Plan, PlanDay, WriteResult } from '../lib/types'
 import { Card, Kicker, Points } from '../components/ui'
@@ -66,10 +66,10 @@ export default function PlanScreen() {
           {state.signin ? (
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => goSignIn()}
               className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise"
             >
-              Reload
+              Sign in again
             </button>
           ) : null}
         </Card>

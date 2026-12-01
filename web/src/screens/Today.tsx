@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
-import { loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
+import { goSignIn, loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
 import { dayLabel, km, latest, num, syncAge } from '../lib/format'
 import type { RecentWorkout, Session, Today } from '../lib/types'
 import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
@@ -23,8 +23,10 @@ export default function TodayScreen() {
     try {
       setState({ kind: 'ready', data: await loadToday() })
     } catch (e) {
-      if (e instanceof SignInExpired) setState({ kind: 'signin' })
-      else setState({ kind: 'error', message: "Can't load today. Check your connection." })
+      // Sign-in expired: go through Google again automatically (at most once a minute).
+      if (e instanceof SignInExpired) {
+        if (!goSignIn(true)) setState({ kind: 'signin' })
+      } else setState({ kind: 'error', message: "Can't load today. Check your connection." })
     }
   }, [])
 
@@ -65,13 +67,13 @@ export default function TodayScreen() {
   if (state.kind === 'loading') return <Skeleton />
   if (state.kind === 'signin') {
     return (
-      <Message title="Sign in again" text="Your Google sign-in expired. Reload to continue.">
+      <Message title="Sign in again" text="Your Google sign-in expired (it lasts about an hour). Sign in again to continue.">
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => goSignIn()}
           className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise"
         >
-          Reload
+          Sign in again
         </button>
       </Message>
     )

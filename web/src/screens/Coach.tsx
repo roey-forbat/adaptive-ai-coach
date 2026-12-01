@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarCheck2, ClipboardCopy } from 'lucide-react'
-import { loadCached, SignInExpired } from '../lib/api'
+import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel } from '../lib/format'
 import type { CoachData, Review } from '../lib/types'
 import { Card, Kicker, Points, Stat, TagPill } from '../components/ui'
@@ -45,8 +45,8 @@ export default function CoachScreen() {
           <h1 className="font-display text-[1.75rem]">No review</h1>
           <p className="mt-2 text-muted">{state.message}</p>
           {state.signin ? (
-            <button type="button" onClick={() => window.location.reload()} className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise">
-              Reload
+            <button type="button" onClick={() => goSignIn()} className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise">
+              Sign in again
             </button>
           ) : null}
         </Card>

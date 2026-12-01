@@ -213,6 +213,22 @@ def test_checkin_refuses_cross_site_requests(client: TestClient, db: Path) -> No
     assert client.get("/api/checkin").status_code == 405
 
 
+# --- renewing the sign-in ----------------------------------------------------------------
+
+
+def test_signin_returns_to_the_app_only_after_the_login_check(
+    client: TestClient, db: Path, program_file: Path, tmp_path: Path
+) -> None:
+    r = client.get("/api/signin", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/"
+    outsider = TestClient(
+        api.create_app(_settings(db, program_file, tmp_path)),
+        base_url="http://localhost",
+        client=("10.0.0.9", 1),
+    )
+    assert outsider.get("/api/signin", follow_redirects=False).status_code == 403
+
+
 # --- starting the server -----------------------------------------------------------------
 
 

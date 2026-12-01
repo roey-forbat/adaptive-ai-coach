@@ -4,8 +4,40 @@ const CACHE_KEY = 'coach.today.v1'
 
 export type Loaded = { today: Today; offline: boolean }
 
-/** The sign-in (Google IAP) expired: a full reload goes through Google again. */
+/** The sign-in (Google IAP) expired. */
 export class SignInExpired extends Error {}
+
+const SIGNIN_KEY = 'coach.signin.at'
+const AUTO_SIGNIN_GAP_MS = 60_000
+
+/** Automatic sign-in at most once a minute, so a refused sign-in can never loop. */
+export function shouldAutoSignIn(lastAttempt: number | null, now: number): boolean {
+  return lastAttempt == null || now - lastAttempt > AUTO_SIGNIN_GAP_MS
+}
+
+/**
+ * Renew Google's sign-in. A plain reload is answered by the offline copy (service worker)
+ * and never reaches Google, so go to /api/signin, which the service worker never serves:
+ * Google signs you in on the way and the server sends you back to the app.
+ * Returns false when `auto` and an automatic attempt was made in the last minute.
+ */
+export function goSignIn(auto = false): boolean {
+  let last: number | null = null
+  try {
+    last = Number(sessionStorage.getItem(SIGNIN_KEY)) || null
+  } catch {
+    // no session storage: treat as never tried
+  }
+  const now = Date.now()
+  if (auto && !shouldAutoSignIn(last, now)) return false
+  try {
+    sessionStorage.setItem(SIGNIN_KEY, String(now))
+  } catch {
+    // fine: the server-side redirect still works
+  }
+  window.location.assign('/api/signin')
+  return true
+}
 
 function readCache(): Today | null {
   try {
@@ -114,7 +146,7 @@ async function postJson<T>(url: string, body: unknown): Promise<Outcome<T>> {
     })
     if (res.ok) return { ok: true, value: (await res.json()) as T }
     if (res.type === 'opaqueredirect' || res.status === 403) {
-      return { ok: false, reason: 'Your sign-in expired. Reload the app and try again.' }
+      return { ok: false, reason: "Your Google sign-in expired. Close this, go to Today and sign in again; this wasn't saved." }
     }
     let reason = "Couldn't do that. Try again in a moment."
     try {
@@ -157,7 +189,7 @@ export async function saveCheckIn(body: CheckInBody): Promise<SaveResult> {
       return { ok: true, today }
     }
     if (res.type === 'opaqueredirect' || res.status === 403) {
-      return { ok: false, reason: 'Your sign-in expired. Reload the app and try again.' }
+      return { ok: false, reason: "Your Google sign-in expired. Close this, go to Today and sign in again; this wasn't saved." }
     }
     if (res.status === 422) return { ok: false, reason: 'Tap at least one answer.' }
     return { ok: false, reason: "Couldn't save. Try again in a moment." }

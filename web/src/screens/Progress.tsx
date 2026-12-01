@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { loadCached, SignInExpired } from '../lib/api'
+import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { paceLabel, paceTicks } from '../lib/chart'
 import { dateRange, num, pct } from '../lib/format'
 import type { Progress } from '../lib/types'
@@ -46,8 +46,8 @@ export default function ProgressScreen() {
             <h1 className="font-display text-[1.75rem]">No data</h1>
             <p className="mt-2 text-muted">{error.message}</p>
             {error.signin ? (
-              <button type="button" onClick={() => window.location.reload()} className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise">
-                Reload
+              <button type="button" onClick={() => goSignIn()} className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise">
+                Sign in again
               </button>
             ) : null}
           </Card>
