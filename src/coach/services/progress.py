@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from coach.analytics import fitness as fit
 from coach.analytics.load import daily_loads, load_series, summarize
 from coach.db.connection import DbTarget
 from coach.insights import goal_progress
@@ -36,6 +37,67 @@ def _num(value: Any, digits: int = 2) -> float | None:
 
 def _day(value: Any) -> str:
     return str(pd.Timestamp(value).date().isoformat())
+
+
+def _fitness(data: Any, program: Program | None, start: date, weeks: int) -> dict[str, Any]:
+    """Fitness estimate, race prediction against the goal, paces and the weekly trend."""
+    est = fit.estimate(data.activities, data.as_of)
+    race_m = program.race.distance_km * 1000 if program else fit.HALF_M
+    goal_s = fit.parse_time(program.race.goal_time) if program else None
+    out: dict[str, Any] = {
+        "status": est.status,
+        "vdot": est.vdot,
+        "reasons": est.reasons,
+        "runs_used": est.runs_used,
+        "basis": None,
+        "race": {
+            "name": program.race.name if program else "Half marathon",
+            "distance_km": round(race_m / 1000, 1),
+            "goal": fit.clock(goal_s) if goal_s else None,
+            "goal_s": goal_s,
+            "goal_vdot": round(fit.vdot(race_m, goal_s), 1) if goal_s else None,
+            "predicted": None,
+            "predicted_s": None,
+        },
+        "equivalents": [],
+        "zones": [],
+        "trend": [],
+    }
+    if est.vdot is not None and est.best is not None:
+        b = est.best
+        predicted = fit.race_seconds(est.vdot, race_m)
+        out["basis"] = {
+            "date": b.day.isoformat(),
+            "km": round(b.distance_m / 1000, 1),
+            "time": fit.clock(b.seconds),
+            "pace": fit.clock(b.seconds / (b.distance_m / 1000)),
+            "test_like": b.test_like,
+        }
+        out["race"]["predicted"] = fit.clock(predicted)
+        out["race"]["predicted_s"] = round(predicted)
+        out["equivalents"] = [
+            {"name": name, "time": fit.clock(fit.race_seconds(est.vdot, metres))}
+            for name, metres in (
+                ("10 km", fit.TEN_K_M),
+                ("Half marathon", fit.HALF_M),
+                ("Marathon", fit.MARATHON_M),
+            )
+        ]
+        out["zones"] = [
+            {"name": name, "fast": fit.clock(fast), "slow": fit.clock(slow)}
+            for name, fast, slow in fit.zones(est.vdot)
+        ]
+    for day, value in fit.weekly_trend(data.activities, data.as_of, weeks):
+        if day < start - timedelta(days=6):
+            continue
+        out["trend"].append(
+            {
+                "date": day.isoformat(),
+                "vdot": value,
+                "predicted_s": round(fit.race_seconds(value, race_m)) if value else None,
+            }
+        )
+    return out
 
 
 def build_progress(
@@ -153,6 +215,8 @@ def build_progress(
             ],
         }
 
+    fitness_out = _fitness(data, program, view.start, weeks)
+
     def cmp(c: Any, digits: int = 1) -> dict[str, float | None]:
         return {"last_7d": _num(c.last_7d, digits), "prior_avg": _num(c.prior_weekly_avg, digits)}
 
@@ -179,5 +243,6 @@ def build_progress(
         "strength": strength,
         "recovery": recovery,
         "load": load_out,
+        "fitness": fitness_out,
         "goal": goal,
     }

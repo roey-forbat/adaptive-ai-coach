@@ -240,6 +240,25 @@ export type Progress = {
     }
     series: { date: string; load: number | null; atl: number | null; ctl: number | null; tsb: number | null }[]
   } | null
+  fitness: {
+    status: 'estimate' | 'lower_bound' | 'insufficient'
+    vdot: number | null
+    reasons: string[]
+    runs_used: number
+    basis: { date: string; km: number; time: string; pace: string; test_like: boolean } | null
+    race: {
+      name: string
+      distance_km: number
+      goal: string | null
+      goal_s: number | null
+      goal_vdot: number | null
+      predicted: string | null
+      predicted_s: number | null
+    }
+    equivalents: { name: string; time: string }[]
+    zones: { name: string; fast: string; slow: string }[]
+    trend: { date: string; vdot: number | null; predicted_s: number | null }[]
+  }
   goal: {
     name: string
     date: string

@@ -55,6 +55,25 @@ These describe *how training has changed*. They are **not** injury predictors, f
   - A "Fitness and fatigue" chart shows CTL and ATL.
   - The caveat is on screen: the numbers are not injury predictions or targets, and they don't tell a hard gym day from an easy run of the same load.
 
+## Fitness estimate and race prediction (v2-3b, `analytics/fitness.py`; Progress → "Race prediction")
+- **Model:** Daniels & Gilbert's VDOT equations:
+  - `%VO2max(t) = 0.8 + 0.1894393 e^(−0.012778 t) + 0.2989558 e^(−0.1932605 t)` (t in minutes);
+  - `VO2(v) = −4.60 + 0.182258 v + 0.000104 v²` (v in m/min);
+  - `VDOT = VO2(v) / %VO2max(t)`.
+  
+  They are checked in tests against the published tables, e.g. VDOT 50 ≈ a 19:57 5 km, a 1:31:35 half and a 3:10:49 marathon.
+- **Input:** only whole-run averages are available (no splits). The estimate is the **best VDOT among runs of at least 3 km and 12 minutes in the last 6 weeks**. Implausible values (VDOT outside 20–85, usually GPS errors) are dropped.
+- **Labels:**
+  - From a run whose own name says test or race (also טסט, מבחן, מרוץ, parkrun, time trial), it is an **estimate**.
+  - From ordinary training, it is a **lower bound** (you weren't racing): the app shows "≤ time, this or faster", and asks you to name test runs in Garmin.
+  - With no qualifying run, there is no number, and the app says why.
+- **Outputs:**
+  - the predicted time for the plan's race distance against the goal time (and the VDOT the goal needs);
+  - equivalent 10 km, half and marathon times;
+  - Daniels' pace zones from the estimate: Easy 59–74%, Marathon 75–84%, Threshold 83–88% and Interval 95–100% of VDOT;
+  - a weekly trend, the estimate as it stood at each week's end.
+- **Caveat on screen:** an estimate for a good day, not a promise. Heat, hills, pacing and the long-run base all change the real result. Whole-run averages underrate interval sessions (they include the recoveries).
+
 ### Limitations (documented in the UI too)
 - **ACWR** has contested validity as an injury-risk measure. The ratio is mathematically coupled when acute load is part of chronic load, it is unstable when chronic load is low (e.g., returning from a break), and published "sweet spot" thresholds do not generalize to individuals (Lolli et al., 2019; Impellizzeri et al., 2020). We use the EWMA form, display it as a trend, and use thresholds only as *prompts to look closer*, combined with other signals. On its own it never blocks a session.
 - **ATL/CTL/TSB** come from an impulse-response model (Banister). The time constants are population defaults, not fitted to the individual. They are only as good as the load input, and they ignore load type (a hard strength day and an easy run of equal "load" are not equivalent).

@@ -311,6 +311,7 @@ export function LineChart({
   minSpan = 0,
   minStep = 0,
   format,
+  axisFormat = format,
   endLabel,
 }: {
   title: string
@@ -323,6 +324,7 @@ export function LineChart({
   minSpan?: number // the y-range is at least this wide (avoids exaggerating small changes)
   minStep?: number // the smallest tick step (1 = whole numbers only)
   format: (v: number) => string
+  axisFormat?: (v: number) => string // shorter labels for the y-axis (defaults to `format`)
   endLabel?: string // series key whose last value is labelled at the right end
 }) {
   const all = [...series.flatMap((s) => s.values), ...(band ? [...band.low, ...band.high] : [])]
@@ -341,7 +343,8 @@ export function LineChart({
     return -1
   }
   const labelled = endLabel ? series.find((s) => s.key === endLabel) : undefined
-  const right = labelled ? M.right + 34 : M.right
+  const endText = labelled && lastIdx(labelled) >= 0 ? format(labelled.values[lastIdx(labelled)]!) : ''
+  const right = labelled ? M.right + Math.max(34, endText.length * 7.5 + 10) : M.right
   return (
     <Frame
       title={title}
@@ -394,7 +397,7 @@ export function LineChart({
         const tickIdx = dates.map((_, i) => i).filter((i) => i % step === 0)
         return (
           <svg width={width} height={H} role="img" aria-hidden>
-            <YAxis ticks={ticks} y={y} width={width - (right - M.right)} format={format} />
+            <YAxis ticks={ticks} y={y} width={width - (right - M.right)} format={axisFormat} />
             {bandPath ? <path d={bandPath} fill="rgb(241 245 249 / 0.10)" /> : null}
             {series.map((s) =>
               s.kind === 'dots' ? (

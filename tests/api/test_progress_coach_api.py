@@ -50,6 +50,21 @@ def test_progress_includes_descriptive_training_load(db: Path, program_file: Pat
     assert load["series"][-1]["date"] < today.isoformat()  # completed days only
 
 
+def test_progress_includes_a_labelled_race_prediction(db: Path, program_file: Path) -> None:
+    today = datetime.now(TZ).date()
+    out = build_progress(db, TZ, load_program(program_file), today, weeks=8)
+    f = out["fitness"]
+    json.dumps(f, allow_nan=False)
+    assert f["status"] in {"estimate", "lower_bound", "insufficient"}
+    assert f["race"]["goal"] == "1:50:00" and f["race"]["goal_vdot"] == pytest.approx(40.4, abs=0.2)
+    if f["vdot"] is not None:
+        assert f["race"]["predicted"] and f["basis"] and len(f["zones"]) == 4
+        assert [e["name"] for e in f["equivalents"]] == ["10 km", "Half marathon", "Marathon"]
+    if f["status"] == "lower_bound":
+        assert "lower bound" in f["reasons"][0]
+    assert 1 <= len(f["trend"]) <= 9
+
+
 def test_progress_range_is_validated(c: TestClient) -> None:
     assert c.get("/api/progress?weeks=12").json()["weeks"] == 12
     for bad in ("5", "abc", "-4", "1000"):

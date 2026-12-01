@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { paceLabel, paceTicks } from '../lib/chart'
-import { dateRange, num, pct } from '../lib/format'
+import { dateRange, dayLabel, num, pct } from '../lib/format'
 import type { Progress } from '../lib/types'
 import { Card, Kicker, Points } from '../components/ui'
 import { ColumnChart, LineChart } from '../components/charts'
@@ -93,6 +93,7 @@ export default function ProgressScreen() {
 
       <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
         {p.goal ? <GoalCard goal={p.goal} /> : null}
+        <RaceCard f={p.fitness} />
 
         <section aria-label="Last 7 days" className="grid grid-cols-2 gap-3">
           <Tile label="Running · 7 days" value={o.run_km.last_7d != null ? `${o.run_km.last_7d} km` : null} sub={avg(o.run_km.prior_avg, ' km')} />
@@ -100,6 +101,26 @@ export default function ProgressScreen() {
           <Tile label="Gym · 7 days" value={num(o.strength_sessions.last_7d)} sub={avg(o.strength_sessions.prior_avg, '')} />
           <Tile label="Training · 7 days" value={o.training_hours.last_7d != null ? `${o.training_hours.last_7d} h` : null} sub={avg(o.training_hours.prior_avg, ' h')} />
         </section>
+
+        {p.fitness.trend.some((t) => t.predicted_s != null) ? (
+          <LineChart
+            title={`Predicted ${p.fitness.race.distance_km} km time`}
+            subtitle="Week by week, from your best recent run · faster is higher"
+            dates={p.fitness.trend.map((t) => t.date)}
+            series={[
+              { key: 'pred', label: 'Prediction', color: RUN, values: p.fitness.trend.map((t) => t.predicted_s) },
+              ...(p.fitness.race.goal_s != null
+                ? [{ key: 'goal', label: 'Goal', color: MUTED, values: p.fitness.trend.map(() => p.fitness.race.goal_s) }]
+                : []),
+            ]}
+            invert
+            format={clockLabel}
+            axisFormat={(v) => clockLabel(v).replace(/:00$/, '').replace(/^(\d+:\d\d):\d\d$/, '$1')}
+            ticksFor={minuteTicks}
+            minSpan={240}
+            endLabel="pred"
+          />
+        ) : null}
 
         {p.load ? <LoadSection load={p.load} /> : null}
 
@@ -192,6 +213,87 @@ export default function ProgressScreen() {
         </p>
       </div>
     </div>
+  )
+}
+
+/** Race-time ticks on whole minutes (1, 2 or 5 minute steps), e.g. 1:46, 1:48, 1:50. */
+function minuteTicks(lo: number, hi: number): number[] {
+  const span = hi - lo
+  const step = span > 1200 ? 300 : span > 480 ? 120 : 60
+  const out: number[] = []
+  for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step; v += step) out.push(v)
+  return out
+}
+
+function clockLabel(seconds: number): string {
+  const s = Math.round(seconds)
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = s % 60
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
+}
+
+/** Race prediction from your own runs (Daniels' VDOT): an estimate, labelled as such. */
+function RaceCard({ f }: { f: Progress['fitness'] }) {
+  const r = f.race
+  const lower = f.status === 'lower_bound'
+  let verdict: string | null = null
+  if (r.predicted_s != null && r.goal_s != null) {
+    const gap = r.predicted_s - r.goal_s
+    verdict =
+      gap <= 0
+        ? `${clockLabel(-gap)} faster than your ${r.goal} goal${lower ? ', and likely more' : ''}`
+        : `${clockLabel(gap)} to find for your ${r.goal} goal${lower ? ' (probably less: this is a lower bound)' : ''}`
+  }
+  return (
+    <Card>
+      <Kicker>Race prediction · {r.name}</Kicker>
+      {r.predicted ? (
+        <>
+          <p className="mt-1">
+            <span className="font-display text-[3.5rem] leading-none">{lower ? '≤ ' : ''}{r.predicted}</span>
+          </p>
+          <p className="text-muted">
+            {lower ? 'This or faster: from training runs, not a race' : 'Estimated from your test run'} · {r.distance_km} km
+          </p>
+          {verdict ? <p className="mt-2 font-semibold">{verdict}</p> : null}
+          {f.basis ? (
+            <p className="mt-2 text-muted">
+              Based on your {f.basis.km} km in {f.basis.time} ({f.basis.pace}/km) on {dayLabel(f.basis.date)} · fitness (VDOT) {f.vdot}
+              {r.goal_vdot ? `, the goal needs ${r.goal_vdot}` : ''}.
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="mt-2 text-muted">No prediction yet.</p>
+      )}
+      <Points items={f.reasons.map((text) => ({ tone: 'note' as const, text }))} />
+      {f.zones.length ? (
+        <>
+          <p className="label mt-4 text-muted">Your paces from this fitness</p>
+          <table className="mt-2 w-full">
+            <tbody>
+              {f.zones.map((z) => (
+                <tr key={z.name} className="border-t border-hairline">
+                  <td className="py-2">{z.name}</td>
+                  <td className="py-2 text-right num">
+                    {z.fast}–{z.slow} /km
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : null}
+      {f.equivalents.length ? (
+        <p className="mt-3 text-muted">
+          Equivalent: {f.equivalents.map((e) => `${e.name} ${e.time}`).join(' · ')}
+        </p>
+      ) : null}
+      <p className="mt-3 text-muted">
+        An estimate on a good day, not a promise: heat, hills, pacing and your long-run base all change the real result.
+      </p>
+    </Card>
   )
 }
 
