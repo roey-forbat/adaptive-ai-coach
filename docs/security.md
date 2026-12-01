@@ -88,6 +88,7 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
   - An endpoint is a capability (with the keys, anyone could message that phone): it lives only in the `push_subscriptions` table and is **never logged**; audit entries hold counts only.
   - Messages are encrypted for each phone (RFC 8291, a fresh key per message), so Google's push service carries ciphertext. Lock-screen text is the session's name only, never health numbers.
   - The signing key (VAPID, RFC 8292) is created by `python -m coach.push_key --create` in the user's terminal and stored in Credential Manager; `--to-cloud` passes it to Secret Manager on stdin (never as an argument). The private key is never printed.
+  - On the phone, `public/push-sw.js` treats the decrypted message as untrusted too: plain text only (shown by Android, never as HTML), length-limited, and a tap opens only a same-app path (`/…`), never another site. The permission prompt appears only after tapping "Turn on notifications".
   - Push services that answer 404/410 get the subscription deleted; five failures in a row also delete it. Demo data never sends the scheduled messages.
 - **Headers:**
   - a strict CSP: `default-src 'self'`, no inline scripts, `frame-ancestors 'none'`;

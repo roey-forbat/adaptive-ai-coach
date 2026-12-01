@@ -220,14 +220,14 @@ def _demo(db_path: DbTarget) -> bool:
 
 def brief_message(title: str) -> Message:
     """`title` is the brief's own title, e.g. "☀️ Today: Long run · 12 km"."""
-    return Message(title, "Open the app for the plan and how you recovered.", "/#/today", "brief")
+    return Message(title, "Open the app for the plan and how you recovered.", "/", "brief")
 
 
 def checkin_message() -> Message:
     return Message(
         "✅ Daily check-in",
         "10 seconds: how did today feel?",
-        "/#/today?checkin=1",
+        "/#checkin",  # Today opens the check-in panel
         "checkin",
     )
 

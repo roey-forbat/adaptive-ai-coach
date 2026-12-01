@@ -136,7 +136,7 @@ export async function loadCached<T>(url: string, key: string): Promise<{ value: 
 
 type Outcome<T> = { ok: true; value: T } | { ok: false; reason: string }
 
-async function postJson<T>(url: string, body: unknown): Promise<Outcome<T>> {
+export async function postJson<T>(url: string, body: unknown): Promise<Outcome<T>> {
   try {
     const res = await fetch(url, {
       method: 'POST',

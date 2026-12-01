@@ -35,6 +35,8 @@ export default defineConfig({
         // Only Latin glyphs are rendered; skip the other font subsets.
         globIgnores: ['**/*-{latin-ext,vietnamese}-*.woff2'],
         navigateFallbackDenylist: [/^\/api\//],
+        // Phone notifications (v2-4): the push and notification-tap handlers (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

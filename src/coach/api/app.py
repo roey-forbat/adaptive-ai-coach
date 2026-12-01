@@ -583,7 +583,7 @@ async def push_test(request: Request) -> Response:
     _last_push_test = now
     settings: Settings = request.app.state.settings
     message = push_service.Message(
-        "🔔 Test notification", "Notifications from your coach are working.", "/#/today", "test"
+        "🔔 Test notification", "Notifications from your coach are working.", "/", "test"
     )
     out = await run_in_threadpool(
         push_service.send_all, settings.db_target, settings, message, actor="user"

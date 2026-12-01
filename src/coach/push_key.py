@@ -7,7 +7,7 @@
 
 The private key is generated here, stored in Windows Credential Manager, and never shown.
 `--to-cloud` hands it to `gcloud secrets` on standard input (never as an argument), as a new
-version of the secret `coach-push-key`; Cloud Run reads it as COACH_SECRET_PUSH_VAPID_KEY.
+version of the secret `coach-push-key`; Cloud Run reads it as COACH_SECRET_PUSH_VAPID_PRIVATE_KEY.
 Replacing the key means every phone has to turn notifications on again.
 """
 

@@ -65,6 +65,18 @@ export default function TodayScreen() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [refresh, sync])
 
+  useEffect(() => {
+    // The 17:30 notification opens /#checkin: show the check-in panel, then tidy the URL.
+    const openCheckIn = () => {
+      if (window.location.hash !== '#checkin') return
+      setSheet(true)
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    openCheckIn()
+    window.addEventListener('hashchange', openCheckIn)
+    return () => window.removeEventListener('hashchange', openCheckIn)
+  }, [])
+
   if (state.kind === 'loading') return <Skeleton />
   if (state.kind === 'signin') {
     return (

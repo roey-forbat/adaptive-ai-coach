@@ -4,6 +4,7 @@ import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel } from '../lib/format'
 import type { CoachData, Review } from '../lib/types'
 import { Card, Kicker, Points, Stat, TagPill } from '../components/ui'
+import NotificationsCard from '../components/NotificationsCard'
 
 export default function CoachScreen() {
   const [state, setState] = useState<
@@ -62,7 +63,7 @@ export default function CoachScreen() {
       <header>
         <h1 className="font-display text-[1.75rem] leading-tight">Coach</h1>
         <p className="text-muted">
-          Rule-based and free. The Saturday review is also posted to your calendar at 20:00.
+          Rule-based and free. The Saturday review is also posted to your calendar at 17:30.
           {state.offline ? ' Offline copy.' : ''}
         </p>
       </header>
@@ -76,10 +77,11 @@ export default function CoachScreen() {
         <ReviewCard
           r={d.last_week}
           title="Last week's review"
-          footer={posted ? `Posted to your Google Calendar · ${dayLabel(d.last_week.end)} 20:00` : null}
+          footer={posted ? `Posted to your Google Calendar · ${dayLabel(d.last_week.end)}` : null}
         />
       ) : null}
       <SummaryCard summary={d.summary} />
+      <NotificationsCard />
     </div>
   )
 }

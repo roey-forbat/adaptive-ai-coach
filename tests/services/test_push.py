@@ -349,3 +349,16 @@ def test_morning_job_also_notifies(monkeypatch: pytest.MonkeyPatch) -> None:
     assert jobs.main(["morning-brief"]) == 1  # a failed notification fails the run
     monkeypatch.setattr(push_service, "notify_brief_if_due", lambda *a, **kw: None)
     assert jobs.main(["morning-brief"]) == 0
+
+
+def test_the_cloud_reads_the_key_from_its_documented_env_var(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert secrets.env_name(keys.ITEM) == "COACH_SECRET_PUSH_VAPID_PRIVATE_KEY"
+    raw = keys.new_private_key()
+    monkeypatch.setenv("COACH_SECRET_PUSH_VAPID_PRIVATE_KEY", raw)
+    assert push_service.status(settings) == {"available": True, "key": keys.public_key(raw)}
+    docs = (Path(__file__).resolve().parents[2] / "docs" / "cloud-deployment.md").read_text(
+        encoding="utf-8"
+    )
+    assert "COACH_SECRET_PUSH_VAPID_PRIVATE_KEY" in docs
