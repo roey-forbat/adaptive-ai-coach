@@ -1,11 +1,11 @@
 # Cloud deployment (Google Cloud, free tier)
 
-## Live setup (2026-11-19)
+## Live setup (2026-11-19; the v2 phone app since 2026-12-01)
 
 | What | Value |
 |---|---|
-| App | Cloud Run service `coach`, europe-west1, **gen2** (gen1 hung at start), max 1 instance, request-based billing. URL: `https://coach-<PROJECT_NUMBER>.europe-west1.run.app` |
-| Phone app (v2, since 2026-12-01) | Cloud Run service `coach-app`, the same image with the command `python -m coach.api --host 0.0.0.0` (the API refuses a non-loopback bind unless `COACH_AUTH_MODE=iap`). It has the same service account, secrets, program file, gen2 and max 1 instance as `coach`; only `COACH_IAP_AUDIENCE` differs (`…/services/coach-app`). IAP is on, with the same access: your account via `iap.httpsResourceAccessor`, and the IAP agent as `run.invoker`. URL: `https://coach-app-<PROJECT_NUMBER>.europe-west1.run.app`. It replaces `coach` at the v2-2e switch-over. |
+| App | Cloud Run service `coach`, europe-west1, **gen2** (gen1 hung at start), max 1 instance, request-based billing. URL: `https://coach-<PROJECT_NUMBER>.europe-west1.run.app`. **Since 2026-12-01 (v2-2e) it runs the v2 phone app**: the command is `python -m coach.api --host 0.0.0.0`, and the API refuses a non-loopback bind unless `COACH_AUTH_MODE=iap`. The Streamlit dashboard is no longer served in the cloud; revision `coach-00008-r68` (Streamlit) is kept for rollback. |
+| Test copy | Cloud Run service `coach-app`, the same image and settings with its own IAP audience (`…/services/coach-app`), used to test v2 on the phone before the switch. It can be deleted once the user is happy (ask first). |
 | Login | IAP directly on Cloud Run with the custom OAuth client `coach-iap`; only the user's account is allowed. The app also verifies the IAP JWT (aud `/projects/<PROJECT_NUMBER>/locations/europe-west1/services/coach`). |
 | Identity | Service account `coach-runner`: reads only its secrets, writes only the backup bucket, and has **no project-wide roles**. The user shared their Google Calendar with it ("make changes to events"). Unsharing cuts its access. |
 | Calendar | `COACH_GOOGLE_CALENDAR_AUTH=service_account`, `COACH_GOOGLE_CALENDAR_OWNER=<user's calendar>`. No refresh tokens, so nothing expires. The consent screen can stay in Testing. |
@@ -16,10 +16,12 @@
 | Cost guards | A ₪3/month **hard cap** on Cloud Run (it pauses rather than charges), and a ₪4/month all-services email alert that counts real cost, credits excluded |
 | PC | The Windows tasks are **disabled** (re-enable with `Enable-ScheduledTask`), and the local dashboard is stopped. The local SQLite file and OneDrive backups stay as a fallback. |
 
-**Redeploy:** `gcloud run deploy coach --source . --region europe-west1`, then point the 3 jobs at the new image (`gcloud run jobs update <job> --image <image>`).
-**Redeploy the phone app (`coach-app`):**
+**Redeploy** (one image for the service and the jobs):
 1. Build: `gcloud builds submit . --region europe-west1 --tag europe-west1-docker.pkg.dev/<PROJECT>/cloud-run-source-deploy/coach:v2-app`. The Dockerfile's Node stage builds `web/`; `web/node_modules` and `web/dist` are never uploaded.
-2. Deploy: `gcloud run deploy coach-app --image <that image@digest> --region europe-west1`. Command, env, secrets and IAP are kept from the existing service.
+2. Deploy: `gcloud run deploy coach --image <that image@digest> --region europe-west1`. The command (`python -m coach.api --host 0.0.0.0`), env, secrets and IAP are kept from the existing service.
+3. Point the 3 jobs at the same digest: `gcloud run jobs update <job> --image <image@digest>`. Each job keeps its own `python -m coach.jobs …` command.
+
+**Rollback to the Streamlit dashboard:** `gcloud run services update-traffic coach --to-revisions coach-00008-r68=100 --region europe-west1`.
 
 **Image storage:** the `cloud-run-source-deploy` repository has no cleanup rule and held about 1 GB on 2026-12-01, above the 0.5 GB free tier, so it costs a few cents a month. Old images can be deleted only after checking that no service or job still uses them (ask first).
 **One posting path:** in the cloud only the jobs post the brief, review and backup; the dashboard doesn't. `upsert_tagged_event` removes duplicates of the app's own events, and the calendar reader ignores those events.
