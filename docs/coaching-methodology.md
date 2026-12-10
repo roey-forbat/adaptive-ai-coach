@@ -195,6 +195,67 @@ distance**.
 - **Applying** updates that day's run event in place (keeping its time; 06:00–07:00 if there
   is none), through the normal preview → click → write path, with an audit entry.
 
+## Plan generator (v3-1, `engine/plan_generator.py`)
+
+A race goal and the athlete's current fitness become a full training program, in the same
+`Program` model as the hand-written plan file, so the Plan screen, calendar export,
+proposals, weekly review and morning brief use it unchanged. Rule-based and free; the
+generator only **writes a new file when asked** (`python -m coach.plan_generate --out`) and
+never replaces the athlete's current program. v3-1 keeps the current weekly shape: gym
+Sun/Tue/Thu, quality run Monday, easy run Wednesday, long run Friday or Saturday.
+
+- **Starting point** (`analytics/baseline.py`): the average weekly running km over the last
+  4 rolling weeks (a week without runs counts as 0 km, which keeps the start conservative),
+  the longest run in that period, and the VDOT estimate (`analytics/fitness.py`). Runs in
+  fewer than 3 of the 4 weeks, or no fitness estimate → **no numbers**: the athlete enters
+  them (`--weekly-km`, `--long-km`, `--recent-result 5k=27:30`), or there is no plan. What
+  the athlete enters wins over the data.
+- **Distances (v3-1):** half marathon and marathon.
+
+  | | Half | Marathon |
+  |---|---|---|
+  | Plan length (incl. race week) | 8–20 weeks | 12–24 weeks |
+  | Minimum current volume | 15 km/week | 25 km/week |
+  | Usual peak volume (3 runs a week) | 30–42 km | 50–60 km |
+  | Peak long run / step | 18 km / +1.5 km | 32 km / +2 km |
+  | Long run, at most | 50% of the week | 60% of the week |
+  | Taper | 1 week at 75% | 2 weeks at 75%, 60% |
+
+  A closer race is refused (a later race is suggested); a farther one starts the plan later,
+  with a note to keep running as now until then.
+- **Volume:** week 1 is the current average. Each week rises **at most 10% over the highest
+  week so far**, up to a peak target of 1.5× the current volume inside the usual range
+  (never below the current volume). Every 4th week is a **down week at 80%**. If the time
+  is too short to reach the usual peak, the plan says so.
+- **Long run:** starts from the longest recent run and grows by the step; it is capped by the
+  share above and by "the week minus 10 km for the two other runs". When it stops growing
+  (at its peak, or held by the volume), the next one is 15% shorter, so the longest runs come
+  every other week. The last race-specific week (the peak) has the full one.
+- **Blocks:** base ~35% of the training weeks, build ~35%, race-specific the rest, then
+  taper and race week. A **5 km test** ends a base of 3+ weeks (a lighter week; its
+  Monday is a short easy run), so the next block can start from a fresh estimate.
+- **Sessions:** base: strides and short threshold pickups; build: threshold reps
+  alternating with 800 m intervals; race-specific: race-pace work alternating with
+  threshold, long runs with a steady or race-pace finish (half) or a marathon-pace finish
+  and fuelling practice (marathon); taper: a short race-pace sharpener. Every session
+  includes its warm-up and cool-down in its distance. Rep counts follow the session's
+  distance.
+- **Paces:** training paces from **current** fitness (Daniels zones; the half's "Steady" is
+  the slower half of the marathon zone, so it never overlaps race pace); race pace from the
+  **goal** (or from current fitness when there is no goal). The race strategy splits the
+  race around that pace.
+- **Goal check** (a rough guide, not a prediction): the VDOT the goal needs against
+  today's. At or below today's → *within reach*; up to 1 VDOT per 8 training weeks above →
+  *realistic*; up to 1 per 4 weeks → *ambitious*; more → *very ambitious*, with today's
+  prediction offered instead. The suggested goal is today's prediction rounded up to the
+  minute: it **never assumes improvement**. From training runs the fitness is a lower
+  bound, and the text says so.
+- **Gym:** the current program's gym workouts are kept; the volume guidance per block
+  follows strength preservation (full in base, lower body reduced from the build, light in
+  the taper, activation only in race week).
+- **Not yet (later phases):** choosing your own training days and the number of runs
+  (v3-3 onboarding), 5K/10K plans, and re-planning the remaining weeks from new data (v3-2).
+
 ## Daily check-in (`coach/checkins.py`, `services/checkin.py`, Today tab)
 
 A 10-second form, with a reminder from a daily 17:30 calendar event. It records how hard the workout felt (effort/RPE 1–10, only on days with a workout), muscle soreness 0–10, tiredness 0–10, any pain (area), and illness. There is one check-in per day; saving again updates it. It is stored in the `feedback` table, which the safety rules already read: **pain means no intensity, illness means rest**.

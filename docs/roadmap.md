@@ -47,6 +47,20 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 | v2-5 | 🔒 Optional AI voice (weekly review in prose, chat), with a hard monthly cost cap. Only with explicit approval. | 💡 |
 | v2-6 | Multi-user product | 💡 |
 
+## v3: the coach makes the plan (plan agreed 2026-12-10)
+
+The goal: someone connects Garmin and Google Calendar, sets a goal, and the coach builds the
+plan and coaches through it. Garmin's Personal API is for one person's own data, so "other
+people" means each running their own copy (path A) unless Garmin's terms are checked first.
+Decisions still open: path A / B / C for other users, 5K/10K, generated gym sessions.
+
+| # | Phase | Status |
+|---|---|---|
+| v3-1 | **Plan generator** (pure, tested, demo data): goal + current fitness + volume → a `Program` in the current weekly shape; goal check; CLI preview and `--out` to a new file. Half marathon and marathon | ✅ 2026-12-10, local; not deployed (nothing in the app uses it yet) |
+| v3-2 | Re-planning the remaining weeks from new data (test results → paces, missed weeks, illness, goal re-check), as proposals with a preview | 💡 |
+| v3-3 | Onboarding in the app: connect, see your fitness, choose a goal and training days, generate, preview, send to the calendar | 💡 |
+| v3-4 | Distribution: a "run your own coach" kit (path A), then path B only after checking Garmin's terms | 💡 |
+
 **Revised order (2026-11-17):** the dashboard moved ahead of the advanced analytics so the app is visible and usable early. Phase 2 ships *basic descriptive* metrics only; the load models and readiness move to Phase 3, and their charts are added to the existing dashboard.
 
 ## Confirmed decisions (2026-11-17)

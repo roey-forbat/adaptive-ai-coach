@@ -142,6 +142,16 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
 - **Dev:** `python -m coach.api` (port 8600, loopback) and `npm run dev` in `web/` (Vite proxies `/api`). Alternatively, `npm run build`, then the API serves `web/dist`.
 - **Deploy (v2-2d):** a second Cloud Run service behind the same IAP, for phone testing. In v2-2e it takes over the main URL and Streamlit is retired.
 
+## v3: the coach makes the plan (since 2026-12-10)
+
+- **Plan generator** (v3-1): `analytics/baseline.py` (recent weekly km and longest run, pure)
+  + `analytics/fitness.py` (VDOT) → `engine/plan_generator.py` (pure: `PlanRequest` +
+  `Baseline` → `GeneratedPlan` = a `Program`, a goal check and warnings; `PlanError` with
+  reasons when it can't) → `services/plan_setup.py` (reads the DB read-only, combines it with
+  what the athlete entered, text summary) → `python -m coach.plan_generate` (preview; `--out`
+  writes a new file and never replaces one). The output is the existing `Program` model, so
+  nothing downstream changes. Rules: `coaching-methodology.md` → "Plan generator".
+
 ## Deployment and decisions (confirmed 2026-11-17)
 Local Windows machine only; `venv` + `pip`; Windows Task Scheduler for the daily review; timezone `Asia/Jerusalem`; Anthropic with default model `claude-sonnet-5-5`; Google Calendar read-only at first.
 
