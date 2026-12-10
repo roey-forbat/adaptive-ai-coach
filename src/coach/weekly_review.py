@@ -18,7 +18,7 @@ Next-week rules (in order; each produces at most one suggestion):
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Any
 
@@ -148,8 +148,14 @@ def _next_week_sessions(
     if week is None:
         return [], None
     sessions = calendar_sessions(program, week, planned) or week_sessions(program, week)
-    # Program-only weeks have a flexible Fri/Sat pair: show the long run once, on Friday.
-    sessions = [s for s in sessions if not (s.flexible and s.date.weekday() != 4)]
+    # Program-only weeks have a flexible Fri/Sat pair: show the long run once, on Friday
+    # (on Saturday when the week's chosen days put it there).
+    long_day = week.layout.long_day if week.layout and week.layout.long_day else 4
+    sessions = [
+        replace(s, title="Long run (Saturday)") if s.flexible and long_day == 5 else s
+        for s in sessions
+        if not (s.flexible and s.date.weekday() != long_day)
+    ]
     run_km = [s.km for s in sessions if s.kind in RUN_KINDS]
     target = (
         round(sum(k for k in run_km if k), 1)
@@ -218,6 +224,7 @@ def build_weekly_review(
     quality = [d for d in days if d.session.kind in ("quality", "test")]
     gym_planned = [d for d in due if d.session.kind == "strength"]
     gym_done = [d for d in gym_planned if d.status == "done"]
+    gym_week = sum(d.session.kind == "strength" for d in days)  # planned for the whole week
     rec = _recovery(recovery, week.start, week.end)
     easy_pace = _easy_pace(runs)
     zone = program.pace_range("Easy")
@@ -417,8 +424,12 @@ def build_weekly_review(
         tips.append(
             Insight(
                 "note",
-                "Fit in all 3 gym sessions: they keep your strength and muscle while "
-                "mileage grows.",
+                (
+                    f"Fit in all {gym_week} gym sessions"
+                    if gym_week > 1
+                    else "Fit in your gym session"
+                )
+                + ": they keep your strength and muscle while mileage grows.",
             )
         )
     if rec.get("sleep_h") is not None and rec["sleep_h"] < SLEEP_TARGET_H:

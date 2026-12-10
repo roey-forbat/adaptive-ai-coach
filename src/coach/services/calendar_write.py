@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, time
 from typing import Any
 
-from coach.calendar_plan import Change, ExistingEvent, diff, planned_events
+from coach.calendar_plan import Change, ExistingEvent, Leftovers, diff, leftovers, planned_events
 from coach.config import Settings
 from coach.db import connect, migrate
 from coach.db.connection import DbTarget
@@ -35,6 +35,7 @@ class Preview:
     first: date
     last: date
     changes: list[Change]
+    leftovers: Leftovers | None = None  # set only when asked for (after a change of days)
 
     @property
     def pending(self) -> list[Change]:
@@ -82,6 +83,7 @@ def preview(
     start_time: time = time(6, 0),
     minutes: int = 60,
     service: Any = None,
+    with_leftovers: bool = False,
 ) -> Preview:
     if first > last:
         raise CalendarWriteError("The start date is after the end date.")
@@ -93,7 +95,9 @@ def preview(
         program, first, last, settings.tz, start_time=start_time, minutes=minutes
     )
     existing = fetch_existing(service, settings.google_calendar_write_id, first, last, settings.tz)
-    return Preview(settings.google_calendar_write_id, first, last, diff(planned, existing))
+    changes = diff(planned, existing)
+    left = leftovers(changes, existing) if with_leftovers else None
+    return Preview(settings.google_calendar_write_id, first, last, changes, left)
 
 
 def apply(

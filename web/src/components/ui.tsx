@@ -76,3 +76,16 @@ export function Stat({ value, label, sub }: { value: string | null; label: strin
     </div>
   )
 }
+
+export const INPUT =
+  'h-12 w-full rounded-[8px] border border-field-edge bg-night px-3 text-ink [color-scheme:dark]'
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-semibold">{label}</span>
+      {children}
+      {hint ? <span className="mt-1 block text-muted">{hint}</span> : null}
+    </label>
+  )
+}

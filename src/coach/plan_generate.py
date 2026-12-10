@@ -23,8 +23,8 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from coach.config import get_settings
-from coach.db.connection import as_target, db_exists
-from coach.engine.plan_generator import PlanError, PlanRequest, generate
+from coach.db.connection import as_target
+from coach.engine.plan_generator import PlanError, PlanRequest
 from coach.program import load_program
 from coach.services import plan_setup
 
@@ -69,34 +69,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{args.out} already exists; choose a new file name.", file=sys.stderr)
         return 2
 
-    found = (
-        plan_setup.read_baseline(args.db, settings.tz, request.start)
-        if db_exists(args.db)
-        else None
-    )
+    current = load_program(args.program) if args.keep_gym else None
     try:
-        if found is None:
-            if None in (args.weekly_km, args.long_km, result):
-                raise PlanError(
-                    [
-                        "No database to read your runs from. Enter --weekly-km, --long-km "
-                        "and --recent-result."
-                    ]
-                )
-            found = plan_setup.empty_baseline(request.start)
-        base = plan_setup.make_baseline(
-            found, weekly_km=args.weekly_km, long_km=args.long_km, result=result
-        )
-        current = load_program(args.program) if args.keep_gym else None
-        plan = generate(
+        plan, base = plan_setup.build(
+            args.db,
+            settings.tz,
             request,
-            base,
-            strength_workouts=current.strength_workouts if current else None,
+            weekly_km=args.weekly_km,
+            long_km=args.long_km,
+            result=result,
+            workouts=current.strength_workouts if current else None,
         )
     except PlanError as exc:
         print("Can't make a plan:", file=sys.stderr)
         for reason in exc.reasons:
             print(f"- {reason}", file=sys.stderr)
+        print(
+            "Enter them with --weekly-km, --long-km, --recent-result (see --help).", file=sys.stderr
+        )
         return 2
 
     print(plan_setup.summary(plan, base))

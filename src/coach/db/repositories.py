@@ -409,6 +409,103 @@ class ProposalRepository:
         return data
 
 
+class ProgramRepository:
+    """Training-plan versions (v3-2c). Append-only: the newest row is the active plan."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def add(self, source: str, note: str, program: dict[str, Any]) -> int:
+        with self._conn:
+            row = self._conn.execute(
+                "INSERT INTO programs (source, note, program_json, created_utc) "
+                "VALUES (?, ?, ?, ?) RETURNING id",
+                (source, note, json.dumps(program, ensure_ascii=False), to_db(utc_now())),
+            ).fetchone()
+        return int(row["id"])
+
+    def latest_id(self) -> int | None:
+        row = self._conn.execute("SELECT max(id) AS id FROM programs").fetchone()
+        return int(row["id"]) if row is not None and row["id"] is not None else None
+
+    def get(self, program_id: int) -> dict[str, Any] | None:
+        row = self._conn.execute("SELECT * FROM programs WHERE id = ?", (program_id,)).fetchone()
+        if row is None:
+            return None
+        data = dict(row)
+        data["program"] = json.loads(data.pop("program_json"))
+        return data
+
+    def history(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT id, source, note, created_utc FROM programs ORDER BY id DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+class PlanUpdateRepository:
+    """Proposed plan updates (v3-2c). Keys are unique, so a decided update never returns."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def add_if_new(
+        self,
+        key: str,
+        base_hash: str,
+        from_week: int,
+        summary: dict[str, Any],
+        program: dict[str, Any] | None,
+    ) -> bool:
+        with self._conn:
+            rows = self._conn.execute(
+                "INSERT INTO plan_updates (key, base_hash, from_week, status, summary_json, "
+                "program_json, created_utc) VALUES (?, ?, ?, 'pending', ?, ?, ?) "
+                "ON CONFLICT (key) DO NOTHING RETURNING id",
+                (
+                    key,
+                    base_hash,
+                    from_week,
+                    json.dumps(summary, ensure_ascii=False),
+                    json.dumps(program, ensure_ascii=False),
+                    to_db(utc_now()),
+                ),
+            ).fetchall()
+        return bool(rows)
+
+    def pending(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT * FROM plan_updates WHERE status = 'pending' ORDER BY id"
+        ).fetchall()
+        return [self._to_dict(r) for r in rows]
+
+    def get(self, update_id: int) -> dict[str, Any] | None:
+        row = self._conn.execute("SELECT * FROM plan_updates WHERE id = ?", (update_id,)).fetchone()
+        return self._to_dict(row) if row is not None else None
+
+    def set_status(self, update_id: int, status: str) -> bool:
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE plan_updates SET status = ?, decided_utc = ? "
+                "WHERE id = ? AND status = 'pending'",
+                (status, to_db(utc_now()), update_id),
+            )
+        return int(cur.rowcount) > 0
+
+    def expire_except(self, keep_key: str | None) -> int:
+        stale = [int(r["id"]) for r in self.pending() if r["key"] != keep_key]
+        for uid in stale:
+            self.set_status(uid, "expired")
+        return len(stale)
+
+    @staticmethod
+    def _to_dict(row: Any) -> dict[str, Any]:
+        data = dict(row)
+        data["summary"] = json.loads(data.pop("summary_json"))
+        data["program"] = json.loads(data.pop("program_json"))
+        return data
+
+
 class PushSubscriptionRepository:
     """Phones that turned notifications on (v2-4). Endpoints are capabilities: never log them."""
 

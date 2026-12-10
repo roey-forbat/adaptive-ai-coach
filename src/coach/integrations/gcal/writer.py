@@ -26,15 +26,15 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from coach.calendar_plan import Change, ExistingEvent, PlannedEvent
+from coach.calendar_plan import MAX_TEXT, Change, ExistingEvent, PlannedEvent
 from coach.integrations.gcal.sync import fetch_events
 
 EXISTING_FIELDS = (
-    "items(id,etag,status,summary,description,start,end,eventType,extendedProperties/private),"
+    "items(id,etag,status,summary,description,start,end,eventType,recurringEventId,"
+    "extendedProperties/private),"
     "nextPageToken"
 )
 EVENT_FIELDS = "id,etag,status,summary,description,start,end,eventType,extendedProperties/private"
-MAX_TEXT = 8000
 
 
 @dataclass
@@ -83,6 +83,9 @@ def to_existing(raw: dict[str, Any], tz: ZoneInfo) -> ExistingEvent | None:
         start=start.astimezone(UTC),
         end=end.astimezone(UTC),
         private=props,
+        recurring_id=raw["recurringEventId"][:200]
+        if isinstance(raw.get("recurringEventId"), str)
+        else None,
     )
 
 

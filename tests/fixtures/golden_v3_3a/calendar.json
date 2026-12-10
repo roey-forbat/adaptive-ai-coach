@@ -1,0 +1,4315 @@
+{
+ "handwritten": {
+  "events": [
+   {
+    "day": "2026-08-02",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-08-02T06:00:00+03:00",
+    "end": "2026-08-02T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-02",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-08-03",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-08-03T06:00:00+03:00",
+    "end": "2026-08-03T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-03",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-08-04",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-08-04T06:00:00+03:00",
+    "end": "2026-08-04T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-04",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-08-05",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-08-05T06:00:00+03:00",
+    "end": "2026-08-05T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-05",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-08-06",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-08-06T06:00:00+03:00",
+    "end": "2026-08-06T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-06",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-08-07",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 1 of 21 · Block 1: Base · Base week\n\nSession: 11 km easy, last 2 km at HMP\nDistance: 11 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy, last 2 km at HMP",
+    "km": 11.0,
+    "start": "2026-08-07T06:00:00+03:00",
+    "end": "2026-08-07T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-07",
+     "coachDetail": "11 km easy, last 2 km at HMP",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2026-08-09",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-08-09T06:00:00+03:00",
+    "end": "2026-08-09T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-09",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-08-10",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-08-10T06:00:00+03:00",
+    "end": "2026-08-10T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-10",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-08-11",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-08-11T06:00:00+03:00",
+    "end": "2026-08-11T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-11",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-08-12",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-08-12T06:00:00+03:00",
+    "end": "2026-08-12T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-12",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-08-13",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-08-13T06:00:00+03:00",
+    "end": "2026-08-13T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-13",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-08-14",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 2 of 21 · Block 1: Base · Base week\n\nSession: 12 km easy, last 2 km at HMP\nDistance: 12 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy, last 2 km at HMP",
+    "km": 12.0,
+    "start": "2026-08-14T06:00:00+03:00",
+    "end": "2026-08-14T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-14",
+     "coachDetail": "12 km easy, last 2 km at HMP",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-08-16",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-08-16T06:00:00+03:00",
+    "end": "2026-08-16T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-16",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-08-17",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-08-17T06:00:00+03:00",
+    "end": "2026-08-17T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-17",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-08-18",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-08-18T06:00:00+03:00",
+    "end": "2026-08-18T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-18",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-08-19",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-08-19T06:00:00+03:00",
+    "end": "2026-08-19T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-19",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-08-20",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-08-20T06:00:00+03:00",
+    "end": "2026-08-20T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-20",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-08-21",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 3 of 21 · Block 1: Base · Base week\n\nSession: 13 km easy, last 2 km at HMP\nDistance: 13 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km easy, last 2 km at HMP",
+    "km": 13.0,
+    "start": "2026-08-21T06:00:00+03:00",
+    "end": "2026-08-21T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-21",
+     "coachDetail": "13 km easy, last 2 km at HMP",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2026-08-23",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-08-23T06:00:00+03:00",
+    "end": "2026-08-23T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-23",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-08-24",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-08-24T06:00:00+03:00",
+    "end": "2026-08-24T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-24",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-08-25",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-08-25T06:00:00+03:00",
+    "end": "2026-08-25T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-25",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-08-26",
+    "category": "run",
+    "title": "Test run",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nSession: 2 km warm-up + 5 km test + 1.5 km cool-down\nDistance: 8.5 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+    "km": 8.5,
+    "start": "2026-08-26T06:00:00+03:00",
+    "end": "2026-08-26T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-26",
+     "coachDetail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+     "coachKm": "8.5"
+    }
+   },
+   {
+    "day": "2026-08-27",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-08-27T06:00:00+03:00",
+    "end": "2026-08-27T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-27",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-08-28",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 4 of 21 · Block 1: Base · Base week\n\nSession: 14 km easy, last 2 km at HMP\nDistance: 14 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14 km easy, last 2 km at HMP",
+    "km": 14.0,
+    "start": "2026-08-28T06:00:00+03:00",
+    "end": "2026-08-28T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-28",
+     "coachDetail": "14 km easy, last 2 km at HMP",
+     "coachKm": "14"
+    }
+   },
+   {
+    "day": "2026-08-30",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-08-30T06:00:00+03:00",
+    "end": "2026-08-30T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-30",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-08-31",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-08-31T06:00:00+03:00",
+    "end": "2026-08-31T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-08-31",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-09-01",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-09-01T06:00:00+03:00",
+    "end": "2026-09-01T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-01",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-09-02",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-09-02T06:00:00+03:00",
+    "end": "2026-09-02T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-02",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-09-03",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-09-03T06:00:00+03:00",
+    "end": "2026-09-03T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-03",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-09-04",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 5 of 21 · Block 1: Base · Base week\n\nSession: 15 km easy, last 2 km at HMP\nDistance: 15 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "15 km easy, last 2 km at HMP",
+    "km": 15.0,
+    "start": "2026-09-04T06:00:00+03:00",
+    "end": "2026-09-04T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-04",
+     "coachDetail": "15 km easy, last 2 km at HMP",
+     "coachKm": "15"
+    }
+   },
+   {
+    "day": "2026-09-06",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-09-06T06:00:00+03:00",
+    "end": "2026-09-06T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-06",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-09-07",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-09-07T06:00:00+03:00",
+    "end": "2026-09-07T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-07",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-09-08",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-09-08T06:00:00+03:00",
+    "end": "2026-09-08T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-08",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-09-09",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-09-09T06:00:00+03:00",
+    "end": "2026-09-09T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-09",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-09-10",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-09-10T06:00:00+03:00",
+    "end": "2026-09-10T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-10",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-09-11",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 6 of 21 · Block 1: Base · Base week\n\nSession: 16 km easy, last 2 km at HMP\nDistance: 16 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "16 km easy, last 2 km at HMP",
+    "km": 16.0,
+    "start": "2026-09-11T06:00:00+03:00",
+    "end": "2026-09-11T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-11",
+     "coachDetail": "16 km easy, last 2 km at HMP",
+     "coachKm": "16"
+    }
+   },
+   {
+    "day": "2026-09-13",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-09-13T06:00:00+03:00",
+    "end": "2026-09-13T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-13",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-09-14",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-09-14T06:00:00+03:00",
+    "end": "2026-09-14T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-14",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-09-15",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-09-15T06:00:00+03:00",
+    "end": "2026-09-15T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-15",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-09-16",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-09-16T06:00:00+03:00",
+    "end": "2026-09-16T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-16",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-09-17",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-09-17T06:00:00+03:00",
+    "end": "2026-09-17T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-17",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-09-18",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 7 of 21 · Block 2: Build · Build week\n\nSession: 17 km easy, last 2 km at HMP\nDistance: 17 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "17 km easy, last 2 km at HMP",
+    "km": 17.0,
+    "start": "2026-09-18T06:00:00+03:00",
+    "end": "2026-09-18T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-18",
+     "coachDetail": "17 km easy, last 2 km at HMP",
+     "coachKm": "17"
+    }
+   },
+   {
+    "day": "2026-09-20",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-09-20T06:00:00+03:00",
+    "end": "2026-09-20T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-20",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-09-21",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-09-21T06:00:00+03:00",
+    "end": "2026-09-21T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-21",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-09-22",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-09-22T06:00:00+03:00",
+    "end": "2026-09-22T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-22",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-09-23",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-09-23T06:00:00+03:00",
+    "end": "2026-09-23T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-23",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-09-24",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-09-24T06:00:00+03:00",
+    "end": "2026-09-24T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-24",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-09-25",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 8 of 21 · Block 2: Build · Build week\n\nSession: 10 km easy, last 2 km at HMP\nDistance: 10 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10 km easy, last 2 km at HMP",
+    "km": 10.0,
+    "start": "2026-09-25T06:00:00+03:00",
+    "end": "2026-09-25T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-25",
+     "coachDetail": "10 km easy, last 2 km at HMP",
+     "coachKm": "10"
+    }
+   },
+   {
+    "day": "2026-09-27",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-09-27T06:00:00+03:00",
+    "end": "2026-09-27T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-27",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-09-28",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-09-28T06:00:00+03:00",
+    "end": "2026-09-28T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-28",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-09-29",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-09-29T06:00:00+03:00",
+    "end": "2026-09-29T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-29",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-09-30",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-09-30T06:00:00+03:00",
+    "end": "2026-09-30T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-09-30",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-10-01",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-10-01T06:00:00+03:00",
+    "end": "2026-10-01T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-01",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-10-02",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 9 of 21 · Block 2: Build · Build week\n\nSession: 11 km easy, last 2 km at HMP\nDistance: 11 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy, last 2 km at HMP",
+    "km": 11.0,
+    "start": "2026-10-02T06:00:00+03:00",
+    "end": "2026-10-02T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-02",
+     "coachDetail": "11 km easy, last 2 km at HMP",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2026-10-04",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-10-04T06:00:00+03:00",
+    "end": "2026-10-04T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-04",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-10-05",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-10-05T06:00:00+03:00",
+    "end": "2026-10-05T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-05",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-10-06",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-10-06T06:00:00+03:00",
+    "end": "2026-10-06T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-06",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-10-07",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-10-07T06:00:00+03:00",
+    "end": "2026-10-07T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-07",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-10-08",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-10-08T06:00:00+03:00",
+    "end": "2026-10-08T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-08",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-10-09",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 10 of 21 · Block 2: Build · Build week\n\nSession: 12 km easy, last 2 km at HMP\nDistance: 12 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy, last 2 km at HMP",
+    "km": 12.0,
+    "start": "2026-10-09T06:00:00+03:00",
+    "end": "2026-10-09T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-09",
+     "coachDetail": "12 km easy, last 2 km at HMP",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-10-11",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-10-11T06:00:00+03:00",
+    "end": "2026-10-11T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-11",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-10-12",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-10-12T06:00:00+03:00",
+    "end": "2026-10-12T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-12",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-10-13",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-10-13T06:00:00+03:00",
+    "end": "2026-10-13T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-13",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-10-14",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-10-14T06:00:00+03:00",
+    "end": "2026-10-14T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-14",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-10-15",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-10-15T06:00:00+03:00",
+    "end": "2026-10-15T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-15",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-10-16",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 11 of 21 · Block 2: Build · Build week\n\nSession: 13 km easy, last 2 km at HMP\nDistance: 13 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km easy, last 2 km at HMP",
+    "km": 13.0,
+    "start": "2026-10-16T06:00:00+03:00",
+    "end": "2026-10-16T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-16",
+     "coachDetail": "13 km easy, last 2 km at HMP",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2026-10-18",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-10-18T06:00:00+03:00",
+    "end": "2026-10-18T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-18",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-10-19",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-10-19T06:00:00+03:00",
+    "end": "2026-10-19T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-19",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-10-20",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-10-20T06:00:00+03:00",
+    "end": "2026-10-20T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-20",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-10-21",
+    "category": "run",
+    "title": "Test run",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nSession: 2 km warm-up + 5 km test + 1.5 km cool-down\nDistance: 8.5 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+    "km": 8.5,
+    "start": "2026-10-21T06:00:00+03:00",
+    "end": "2026-10-21T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-21",
+     "coachDetail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+     "coachKm": "8.5"
+    }
+   },
+   {
+    "day": "2026-10-22",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-10-22T06:00:00+03:00",
+    "end": "2026-10-22T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-22",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-10-23",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 12 of 21 · Block 2: Build · Build week\n\nSession: 14 km easy, last 2 km at HMP\nDistance: 14 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14 km easy, last 2 km at HMP",
+    "km": 14.0,
+    "start": "2026-10-23T06:00:00+03:00",
+    "end": "2026-10-23T07:00:00+03:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-23",
+     "coachDetail": "14 km easy, last 2 km at HMP",
+     "coachKm": "14"
+    }
+   },
+   {
+    "day": "2026-10-25",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-10-25T06:00:00+02:00",
+    "end": "2026-10-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-25",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-10-26",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-10-26T06:00:00+02:00",
+    "end": "2026-10-26T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-26",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-10-27",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-10-27T06:00:00+02:00",
+    "end": "2026-10-27T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-27",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-10-28",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-10-28T06:00:00+02:00",
+    "end": "2026-10-28T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-28",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-10-29",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-10-29T06:00:00+02:00",
+    "end": "2026-10-29T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-29",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-10-30",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 13 of 21 · Block 2: Build · Build week\n\nSession: 15 km easy, last 2 km at HMP\nDistance: 15 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "15 km easy, last 2 km at HMP",
+    "km": 15.0,
+    "start": "2026-10-30T06:00:00+02:00",
+    "end": "2026-10-30T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-10-30",
+     "coachDetail": "15 km easy, last 2 km at HMP",
+     "coachKm": "15"
+    }
+   },
+   {
+    "day": "2026-11-01",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-11-01T06:00:00+02:00",
+    "end": "2026-11-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-01",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-11-02",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-11-02T06:00:00+02:00",
+    "end": "2026-11-02T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-02",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-11-03",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-11-03T06:00:00+02:00",
+    "end": "2026-11-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-03",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-11-04",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-11-04T06:00:00+02:00",
+    "end": "2026-11-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-04",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-11-05",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-11-05T06:00:00+02:00",
+    "end": "2026-11-05T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-05",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-11-06",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 14 of 21 · Block 2: Build · Build week\n\nSession: 16 km easy, last 2 km at HMP\nDistance: 16 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 31 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "16 km easy, last 2 km at HMP",
+    "km": 16.0,
+    "start": "2026-11-06T06:00:00+02:00",
+    "end": "2026-11-06T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-06",
+     "coachDetail": "16 km easy, last 2 km at HMP",
+     "coachKm": "16"
+    }
+   },
+   {
+    "day": "2026-11-08",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-11-08T06:00:00+02:00",
+    "end": "2026-11-08T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-08",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-11-09",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-11-09T06:00:00+02:00",
+    "end": "2026-11-09T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-09",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-11-10",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-11-10T06:00:00+02:00",
+    "end": "2026-11-10T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-10",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-11-11",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-11-11T06:00:00+02:00",
+    "end": "2026-11-11T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-11",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-11-12",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-11-12T06:00:00+02:00",
+    "end": "2026-11-12T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-12",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-11-13",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 15 of 21 · Block 2: Build · Build week\n\nSession: 17 km easy, last 2 km at HMP\nDistance: 17 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 32 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "17 km easy, last 2 km at HMP",
+    "km": 17.0,
+    "start": "2026-11-13T06:00:00+02:00",
+    "end": "2026-11-13T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-13",
+     "coachDetail": "17 km easy, last 2 km at HMP",
+     "coachKm": "17"
+    }
+   },
+   {
+    "day": "2026-11-15",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-11-15T06:00:00+02:00",
+    "end": "2026-11-15T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-15",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-11-16",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-11-16T06:00:00+02:00",
+    "end": "2026-11-16T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-16",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-11-17",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-11-17T06:00:00+02:00",
+    "end": "2026-11-17T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-17",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-11-18",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-11-18T06:00:00+02:00",
+    "end": "2026-11-18T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-18",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-11-19",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-11-19T06:00:00+02:00",
+    "end": "2026-11-19T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-19",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-11-20",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 16 of 21 · Block 2: Build · Build week\n\nSession: 10 km easy, last 2 km at HMP\nDistance: 10 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 25 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10 km easy, last 2 km at HMP",
+    "km": 10.0,
+    "start": "2026-11-20T06:00:00+02:00",
+    "end": "2026-11-20T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-20",
+     "coachDetail": "10 km easy, last 2 km at HMP",
+     "coachKm": "10"
+    }
+   },
+   {
+    "day": "2026-11-22",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-11-22T06:00:00+02:00",
+    "end": "2026-11-22T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-22",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-11-23",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-11-23T06:00:00+02:00",
+    "end": "2026-11-23T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-23",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-11-24",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-11-24T06:00:00+02:00",
+    "end": "2026-11-24T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-24",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-11-25",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-11-25T06:00:00+02:00",
+    "end": "2026-11-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-25",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-11-26",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-11-26T06:00:00+02:00",
+    "end": "2026-11-26T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-26",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-11-27",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 17 of 21 · Block 3: Taper · Taper week\n\nSession: 11 km easy, last 2 km at HMP\nDistance: 11 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 26 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy, last 2 km at HMP",
+    "km": 11.0,
+    "start": "2026-11-27T06:00:00+02:00",
+    "end": "2026-11-27T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-27",
+     "coachDetail": "11 km easy, last 2 km at HMP",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2026-11-29",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-11-29T06:00:00+02:00",
+    "end": "2026-11-29T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-29",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-11-30",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-11-30T06:00:00+02:00",
+    "end": "2026-11-30T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-30",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-12-01",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-12-01T06:00:00+02:00",
+    "end": "2026-12-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-01",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-12-02",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-12-02T06:00:00+02:00",
+    "end": "2026-12-02T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-02",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-12-03",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-12-03T06:00:00+02:00",
+    "end": "2026-12-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-03",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-12-04",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 18 of 21 · Block 3: Taper · Taper week\n\nSession: 12 km easy, last 2 km at HMP\nDistance: 12 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 27 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy, last 2 km at HMP",
+    "km": 12.0,
+    "start": "2026-12-04T06:00:00+02:00",
+    "end": "2026-12-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-04",
+     "coachDetail": "12 km easy, last 2 km at HMP",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-12-06",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-12-06T06:00:00+02:00",
+    "end": "2026-12-06T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-06",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-12-07",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-12-07T06:00:00+02:00",
+    "end": "2026-12-07T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-07",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-12-08",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-12-08T06:00:00+02:00",
+    "end": "2026-12-08T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-08",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-12-09",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-12-09T06:00:00+02:00",
+    "end": "2026-12-09T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-09",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-12-10",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-12-10T06:00:00+02:00",
+    "end": "2026-12-10T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-10",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-12-11",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 19 of 21 · Block 3: Taper · Taper week\n\nSession: 13 km easy, last 2 km at HMP\nDistance: 13 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km easy, last 2 km at HMP",
+    "km": 13.0,
+    "start": "2026-12-11T06:00:00+02:00",
+    "end": "2026-12-11T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-11",
+     "coachDetail": "13 km easy, last 2 km at HMP",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2026-12-13",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A",
+    "km": null,
+    "start": "2026-12-13T06:00:00+02:00",
+    "end": "2026-12-13T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-13",
+     "coachDetail": "Workout A"
+    }
+   },
+   {
+    "day": "2026-12-14",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nSession: 8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down\nDistance: 8 km\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+    "km": 8.0,
+    "start": "2026-12-14T06:00:00+02:00",
+    "end": "2026-12-14T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-14",
+     "coachDetail": "8 km: 2 km warm-up, 6x400 m at 5:10-5:20, cool-down",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-12-15",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nWorkout B\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B",
+    "km": null,
+    "start": "2026-12-15T06:00:00+02:00",
+    "end": "2026-12-15T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-15",
+     "coachDetail": "Workout B"
+    }
+   },
+   {
+    "day": "2026-12-16",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nSession: 7 km easy\nDistance: 7 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7 km easy",
+    "km": 7.0,
+    "start": "2026-12-16T06:00:00+02:00",
+    "end": "2026-12-16T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-16",
+     "coachDetail": "7 km easy",
+     "coachKm": "7"
+    }
+   },
+   {
+    "day": "2026-12-17",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nWorkout C\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nProgression:\n• Add weight when all sets feel easy.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C",
+    "km": null,
+    "start": "2026-12-17T06:00:00+02:00",
+    "end": "2026-12-17T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-17",
+     "coachDetail": "Workout C"
+    }
+   },
+   {
+    "day": "2026-12-18",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 20 of 21 · Block 3: Taper · Taper week\n\nSession: 14 km easy, last 2 km at HMP\nDistance: 14 km\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\nPace: HMP 5:10-5:15 /km (RPE 6-7)\n\nWeek total: 29 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14 km easy, last 2 km at HMP",
+    "km": 14.0,
+    "start": "2026-12-18T06:00:00+02:00",
+    "end": "2026-12-18T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-18",
+     "coachDetail": "14 km easy, last 2 km at HMP",
+     "coachKm": "14"
+    }
+   },
+   {
+    "day": "2026-12-20",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nStrength A light\n\nWorkout A\n• Squat: 3x8 (legs)\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Strength A light",
+    "km": null,
+    "start": "2026-12-20T06:00:00+02:00",
+    "end": "2026-12-20T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-20",
+     "coachDetail": "Strength A light"
+    }
+   },
+   {
+    "day": "2026-12-21",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nSession: 5 km easy + strides\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "5 km easy + strides",
+    "km": null,
+    "start": "2026-12-21T06:00:00+02:00",
+    "end": "2026-12-21T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-21",
+     "coachDetail": "5 km easy + strides"
+    }
+   },
+   {
+    "day": "2026-12-22",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nActivation only\n\nVolume now: upper body: 3 sets; lower body: 2 sets\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Activation only",
+    "km": null,
+    "start": "2026-12-22T06:00:00+02:00",
+    "end": "2026-12-22T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-22",
+     "coachDetail": "Activation only"
+    }
+   },
+   {
+    "day": "2026-12-23",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nSession: 4 km easy\nPace: Easy / Recovery 6:05-6:40 /km (RPE 2-3)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "4 km easy",
+    "km": null,
+    "start": "2026-12-23T06:00:00+02:00",
+    "end": "2026-12-23T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-23",
+     "coachDetail": "4 km easy"
+    }
+   },
+   {
+    "day": "2026-12-24",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nSession: Rest\n\nPace guide:\n• Easy / Recovery: 6:05-6:40 /km (RPE 2-3)\n• HMP: 5:10-5:15 /km (RPE 6-7)\n• Quality sessions: warm up well.\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Rest",
+    "km": null,
+    "start": "2026-12-24T06:00:00+02:00",
+    "end": "2026-12-24T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-24",
+     "coachDetail": "Rest"
+    }
+   },
+   {
+    "day": "2026-12-25",
+    "category": "run",
+    "title": "Race – Golden Half",
+    "description": "Week 21 of 21 · Block 3: Taper · Race week\n\nSession: Race!\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Race!",
+    "km": 21.1,
+    "start": "2026-12-25T06:00:00+02:00",
+    "end": "2026-12-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-25",
+     "coachDetail": "Race!",
+     "coachKm": "21.1"
+    }
+   }
+  ],
+  "diff": [
+   [
+    "2026-08-02",
+    "update",
+    "e0"
+   ],
+   [
+    "2026-08-03",
+    "update",
+    "e1"
+   ],
+   [
+    "2026-08-04",
+    "update",
+    "e2"
+   ],
+   [
+    "2026-08-05",
+    "create",
+    null
+   ],
+   [
+    "2026-08-06",
+    "create",
+    null
+   ],
+   [
+    "2026-08-07",
+    "update",
+    "e3"
+   ],
+   [
+    "2026-08-09",
+    "create",
+    null
+   ],
+   [
+    "2026-08-10",
+    "update",
+    "e5"
+   ],
+   [
+    "2026-08-11",
+    "create",
+    null
+   ],
+   [
+    "2026-08-12",
+    "update",
+    "e6"
+   ],
+   [
+    "2026-08-13",
+    "create",
+    null
+   ],
+   [
+    "2026-08-14",
+    "create",
+    null
+   ],
+   [
+    "2026-08-16",
+    "create",
+    null
+   ],
+   [
+    "2026-08-17",
+    "create",
+    null
+   ],
+   [
+    "2026-08-18",
+    "create",
+    null
+   ],
+   [
+    "2026-08-19",
+    "create",
+    null
+   ],
+   [
+    "2026-08-20",
+    "create",
+    null
+   ],
+   [
+    "2026-08-21",
+    "create",
+    null
+   ],
+   [
+    "2026-08-23",
+    "create",
+    null
+   ],
+   [
+    "2026-08-24",
+    "create",
+    null
+   ],
+   [
+    "2026-08-25",
+    "create",
+    null
+   ],
+   [
+    "2026-08-26",
+    "create",
+    null
+   ],
+   [
+    "2026-08-27",
+    "create",
+    null
+   ],
+   [
+    "2026-08-28",
+    "create",
+    null
+   ],
+   [
+    "2026-08-30",
+    "create",
+    null
+   ],
+   [
+    "2026-08-31",
+    "create",
+    null
+   ],
+   [
+    "2026-09-01",
+    "create",
+    null
+   ],
+   [
+    "2026-09-02",
+    "create",
+    null
+   ],
+   [
+    "2026-09-03",
+    "create",
+    null
+   ],
+   [
+    "2026-09-04",
+    "create",
+    null
+   ],
+   [
+    "2026-09-06",
+    "create",
+    null
+   ],
+   [
+    "2026-09-07",
+    "create",
+    null
+   ],
+   [
+    "2026-09-08",
+    "create",
+    null
+   ],
+   [
+    "2026-09-09",
+    "create",
+    null
+   ],
+   [
+    "2026-09-10",
+    "create",
+    null
+   ],
+   [
+    "2026-09-11",
+    "create",
+    null
+   ],
+   [
+    "2026-09-13",
+    "create",
+    null
+   ],
+   [
+    "2026-09-14",
+    "create",
+    null
+   ],
+   [
+    "2026-09-15",
+    "create",
+    null
+   ],
+   [
+    "2026-09-16",
+    "create",
+    null
+   ],
+   [
+    "2026-09-17",
+    "create",
+    null
+   ],
+   [
+    "2026-09-18",
+    "create",
+    null
+   ],
+   [
+    "2026-09-20",
+    "create",
+    null
+   ],
+   [
+    "2026-09-21",
+    "create",
+    null
+   ],
+   [
+    "2026-09-22",
+    "create",
+    null
+   ],
+   [
+    "2026-09-23",
+    "create",
+    null
+   ],
+   [
+    "2026-09-24",
+    "create",
+    null
+   ],
+   [
+    "2026-09-25",
+    "create",
+    null
+   ],
+   [
+    "2026-09-27",
+    "create",
+    null
+   ],
+   [
+    "2026-09-28",
+    "create",
+    null
+   ],
+   [
+    "2026-09-29",
+    "create",
+    null
+   ],
+   [
+    "2026-09-30",
+    "create",
+    null
+   ],
+   [
+    "2026-10-01",
+    "create",
+    null
+   ],
+   [
+    "2026-10-02",
+    "create",
+    null
+   ],
+   [
+    "2026-10-04",
+    "create",
+    null
+   ],
+   [
+    "2026-10-05",
+    "create",
+    null
+   ],
+   [
+    "2026-10-06",
+    "create",
+    null
+   ],
+   [
+    "2026-10-07",
+    "create",
+    null
+   ],
+   [
+    "2026-10-08",
+    "create",
+    null
+   ],
+   [
+    "2026-10-09",
+    "create",
+    null
+   ],
+   [
+    "2026-10-11",
+    "create",
+    null
+   ],
+   [
+    "2026-10-12",
+    "create",
+    null
+   ],
+   [
+    "2026-10-13",
+    "create",
+    null
+   ],
+   [
+    "2026-10-14",
+    "create",
+    null
+   ],
+   [
+    "2026-10-15",
+    "create",
+    null
+   ],
+   [
+    "2026-10-16",
+    "create",
+    null
+   ],
+   [
+    "2026-10-18",
+    "create",
+    null
+   ],
+   [
+    "2026-10-19",
+    "create",
+    null
+   ],
+   [
+    "2026-10-20",
+    "create",
+    null
+   ],
+   [
+    "2026-10-21",
+    "create",
+    null
+   ],
+   [
+    "2026-10-22",
+    "create",
+    null
+   ],
+   [
+    "2026-10-23",
+    "create",
+    null
+   ],
+   [
+    "2026-10-25",
+    "create",
+    null
+   ],
+   [
+    "2026-10-26",
+    "create",
+    null
+   ],
+   [
+    "2026-10-27",
+    "create",
+    null
+   ],
+   [
+    "2026-10-28",
+    "create",
+    null
+   ],
+   [
+    "2026-10-29",
+    "create",
+    null
+   ],
+   [
+    "2026-10-30",
+    "create",
+    null
+   ],
+   [
+    "2026-11-01",
+    "create",
+    null
+   ],
+   [
+    "2026-11-02",
+    "create",
+    null
+   ],
+   [
+    "2026-11-03",
+    "create",
+    null
+   ],
+   [
+    "2026-11-04",
+    "create",
+    null
+   ],
+   [
+    "2026-11-05",
+    "create",
+    null
+   ],
+   [
+    "2026-11-06",
+    "create",
+    null
+   ],
+   [
+    "2026-11-08",
+    "create",
+    null
+   ],
+   [
+    "2026-11-09",
+    "create",
+    null
+   ],
+   [
+    "2026-11-10",
+    "create",
+    null
+   ],
+   [
+    "2026-11-11",
+    "create",
+    null
+   ],
+   [
+    "2026-11-12",
+    "create",
+    null
+   ],
+   [
+    "2026-11-13",
+    "create",
+    null
+   ],
+   [
+    "2026-11-15",
+    "create",
+    null
+   ],
+   [
+    "2026-11-16",
+    "create",
+    null
+   ],
+   [
+    "2026-11-17",
+    "create",
+    null
+   ],
+   [
+    "2026-11-18",
+    "create",
+    null
+   ],
+   [
+    "2026-11-19",
+    "create",
+    null
+   ],
+   [
+    "2026-11-20",
+    "create",
+    null
+   ],
+   [
+    "2026-11-22",
+    "create",
+    null
+   ],
+   [
+    "2026-11-23",
+    "create",
+    null
+   ],
+   [
+    "2026-11-24",
+    "create",
+    null
+   ],
+   [
+    "2026-11-25",
+    "create",
+    null
+   ],
+   [
+    "2026-11-26",
+    "create",
+    null
+   ],
+   [
+    "2026-11-27",
+    "create",
+    null
+   ],
+   [
+    "2026-11-29",
+    "create",
+    null
+   ],
+   [
+    "2026-11-30",
+    "create",
+    null
+   ],
+   [
+    "2026-12-01",
+    "create",
+    null
+   ],
+   [
+    "2026-12-02",
+    "create",
+    null
+   ],
+   [
+    "2026-12-03",
+    "create",
+    null
+   ],
+   [
+    "2026-12-04",
+    "create",
+    null
+   ],
+   [
+    "2026-12-06",
+    "create",
+    null
+   ],
+   [
+    "2026-12-07",
+    "create",
+    null
+   ],
+   [
+    "2026-12-08",
+    "create",
+    null
+   ],
+   [
+    "2026-12-09",
+    "create",
+    null
+   ],
+   [
+    "2026-12-10",
+    "create",
+    null
+   ],
+   [
+    "2026-12-11",
+    "create",
+    null
+   ],
+   [
+    "2026-12-13",
+    "create",
+    null
+   ],
+   [
+    "2026-12-14",
+    "create",
+    null
+   ],
+   [
+    "2026-12-15",
+    "create",
+    null
+   ],
+   [
+    "2026-12-16",
+    "create",
+    null
+   ],
+   [
+    "2026-12-17",
+    "create",
+    null
+   ],
+   [
+    "2026-12-18",
+    "create",
+    null
+   ],
+   [
+    "2026-12-20",
+    "update",
+    "r0"
+   ],
+   [
+    "2026-12-21",
+    "create",
+    null
+   ],
+   [
+    "2026-12-22",
+    "update",
+    "r2"
+   ],
+   [
+    "2026-12-23",
+    "create",
+    null
+   ],
+   [
+    "2026-12-24",
+    "create",
+    null
+   ],
+   [
+    "2026-12-25",
+    "create",
+    null
+   ]
+  ]
+ },
+ "generated": {
+  "events": [
+   {
+    "day": "2026-11-29",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2026-11-29T06:00:00+02:00",
+    "end": "2026-11-29T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-29",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2026-11-30",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nSession: 10 km easy + 6x20 s strides\nDistance: 10 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10 km easy + 6x20 s strides",
+    "km": 10.0,
+    "start": "2026-11-30T06:00:00+02:00",
+    "end": "2026-11-30T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-11-30",
+     "coachDetail": "10 km easy + 6x20 s strides",
+     "coachKm": "10"
+    }
+   },
+   {
+    "day": "2026-12-01",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2026-12-01T06:00:00+02:00",
+    "end": "2026-12-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-01",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2026-12-02",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nSession: 8 km easy\nDistance: 8 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8 km easy",
+    "km": 8.0,
+    "start": "2026-12-02T06:00:00+02:00",
+    "end": "2026-12-02T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-02",
+     "coachDetail": "8 km easy",
+     "coachKm": "8"
+    }
+   },
+   {
+    "day": "2026-12-03",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2026-12-03T06:00:00+02:00",
+    "end": "2026-12-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-03",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2026-12-04",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 1 of 14 · Block 1: Base · Base week\n\nSession: 12 km easy\nDistance: 12 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 30 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy",
+    "km": 12.0,
+    "start": "2026-12-04T06:00:00+02:00",
+    "end": "2026-12-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-04",
+     "coachDetail": "12 km easy",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-12-06",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2026-12-06T06:00:00+02:00",
+    "end": "2026-12-06T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-06",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2026-12-07",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nSession: 10.5 km: 1.5 km warm-up, 6x1 min at 4:54-5:08 with 2 min easy, cool-down\nDistance: 10.5 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 33 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10.5 km: 1.5 km warm-up, 6x1 min at 4:54-5:08 with 2 min easy, cool-down",
+    "km": 10.5,
+    "start": "2026-12-07T06:00:00+02:00",
+    "end": "2026-12-07T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-07",
+     "coachDetail": "10.5 km: 1.5 km warm-up, 6x1 min at 4:54-5:08 with 2 min easy, cool-down",
+     "coachKm": "10.5"
+    }
+   },
+   {
+    "day": "2026-12-08",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2026-12-08T06:00:00+02:00",
+    "end": "2026-12-08T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-08",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2026-12-09",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nSession: 9 km easy\nDistance: 9 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 33 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "9 km easy",
+    "km": 9.0,
+    "start": "2026-12-09T06:00:00+02:00",
+    "end": "2026-12-09T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-09",
+     "coachDetail": "9 km easy",
+     "coachKm": "9"
+    }
+   },
+   {
+    "day": "2026-12-10",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2026-12-10T06:00:00+02:00",
+    "end": "2026-12-10T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-10",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2026-12-11",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 2 of 14 · Block 1: Base · Base week\n\nSession: 13.5 km easy\nDistance: 13.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 33 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13.5 km easy",
+    "km": 13.5,
+    "start": "2026-12-11T06:00:00+02:00",
+    "end": "2026-12-11T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-11",
+     "coachDetail": "13.5 km easy",
+     "coachKm": "13.5"
+    }
+   },
+   {
+    "day": "2026-12-13",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2026-12-13T06:00:00+02:00",
+    "end": "2026-12-13T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-13",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2026-12-14",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nSession: 12 km easy + 6x20 s strides\nDistance: 12 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy + 6x20 s strides",
+    "km": 12.0,
+    "start": "2026-12-14T06:00:00+02:00",
+    "end": "2026-12-14T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-14",
+     "coachDetail": "12 km easy + 6x20 s strides",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-12-15",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2026-12-15T06:00:00+02:00",
+    "end": "2026-12-15T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-15",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2026-12-16",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nSession: 9.5 km easy\nDistance: 9.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "9.5 km easy",
+    "km": 9.5,
+    "start": "2026-12-16T06:00:00+02:00",
+    "end": "2026-12-16T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-16",
+     "coachDetail": "9.5 km easy",
+     "coachKm": "9.5"
+    }
+   },
+   {
+    "day": "2026-12-17",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2026-12-17T06:00:00+02:00",
+    "end": "2026-12-17T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-17",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2026-12-18",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 3 of 14 · Block 1: Base · Base week\n\nSession: 15 km easy\nDistance: 15 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "15 km easy",
+    "km": 15.0,
+    "start": "2026-12-18T06:00:00+02:00",
+    "end": "2026-12-18T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-18",
+     "coachDetail": "15 km easy",
+     "coachKm": "15"
+    }
+   },
+   {
+    "day": "2026-12-20",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2026-12-20T06:00:00+02:00",
+    "end": "2026-12-20T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-20",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2026-12-21",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nSession: 7.5 km easy\nDistance: 7.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "7.5 km easy",
+    "km": 7.5,
+    "start": "2026-12-21T06:00:00+02:00",
+    "end": "2026-12-21T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-21",
+     "coachDetail": "7.5 km easy",
+     "coachKm": "7.5"
+    }
+   },
+   {
+    "day": "2026-12-22",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2026-12-22T06:00:00+02:00",
+    "end": "2026-12-22T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-22",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2026-12-23",
+    "category": "run",
+    "title": "Test run",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nSession: 2 km warm-up + 5 km test + 1.5 km cool-down\nDistance: 8.5 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+    "km": 8.5,
+    "start": "2026-12-23T06:00:00+02:00",
+    "end": "2026-12-23T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-23",
+     "coachDetail": "2 km warm-up + 5 km test + 1.5 km cool-down",
+     "coachKm": "8.5"
+    }
+   },
+   {
+    "day": "2026-12-24",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Almost full volume; avoid unusual soreness\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2026-12-24T06:00:00+02:00",
+    "end": "2026-12-24T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-24",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2026-12-25",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 4 of 14 · Block 1: Base · Calibration: 5 km test week\n\nSession: 12 km easy\nDistance: 12 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 28 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy",
+    "km": 12.0,
+    "start": "2026-12-25T06:00:00+02:00",
+    "end": "2026-12-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-25",
+     "coachDetail": "12 km easy",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2026-12-27",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2026-12-27T06:00:00+02:00",
+    "end": "2026-12-27T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-27",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2026-12-28",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nSession: 13 km: 2 km warm-up, 2x4 km at 4:54-5:08 with 3 min jog, cool-down\nDistance: 13 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 40 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km: 2 km warm-up, 2x4 km at 4:54-5:08 with 3 min jog, cool-down",
+    "km": 13.0,
+    "start": "2026-12-28T06:00:00+02:00",
+    "end": "2026-12-28T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-28",
+     "coachDetail": "13 km: 2 km warm-up, 2x4 km at 4:54-5:08 with 3 min jog, cool-down",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2026-12-29",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2026-12-29T06:00:00+02:00",
+    "end": "2026-12-29T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-29",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2026-12-30",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nSession: 10.5 km easy\nDistance: 10.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 40 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10.5 km easy",
+    "km": 10.5,
+    "start": "2026-12-30T06:00:00+02:00",
+    "end": "2026-12-30T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-30",
+     "coachDetail": "10.5 km easy",
+     "coachKm": "10.5"
+    }
+   },
+   {
+    "day": "2026-12-31",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2026-12-31T06:00:00+02:00",
+    "end": "2026-12-31T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2026-12-31",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-01-01",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 5 of 14 · Block 2: Build · Build week\n\nSession: 16.5 km easy\nDistance: 16.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 40 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "16.5 km easy",
+    "km": 16.5,
+    "start": "2027-01-01T06:00:00+02:00",
+    "end": "2027-01-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-01",
+     "coachDetail": "16.5 km easy",
+     "coachKm": "16.5"
+    }
+   },
+   {
+    "day": "2027-01-03",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-01-03T06:00:00+02:00",
+    "end": "2027-01-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-03",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-01-04",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nSession: 13 km: 2 km warm-up, 7x800 m at 4:25-4:36 with 400 m jog, cool-down\nDistance: 13 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km: 2 km warm-up, 7x800 m at 4:25-4:36 with 400 m jog, cool-down",
+    "km": 13.0,
+    "start": "2027-01-04T06:00:00+02:00",
+    "end": "2027-01-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-04",
+     "coachDetail": "13 km: 2 km warm-up, 7x800 m at 4:25-4:36 with 400 m jog, cool-down",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2027-01-05",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-01-05T06:00:00+02:00",
+    "end": "2027-01-05T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-05",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-01-06",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nSession: 11 km easy\nDistance: 11 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy",
+    "km": 11.0,
+    "start": "2027-01-06T06:00:00+02:00",
+    "end": "2027-01-06T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-06",
+     "coachDetail": "11 km easy",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2027-01-07",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-01-07T06:00:00+02:00",
+    "end": "2027-01-07T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-07",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-01-08",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 6 of 14 · Block 2: Build · Build week\n\nSession: 18 km easy\nDistance: 18 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "18 km easy",
+    "km": 18.0,
+    "start": "2027-01-08T06:00:00+02:00",
+    "end": "2027-01-08T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-08",
+     "coachDetail": "18 km easy",
+     "coachKm": "18"
+    }
+   },
+   {
+    "day": "2027-01-10",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-01-10T06:00:00+02:00",
+    "end": "2027-01-10T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-10",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-01-11",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nSession: 14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down\nDistance: 14.5 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down",
+    "km": 14.5,
+    "start": "2027-01-11T06:00:00+02:00",
+    "end": "2027-01-11T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-11",
+     "coachDetail": "14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down",
+     "coachKm": "14.5"
+    }
+   },
+   {
+    "day": "2027-01-12",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-01-12T06:00:00+02:00",
+    "end": "2027-01-12T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-12",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-01-13",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nSession: 12 km easy\nDistance: 12 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy",
+    "km": 12.0,
+    "start": "2027-01-13T06:00:00+02:00",
+    "end": "2027-01-13T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-13",
+     "coachDetail": "12 km easy",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2027-01-14",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-01-14T06:00:00+02:00",
+    "end": "2027-01-14T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-14",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-01-15",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 7 of 14 · Block 2: Build · Build week\n\nSession: 15.5 km easy\nDistance: 15.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "15.5 km easy",
+    "km": 15.5,
+    "start": "2027-01-15T06:00:00+02:00",
+    "end": "2027-01-15T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-15",
+     "coachDetail": "15.5 km easy",
+     "coachKm": "15.5"
+    }
+   },
+   {
+    "day": "2027-01-17",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-01-17T06:00:00+02:00",
+    "end": "2027-01-17T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-17",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-01-18",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nSession: 10.5 km easy + 6x20 s strides\nDistance: 10.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 33.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "10.5 km easy + 6x20 s strides",
+    "km": 10.5,
+    "start": "2027-01-18T06:00:00+02:00",
+    "end": "2027-01-18T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-18",
+     "coachDetail": "10.5 km easy + 6x20 s strides",
+     "coachKm": "10.5"
+    }
+   },
+   {
+    "day": "2027-01-19",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-01-19T06:00:00+02:00",
+    "end": "2027-01-19T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-19",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-01-20",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nSession: 8.5 km easy\nDistance: 8.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 33.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "8.5 km easy",
+    "km": 8.5,
+    "start": "2027-01-20T06:00:00+02:00",
+    "end": "2027-01-20T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-20",
+     "coachDetail": "8.5 km easy",
+     "coachKm": "8.5"
+    }
+   },
+   {
+    "day": "2027-01-21",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: About 80-90% of normal volume\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-01-21T06:00:00+02:00",
+    "end": "2027-01-21T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-21",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-01-22",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 8 of 14 · Block 2: Build · Build (down week) week\n\nSession: 14.5 km easy\nDistance: 14.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 33.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14.5 km easy",
+    "km": 14.5,
+    "start": "2027-01-22T06:00:00+02:00",
+    "end": "2027-01-22T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-22",
+     "coachDetail": "14.5 km easy",
+     "coachKm": "14.5"
+    }
+   },
+   {
+    "day": "2027-01-24",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-01-24T06:00:00+02:00",
+    "end": "2027-01-24T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-24",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-01-25",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nSession: 13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down\nDistance: 13 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+    "km": 13.0,
+    "start": "2027-01-25T06:00:00+02:00",
+    "end": "2027-01-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-25",
+     "coachDetail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2027-01-26",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-01-26T06:00:00+02:00",
+    "end": "2027-01-26T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-26",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-01-27",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nSession: 11 km easy\nDistance: 11 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy",
+    "km": 11.0,
+    "start": "2027-01-27T06:00:00+02:00",
+    "end": "2027-01-27T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-27",
+     "coachDetail": "11 km easy",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2027-01-28",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-01-28T06:00:00+02:00",
+    "end": "2027-01-28T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-28",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-01-29",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 9 of 14 · Block 3: Race-specific · Specific week\n\nSession: 18 km: 14 km easy + 4 km at 5:19-5:34\nDistance: 18 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "18 km: 14 km easy + 4 km at 5:19-5:34",
+    "km": 18.0,
+    "start": "2027-01-29T06:00:00+02:00",
+    "end": "2027-01-29T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-29",
+     "coachDetail": "18 km: 14 km easy + 4 km at 5:19-5:34",
+     "coachKm": "18"
+    }
+   },
+   {
+    "day": "2027-01-31",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-01-31T06:00:00+02:00",
+    "end": "2027-01-31T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-01-31",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-02-01",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nSession: 14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down\nDistance: 14.5 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down",
+    "km": 14.5,
+    "start": "2027-02-01T06:00:00+02:00",
+    "end": "2027-02-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-01",
+     "coachDetail": "14.5 km: 2 km warm-up, 2x5 km at 4:54-5:08 with 3 min jog, cool-down",
+     "coachKm": "14.5"
+    }
+   },
+   {
+    "day": "2027-02-02",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-02-02T06:00:00+02:00",
+    "end": "2027-02-02T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-02",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-02-03",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nSession: 12 km easy\nDistance: 12 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "12 km easy",
+    "km": 12.0,
+    "start": "2027-02-03T06:00:00+02:00",
+    "end": "2027-02-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-03",
+     "coachDetail": "12 km easy",
+     "coachKm": "12"
+    }
+   },
+   {
+    "day": "2027-02-04",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-02-04T06:00:00+02:00",
+    "end": "2027-02-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-04",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-02-05",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 10 of 14 · Block 3: Race-specific · Specific week\n\nSession: 15.5 km easy; practise drinks and gels\nDistance: 15.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "15.5 km easy; practise drinks and gels",
+    "km": 15.5,
+    "start": "2027-02-05T06:00:00+02:00",
+    "end": "2027-02-05T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-05",
+     "coachDetail": "15.5 km easy; practise drinks and gels",
+     "coachKm": "15.5"
+    }
+   },
+   {
+    "day": "2027-02-07",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-02-07T06:00:00+02:00",
+    "end": "2027-02-07T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-07",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-02-08",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nSession: 13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down\nDistance: 13 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+    "km": 13.0,
+    "start": "2027-02-08T06:00:00+02:00",
+    "end": "2027-02-08T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-08",
+     "coachDetail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2027-02-09",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-02-09T06:00:00+02:00",
+    "end": "2027-02-09T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-09",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-02-10",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nSession: 11 km easy\nDistance: 11 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy",
+    "km": 11.0,
+    "start": "2027-02-10T06:00:00+02:00",
+    "end": "2027-02-10T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-10",
+     "coachDetail": "11 km easy",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2027-02-11",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-02-11T06:00:00+02:00",
+    "end": "2027-02-11T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-11",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-02-12",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 11 of 14 · Block 3: Race-specific · Specific week\n\nSession: 18 km: 14 km easy + 4 km at 5:19-5:34\nDistance: 18 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "18 km: 14 km easy + 4 km at 5:19-5:34",
+    "km": 18.0,
+    "start": "2027-02-12T06:00:00+02:00",
+    "end": "2027-02-12T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-12",
+     "coachDetail": "18 km: 14 km easy + 4 km at 5:19-5:34",
+     "coachKm": "18"
+    }
+   },
+   {
+    "day": "2027-02-14",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-02-14T06:00:00+02:00",
+    "end": "2027-02-14T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-14",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-02-15",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nSession: 13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down\nDistance: 13 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+    "km": 13.0,
+    "start": "2027-02-15T06:00:00+02:00",
+    "end": "2027-02-15T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-15",
+     "coachDetail": "13 km: 2 km warm-up, 2x4 km at 5:25-5:30 (HMP) with 4 min jog, cool-down",
+     "coachKm": "13"
+    }
+   },
+   {
+    "day": "2027-02-16",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-02-16T06:00:00+02:00",
+    "end": "2027-02-16T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-16",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-02-17",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nSession: 11 km easy\nDistance: 11 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km easy",
+    "km": 11.0,
+    "start": "2027-02-17T06:00:00+02:00",
+    "end": "2027-02-17T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-17",
+     "coachDetail": "11 km easy",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2027-02-18",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: Full volume; lower body: Keep the weights; do not add sets\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-02-18T06:00:00+02:00",
+    "end": "2027-02-18T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-18",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-02-19",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 12 of 14 · Block 3: Race-specific · Peak week\n\nSession: 18 km: 11 km easy + 5 km at 5:25-5:30 (HMP) + 2 km easy\nDistance: 18 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\nPace: HMP (half-marathon pace) 5:25-5:30 /km (RPE 6-7/10)\n\nWeek total: 42 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "18 km: 11 km easy + 5 km at 5:25-5:30 (HMP) + 2 km easy",
+    "km": 18.0,
+    "start": "2027-02-19T06:00:00+02:00",
+    "end": "2027-02-19T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-19",
+     "coachDetail": "18 km: 11 km easy + 5 km at 5:25-5:30 (HMP) + 2 km easy",
+     "coachKm": "18"
+    }
+   },
+   {
+    "day": "2027-02-21",
+    "category": "strength",
+    "title": "Gym – Upper",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nWorkout A: upper-body strength\n• Bench press: 4x5-6 (RIR 2)\n• Pull-ups (weighted when easy): 4x5-8 (RIR 1-2)\n• Overhead press: 3x6-8 (RIR 2)\n• One-arm dumbbell row: 3x8-10 (RIR 1-2)\n• Face pull: 2x12-15 (controlled)\n• Plank: 3x40 s (core)\n\nVolume now: upper body: About 80% of volume; lower body: About 40-50% less\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout A: upper-body strength",
+    "km": null,
+    "start": "2027-02-21T06:00:00+02:00",
+    "end": "2027-02-21T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-21",
+     "coachDetail": "Workout A: upper-body strength"
+    }
+   },
+   {
+    "day": "2027-02-22",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nSession: 11 km: 2 km warm-up, 3x1 km at 5:25-5:30 (HMP) with 2 min jog, cool-down\nDistance: 11 km\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 31.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11 km: 2 km warm-up, 3x1 km at 5:25-5:30 (HMP) with 2 min jog, cool-down",
+    "km": 11.0,
+    "start": "2027-02-22T06:00:00+02:00",
+    "end": "2027-02-22T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-22",
+     "coachDetail": "11 km: 2 km warm-up, 3x1 km at 5:25-5:30 (HMP) with 2 min jog, cool-down",
+     "coachKm": "11"
+    }
+   },
+   {
+    "day": "2027-02-23",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nWorkout B: legs and hips for runners\n• Back squat: 3x5-6 (RIR 2, no failure)\n• Romanian deadlift: 3x6-8 (RIR 2)\n• Bulgarian split squat: 3x8 each leg (RIR 2)\n• Calf raise (straight and bent knee): 3x12-15 (slow down)\n• Hip thrust: 2x10 (RIR 2)\n• Pallof press: 2x10 each side (core)\n\nVolume now: upper body: About 80% of volume; lower body: About 40-50% less\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout B: legs and hips for runners",
+    "km": null,
+    "start": "2027-02-23T06:00:00+02:00",
+    "end": "2027-02-23T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-23",
+     "coachDetail": "Workout B: legs and hips for runners"
+    }
+   },
+   {
+    "day": "2027-02-24",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nSession: 9 km easy\nDistance: 9 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 31.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "9 km easy",
+    "km": 9.0,
+    "start": "2027-02-24T06:00:00+02:00",
+    "end": "2027-02-24T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-24",
+     "coachDetail": "9 km easy",
+     "coachKm": "9"
+    }
+   },
+   {
+    "day": "2027-02-25",
+    "category": "strength",
+    "title": "Gym – Full body",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nWorkout C: upper-body volume + single-leg work\n• Incline dumbbell press: 3x8-10 (RIR 1-2)\n• Lat pulldown: 3x8-12 (RIR 1-2)\n• Seated cable row: 3x10-12 (RIR 1-2)\n• Lateral raise: 3x12-15 (RIR 1)\n• Step-up: 2x10 each leg (light)\n• Single-leg calf raise: 2x15 each leg (controlled)\n• Dead bug: 2x10 each side (core)\n\nVolume now: upper body: About 80% of volume; lower body: About 40-50% less\n\nProgression:\n• Main lifts around RIR 2; no need to reach failure.\n• Double progression: when every set reaches the top of the rep range at RIR 1-2, add about 2.5 kg (upper body) or 5 kg (lower body) next time.\n• If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.\n• No heavy leg work the day before the long run or a quality session.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Workout C: upper-body volume + single-leg work",
+    "km": null,
+    "start": "2027-02-25T06:00:00+02:00",
+    "end": "2027-02-25T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-25",
+     "coachDetail": "Workout C: upper-body volume + single-leg work"
+    }
+   },
+   {
+    "day": "2027-02-26",
+    "category": "run",
+    "title": "Long run",
+    "description": "Week 13 of 14 · Block 4: Taper and race · Taper week\n\nSession: 11.5 km: 5.5 km easy + 4 km at 5:25-5:30 (HMP) + 2 km easy\nDistance: 11.5 km\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\nPace: HMP (half-marathon pace) 5:25-5:30 /km (RPE 6-7/10)\n\nWeek total: 31.5 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "11.5 km: 5.5 km easy + 4 km at 5:25-5:30 (HMP) + 2 km easy",
+    "km": 11.5,
+    "start": "2027-02-26T06:00:00+02:00",
+    "end": "2027-02-26T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-26",
+     "coachDetail": "11.5 km: 5.5 km easy + 4 km at 5:25-5:30 (HMP) + 2 km easy",
+     "coachKm": "11.5"
+    }
+   },
+   {
+    "day": "2027-02-28",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nSession: 5 km easy.\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.1 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "5 km easy.",
+    "km": null,
+    "start": "2027-02-28T06:00:00+02:00",
+    "end": "2027-02-28T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-02-28",
+     "coachDetail": "5 km easy."
+    }
+   },
+   {
+    "day": "2027-03-01",
+    "category": "run",
+    "title": "Quality run",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nSession: 6 km: 2 km easy, 3x1 km at 5:25-5:30 (HMP) with 2 min easy, cool-down.\n\nPace guide:\n• Easy / Recovery: 5:38-6:44 /km (RPE 2-3/10)\n• Steady: 5:19-5:34 /km (RPE 4-5/10)\n• Threshold: 4:54-5:08 /km (RPE 7/10)\n• HMP (half-marathon pace): 5:25-5:30 /km (RPE 6-7/10)\n• Intervals: 4:25-4:36 /km (RPE 8/10)\n• Strides: 15-20 s fast but relaxed (RPE 7/10)\n• Every quality session includes the warm-up and cool-down shown in the table.\n\nWeek total: 36.1 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "6 km: 2 km easy, 3x1 km at 5:25-5:30 (HMP) with 2 min easy, cool-down.",
+    "km": null,
+    "start": "2027-03-01T06:00:00+02:00",
+    "end": "2027-03-01T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-03-01",
+     "coachDetail": "6 km: 2 km easy, 3x1 km at 5:25-5:30 (HMP) with 2 min easy, cool-down."
+    }
+   },
+   {
+    "day": "2027-03-02",
+    "category": "strength",
+    "title": "Gym – Legs",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nLeg activation only: light squats, calf raises and core, about 20 min, no failure.\n\nVolume now: upper body: Short and easy only; lower body: Activation only; no real leg workout\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Leg activation only: light squats, calf raises and core, about 20 min, no failure.",
+    "km": null,
+    "start": "2027-03-02T06:00:00+02:00",
+    "end": "2027-03-02T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-03-02",
+     "coachDetail": "Leg activation only: light squats, calf raises and core, about 20 min, no failure."
+    }
+   },
+   {
+    "day": "2027-03-03",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nSession: 4 km easy + 4x20 s strides.\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.1 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "4 km easy + 4x20 s strides.",
+    "km": null,
+    "start": "2027-03-03T06:00:00+02:00",
+    "end": "2027-03-03T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-03-03",
+     "coachDetail": "4 km easy + 4x20 s strides."
+    }
+   },
+   {
+    "day": "2027-03-04",
+    "category": "run",
+    "title": "Easy run",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nSession: Very easy: 20 min jog + 3x15 s strides, or full rest.\nPace: Easy / Recovery 5:38-6:44 /km (RPE 2-3/10)\n\nWeek total: 36.1 km running\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Very easy: 20 min jog + 3x15 s strides, or full rest.",
+    "km": null,
+    "start": "2027-03-04T06:00:00+02:00",
+    "end": "2027-03-04T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-03-04",
+     "coachDetail": "Very easy: 20 min jog + 3x15 s strides, or full rest."
+    }
+   },
+   {
+    "day": "2027-03-05",
+    "category": "run",
+    "title": "Race – Golden Gen Half",
+    "description": "Week 14 of 14 · Block 4: Taper and race · Race week\n\nSession: Golden Gen Half: 21.1 km, goal 1:55:00.\nGoal: 1:55:00 (5:27 /km)\n\nRace plan:\n• km 1-3: 5:32-5:34 — Calm, controlled start\n• km 4-10: 5:26-5:29 — Settle around race pace\n• km 11-16: 5:24-5:27 — Tighten only if you feel good\n• km 17-20: 5:19-5:26 — Work; keep your form and rhythm\n• km 20-21.1: Whatever is left — Strong finish\n\nPacing from your goal; adjust to heat and hills on the day.\n\nPlanned by Adaptive AI Coach from your training program. You can move or edit this event; the app follows your calendar.",
+    "detail": "Golden Gen Half: 21.1 km, goal 1:55:00.",
+    "km": 21.1,
+    "start": "2027-03-05T06:00:00+02:00",
+    "end": "2027-03-05T07:00:00+02:00",
+    "private": {
+     "adaptiveCoach": "1",
+     "coachDate": "2027-03-05",
+     "coachDetail": "Golden Gen Half: 21.1 km, goal 1:55:00.",
+     "coachKm": "21.1"
+    }
+   }
+  ],
+  "diff": [
+   [
+    "2026-11-29",
+    "update",
+    "e0"
+   ],
+   [
+    "2026-11-30",
+    "update",
+    "e1"
+   ],
+   [
+    "2026-12-01",
+    "update",
+    "e2"
+   ],
+   [
+    "2026-12-02",
+    "create",
+    null
+   ],
+   [
+    "2026-12-03",
+    "create",
+    null
+   ],
+   [
+    "2026-12-04",
+    "update",
+    "e3"
+   ],
+   [
+    "2026-12-06",
+    "create",
+    null
+   ],
+   [
+    "2026-12-07",
+    "update",
+    "e5"
+   ],
+   [
+    "2026-12-08",
+    "create",
+    null
+   ],
+   [
+    "2026-12-09",
+    "update",
+    "e6"
+   ],
+   [
+    "2026-12-10",
+    "create",
+    null
+   ],
+   [
+    "2026-12-11",
+    "create",
+    null
+   ],
+   [
+    "2026-12-13",
+    "create",
+    null
+   ],
+   [
+    "2026-12-14",
+    "create",
+    null
+   ],
+   [
+    "2026-12-15",
+    "create",
+    null
+   ],
+   [
+    "2026-12-16",
+    "create",
+    null
+   ],
+   [
+    "2026-12-17",
+    "create",
+    null
+   ],
+   [
+    "2026-12-18",
+    "create",
+    null
+   ],
+   [
+    "2026-12-20",
+    "create",
+    null
+   ],
+   [
+    "2026-12-21",
+    "create",
+    null
+   ],
+   [
+    "2026-12-22",
+    "create",
+    null
+   ],
+   [
+    "2026-12-23",
+    "create",
+    null
+   ],
+   [
+    "2026-12-24",
+    "create",
+    null
+   ],
+   [
+    "2026-12-25",
+    "create",
+    null
+   ],
+   [
+    "2026-12-27",
+    "create",
+    null
+   ],
+   [
+    "2026-12-28",
+    "create",
+    null
+   ],
+   [
+    "2026-12-29",
+    "create",
+    null
+   ],
+   [
+    "2026-12-30",
+    "create",
+    null
+   ],
+   [
+    "2026-12-31",
+    "create",
+    null
+   ],
+   [
+    "2027-01-01",
+    "create",
+    null
+   ],
+   [
+    "2027-01-03",
+    "create",
+    null
+   ],
+   [
+    "2027-01-04",
+    "create",
+    null
+   ],
+   [
+    "2027-01-05",
+    "create",
+    null
+   ],
+   [
+    "2027-01-06",
+    "create",
+    null
+   ],
+   [
+    "2027-01-07",
+    "create",
+    null
+   ],
+   [
+    "2027-01-08",
+    "create",
+    null
+   ],
+   [
+    "2027-01-10",
+    "create",
+    null
+   ],
+   [
+    "2027-01-11",
+    "create",
+    null
+   ],
+   [
+    "2027-01-12",
+    "create",
+    null
+   ],
+   [
+    "2027-01-13",
+    "create",
+    null
+   ],
+   [
+    "2027-01-14",
+    "create",
+    null
+   ],
+   [
+    "2027-01-15",
+    "create",
+    null
+   ],
+   [
+    "2027-01-17",
+    "create",
+    null
+   ],
+   [
+    "2027-01-18",
+    "create",
+    null
+   ],
+   [
+    "2027-01-19",
+    "create",
+    null
+   ],
+   [
+    "2027-01-20",
+    "create",
+    null
+   ],
+   [
+    "2027-01-21",
+    "create",
+    null
+   ],
+   [
+    "2027-01-22",
+    "create",
+    null
+   ],
+   [
+    "2027-01-24",
+    "create",
+    null
+   ],
+   [
+    "2027-01-25",
+    "create",
+    null
+   ],
+   [
+    "2027-01-26",
+    "create",
+    null
+   ],
+   [
+    "2027-01-27",
+    "create",
+    null
+   ],
+   [
+    "2027-01-28",
+    "create",
+    null
+   ],
+   [
+    "2027-01-29",
+    "create",
+    null
+   ],
+   [
+    "2027-01-31",
+    "create",
+    null
+   ],
+   [
+    "2027-02-01",
+    "create",
+    null
+   ],
+   [
+    "2027-02-02",
+    "create",
+    null
+   ],
+   [
+    "2027-02-03",
+    "create",
+    null
+   ],
+   [
+    "2027-02-04",
+    "create",
+    null
+   ],
+   [
+    "2027-02-05",
+    "create",
+    null
+   ],
+   [
+    "2027-02-07",
+    "create",
+    null
+   ],
+   [
+    "2027-02-08",
+    "create",
+    null
+   ],
+   [
+    "2027-02-09",
+    "create",
+    null
+   ],
+   [
+    "2027-02-10",
+    "create",
+    null
+   ],
+   [
+    "2027-02-11",
+    "create",
+    null
+   ],
+   [
+    "2027-02-12",
+    "create",
+    null
+   ],
+   [
+    "2027-02-14",
+    "create",
+    null
+   ],
+   [
+    "2027-02-15",
+    "create",
+    null
+   ],
+   [
+    "2027-02-16",
+    "create",
+    null
+   ],
+   [
+    "2027-02-17",
+    "create",
+    null
+   ],
+   [
+    "2027-02-18",
+    "create",
+    null
+   ],
+   [
+    "2027-02-19",
+    "create",
+    null
+   ],
+   [
+    "2027-02-21",
+    "create",
+    null
+   ],
+   [
+    "2027-02-22",
+    "create",
+    null
+   ],
+   [
+    "2027-02-23",
+    "create",
+    null
+   ],
+   [
+    "2027-02-24",
+    "create",
+    null
+   ],
+   [
+    "2027-02-25",
+    "create",
+    null
+   ],
+   [
+    "2027-02-26",
+    "create",
+    null
+   ],
+   [
+    "2027-02-28",
+    "create",
+    null
+   ],
+   [
+    "2027-03-01",
+    "create",
+    null
+   ],
+   [
+    "2027-03-02",
+    "update",
+    "r2"
+   ],
+   [
+    "2027-03-03",
+    "create",
+    null
+   ],
+   [
+    "2027-03-04",
+    "create",
+    null
+   ],
+   [
+    "2027-03-05",
+    "create",
+    null
+   ]
+  ]
+ }
+}

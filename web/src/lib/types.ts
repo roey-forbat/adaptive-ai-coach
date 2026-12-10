@@ -121,6 +121,7 @@ export type ProgramWeekRow = {
   easy: string
   long: string
   total_km: number | null
+  labels: [string, string, string] // "Quality" / "Easy" / "Long", or "Quality · Tue" on chosen days
   state: 'past' | 'current' | 'future'
 }
 
@@ -137,6 +138,7 @@ export type Plan =
         goal_pace: string | null
         start_date: string
       }
+      can_change_days: boolean
       week: {
         number: number
         of: number
@@ -153,7 +155,7 @@ export type Plan =
       program: {
         title: string
         notes: string[]
-        weekly_structure: { day: string; session: string }[]
+        weekly_structure: { day: string; session: string; kind: string }[] // kind "header": a heading row
         paces: { type: string; pace: string; rpe: string; purpose: string }[]
         blocks: { number: number; name: string; goal: string; weeks: ProgramWeekRow[] }[]
         race_week: { date: string; plan: string }[]
@@ -188,6 +190,28 @@ export type CalendarPreview = {
   pending: number
   can_write: boolean
   changes: CalendarChange[]
+  // Only when asked for (after "Use these days"): training events no planned event uses.
+  leftovers?: { count: number; series: { title: string; weekday: number; count: number }[] }
+}
+
+// GET /api/days, POST /api/days/preview (src/coach/services/plan_days.py, v3-3b)
+export type DayMark = 'run' | 'gym' | 'off'
+export type DayKey = 'sun' | 'mon' | 'tue' | 'wed' | 'thu'
+export type TrainingDays = Record<DayKey, DayMark>
+
+export type DaysView = {
+  can_change: boolean
+  days: TrainingDays
+  start_weeks: { week: number; start: string }[]
+}
+
+export type DaysPreview = {
+  id: string
+  from: { week: number; start: string }
+  strip: { day: string; kind: 'strength' | 'quality' | 'easy' | 'long' | 'rest'; title: string; reason: string }[]
+  warnings: string[]
+  notes: string[]
+  weeks: { week: number; start: string }[]
 }
 
 // GET /api/proposals (src/coach/services/proposals.py: refresh)
@@ -315,4 +339,94 @@ export type CheckInBody = {
   fatigue: number | null
   pain: string | null
   ill: boolean
+}
+
+// GET /api/plan-updates (src/coach/services/plan_updates.py, plan_setup.replan_view)
+export type PlanWeekChange = {
+  week: number
+  start: string
+  phase: string
+  before_km: number | null
+  after_km: number | null
+  before_long_km: number | null
+  after_long_km: number | null
+  sessions: { label: string; before: string; after: string }[]
+}
+
+export type PlanUpdate = {
+  id: number
+  created_utc: string
+  rules: ('new_fitness' | 'off_track')[]
+  reasons: string[]
+  from_week: number
+  advice_only: boolean
+  pace_changes: { zone: string; before: string; after: string }[]
+  changes: PlanWeekChange[]
+  goal: { verdict: string; text: string } | null
+  warnings: string[]
+}
+
+export type PlanUpdates = {
+  updates: PlanUpdate[]
+  undo: { version: number; created_utc: string; source: 'replan' | 'generated' } | null
+}
+
+export type PlanUpdateApplied = { version: number; calendar: { start: string; end: string } | null }
+
+// GET /api/setup and POST /api/setup/preview (src/coach/services/plan_setup.py setup_view, plan_view)
+export type DistanceId = '10k' | 'half' | 'marathon'
+
+export type SetupInfo = {
+  today: string
+  running: {
+    status: 'ok' | 'insufficient'
+    weekly_km: number | null
+    long_km: number | null
+    weeks: number
+    reasons: string[]
+  }
+  fitness: {
+    status: 'estimate' | 'lower_bound' | 'insufficient'
+    vdot: number | null
+    best: { date: string; km: number; time: string } | null
+    reasons: string[]
+  }
+  distances: { id: DistanceId; label: string; min_weeks: number; max_weeks: number }[]
+  current: { race: string; date: string } | null
+  can_keep_gym: boolean
+}
+
+export type SetupBody = {
+  race_name: string
+  race_date: string
+  distance: DistanceId
+  goal_time?: string
+  weekly_km?: number
+  long_km?: number
+  result_distance?: '5k' | DistanceId
+  result_time?: string
+  keep_gym: boolean
+}
+
+export type NewPlan = {
+  title: string
+  race: { name: string; date: string; distance_km: number; goal_time: string | null; goal_pace: string | null }
+  start: { date: string; weekly_km: number; long_km: number; vdot: number; vdot_source: 'estimate' | 'lower_bound' | 'entered' }
+  goal: {
+    verdict: 'no_goal' | 'within' | 'realistic' | 'ambitious' | 'very_ambitious'
+    text: string
+    predicted: string
+    suggested_goal: string
+  }
+  warnings: string[]
+  paces: { type: string; pace: string }[]
+  weeks: {
+    week: number
+    start: string
+    phase: string
+    total_km: number | null
+    long_km: number | null
+    sessions: { label: string; text: string }[]
+  }[]
+  gym: { name: string; exercises: string[] }[]
 }

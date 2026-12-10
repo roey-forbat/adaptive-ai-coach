@@ -6,7 +6,7 @@ Synthetic program and a fake Calendar service only; nothing touches Google.
 from __future__ import annotations
 
 import sqlite3
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -17,9 +17,11 @@ from coach import secrets
 from coach.calendar_plan import (
     DATE_KEY,
     DETAIL_KEY,
+    HASH_KEY,
     KM_KEY,
     TAG_KEY,
     ExistingEvent,
+    content_hash,
     diff,
     plan_for_day,
     planned_events,
@@ -88,7 +90,13 @@ def test_descriptions_hold_the_full_session(program: Program) -> None:
     assert "Pace: Easy / Recovery 6:05-6:40 /km" in long_run.description
     assert "Week 3 of 3" in long_run.description
     props = long_run.private_props()
-    assert props == {TAG_KEY: "1", DATE_KEY: "2026-11-27", DETAIL_KEY: "12 km easy", KM_KEY: "12"}
+    assert props == {
+        TAG_KEY: "1",
+        DATE_KEY: "2026-11-27",
+        DETAIL_KEY: "12 km easy",
+        KM_KEY: "12",
+        HASH_KEY: content_hash(long_run.title, long_run.start, long_run.description),
+    }
 
 
 def test_custom_time_and_race_day(program: Program) -> None:
@@ -340,3 +348,113 @@ def test_repeating_series_etag_changes_do_not_block_updates(program: Program) ->
     result = apply_changes(fake, "primary", changes, "Asia/Jerusalem")
     assert (result.updated, result.stale, result.errors) == (2, 0, [])
     assert fake.items["s_2"]["summary"] == "Gym – Upper"
+
+
+# --- chosen days (v3-3b) -------------------------------------------------------------------
+
+from coach.calendar_plan import (  # noqa: E402
+    DETAIL_MAX,
+    PlannedEvent,
+    leftovers,
+)
+from coach.program import WeekLayout  # noqa: E402
+
+CUJ1 = WeekLayout(quality=1, easy=6, upper=0, legs=2, full=3)  # runs Sun + Tue
+
+
+def _layout_program(layout: WeekLayout) -> Program:
+    data = {**PROGRAM, **GYM}
+    weeks = [{**w, "layout": layout.model_dump()} for w in PROGRAM["weeks"]]
+    return Program.model_validate({**data, "weeks": weeks})
+
+
+def test_gym_titles_and_workouts_follow_the_role_on_a_layout_week() -> None:
+    program = _layout_program(CUJ1)
+    mon, wed = plan_for_day(program, MON, TZ), plan_for_day(program, WED, TZ)
+    assert mon is not None and wed is not None
+    assert (mon.title, mon.detail) == ("Gym – Upper", "Workout A – Upper Strength")
+    assert (wed.title, wed.detail) == ("Gym – Legs", "Workout B – Lower Body")
+    assert "Back Squat" in wed.description
+    tue = plan_for_day(program, TUE, TZ)
+    # week 3 is a 5 km test week: the easy day is Sunday, so the test takes Tuesday
+    assert tue is not None and tue.title == "Test run"
+
+
+def test_fixed_weeks_keep_todays_gym_titles(program: Program) -> None:
+    titles = [p.title for p in planned_events(program, SUN, SAT, TZ) if p.category == "strength"]
+    assert titles == ["Gym – Upper", "Gym – Legs", "Gym – Full body"]
+
+
+def test_long_day_puts_the_long_run_on_saturday() -> None:
+    program = _layout_program(WeekLayout(quality=3, easy=6, long_day=5))
+    events = {p.day: p.title for p in planned_events(program, SUN, SAT, TZ)}
+    assert events.get(SAT) == "Long run" and FRI not in events
+    assert events[THU] == "Test run" and events[SUN] == "Quality run"  # test week, §1
+    assert MON not in events  # an off day has no event
+
+
+def test_content_hash_is_pinned_and_survives_a_round_trip(program: Program) -> None:
+    start = datetime(2026, 11, 23, 6, 0, tzinfo=TZ)
+    assert content_hash("Easy run", start, "6 km easy") == content_hash(
+        "Easy run", start.astimezone(UTC), "6 km easy"
+    )
+    assert content_hash("Easy run", start, "6 km easy") == "16ffa74c35ec63d7"
+    p = plan_for_day(program, MON, TZ)
+    assert p is not None
+    raw = {"id": "x1", "status": "confirmed", **event_body(p, "Asia/Jerusalem")}
+    read = to_existing(raw, TZ)
+    assert read is not None
+    assert content_hash(read.title, read.start, read.description) == p.private_props()["coachHash"]
+    assert read.private["coachHash"] == p.private_props()["coachHash"]
+
+
+def test_an_up_to_date_event_without_the_mark_needs_no_update(program: Program) -> None:
+    p = plan_for_day(program, MON, TZ)
+    assert p is not None
+    old = {k: v for k, v in p.private_props().items() if k != "coachHash"}
+    e = ExistingEvent("e1", '"e1"', MON, p.title, p.description, p.start, p.end, old)
+    assert [c.action for c in diff([p], [e])] == ["unchanged"]
+
+
+def test_the_series_id_is_read() -> None:
+    raw = {**_raw("r1", "Gym", SUN), "recurringEventId": "series-1"}
+    read = to_existing(raw, TZ)
+    assert read is not None and read.recurring_id == "series-1"
+    assert to_existing(_raw("r2", "Gym", SUN), TZ).recurring_id is None  # type: ignore[union-attr]
+
+
+def test_leftovers_are_the_training_events_no_change_uses(program: Program) -> None:
+    planned = planned_events(program, SUN, SAT, TZ)
+    existing = [
+        _existing("used", "Easy run", WED),
+        _existing("left", "Easy run", SAT),
+        _existing("other", "Dentist", THU),
+        *(
+            ExistingEvent(f"s{d}", "x", d, "Gym", "", *_times(d), {}, recurring_id="weekly-gym")
+            for d in (FRI, SAT)
+        ),
+        ExistingEvent("t1", "x", THU, "Run", "", *_times(THU), {}, recurring_id="club"),
+    ]
+    left = leftovers(diff(planned, existing), existing)
+    assert {e.event_id for e in left.events} == {"left", f"s{FRI}", f"s{SAT}", "t1"}
+    assert [(s.title, s.weekday, s.count) for s in left.series] == [
+        ("Run", 3, 1),  # in date order of each series' first event
+        ("Gym", 4, 2),
+    ]
+
+
+def _times(day: date) -> tuple[datetime, datetime]:
+    start = datetime.combine(day, time(7), tzinfo=TZ)
+    return start, start + timedelta(hours=1)
+
+
+def test_leftovers_only_when_asked(program: Program) -> None:
+    settings = Settings(_env_file=None, timezone="Asia/Jerusalem")
+    fake = CalendarFake([_raw("g1", "Easy run", SAT)])
+    assert cw.preview(settings, program, SUN, SAT, service=fake).leftovers is None
+    asked = cw.preview(settings, program, SUN, SAT, service=fake, with_leftovers=True)
+    assert asked.leftovers is not None and [e.event_id for e in asked.leftovers.events] == ["g1"]
+
+
+def test_detail_limit_is_unchanged() -> None:
+    assert DETAIL_MAX == 300 and PlannedEvent.__name__ == "PlannedEvent"

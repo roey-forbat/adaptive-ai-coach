@@ -174,6 +174,7 @@ table.ac-table tr:last-child td { border-bottom: none; }
 table.ac-table tr.current td { background: rgba(57,135,229,.12); color: var(--ink); }
 table.ac-table tr.current td:first-child { box-shadow: inset 3px 0 0 var(--accent-1); }
 table.ac-table tr.past td { opacity: .6; }
+table.ac-table tr.head td { font-weight: 700; color: var(--ink); }
 .ac-h { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 18px 0 2px; }
 .ac-p { color: var(--ink-2); font-size: .88rem; margin: 2px 0 6px; }
 

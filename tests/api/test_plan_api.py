@@ -14,7 +14,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from coach.api import app as api
-from coach.calendar_plan import Change, PlannedEvent
+from coach.calendar_plan import Change, Leftovers, PlannedEvent, SeriesLine
 from coach.config import Settings
 from coach.integrations.gcal.writer import WriteResult
 from coach.services import calendar_write
@@ -54,7 +54,8 @@ def fake_calendar(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
             Change("create", _event(first, "Quality run · 8 km")),
             Change("unchanged", _event(first + timedelta(days=2), "Easy run · 6 km")),
         ]
-        return calendar_write.Preview("primary", first, last, changes)
+        left = Leftovers((), (SeriesLine("Gym", 6, 3),)) if kw.get("with_leftovers") else None
+        return calendar_write.Preview("primary", first, last, changes, left)
 
     def apply(db_path: Any, settings: Settings, approved: Any, **kw: Any) -> WriteResult:
         seen["applied"].append(approved)
@@ -87,6 +88,31 @@ def test_plan_lists_the_week_and_the_program(plan_client: TestClient) -> None:
     assert [b["name"] for b in out["program"]["blocks"]] == ["Build"]
     assert out["calendar"]["read"] is False  # no credentials in tests
     assert out["calendar"]["max"] == "2027-02-26"
+
+
+def test_fixed_weeks_keep_their_labels_and_a_hand_written_plan_keeps_its_days(
+    plan_client: TestClient,
+) -> None:
+    out = plan_client.get("/api/plan").json()
+    weeks = [w for b in out["program"]["blocks"] for w in b["weeks"]]
+    assert {tuple(w["labels"]) for w in weeks} == {("Quality", "Easy", "Long")}
+    assert out["can_change_days"] is False
+    assert plan_client.get("/api/days").json()["can_change"] is False
+
+
+def test_leftovers_are_listed_only_when_asked(
+    plan_client: TestClient, fake_calendar: dict[str, Any]
+) -> None:
+    body = {"start": _future(1), "end": _future(20)}
+    plain = plan_client.post("/api/calendar/preview", json=body, headers=CSRF).json()
+    assert "leftovers" not in plain and fake_calendar["preview_args"][2]["with_leftovers"] is False
+    asked = plan_client.post(
+        "/api/calendar/preview", json={**body, "leftovers": True}, headers=CSRF
+    ).json()
+    assert asked["leftovers"] == {
+        "count": 0,
+        "series": [{"title": "Gym", "weekday": 6, "count": 3}],
+    }
 
 
 def test_plan_without_a_program(db: Path, tmp_path: Path) -> None:

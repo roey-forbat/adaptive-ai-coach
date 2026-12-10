@@ -14,8 +14,8 @@ import streamlit as st
 
 from coach.config import Settings
 from coach.db.connection import DbTarget
-from coach.program import load_program
 from coach.services import calendar_write as cw
+from coach.services import program_store
 
 PREVIEW_KEY = "calendar_write_preview"
 ACTION_LABELS = {"create": "➕ New", "update": "✏️ Update", "unchanged": "✓ Up to date"}
@@ -54,9 +54,9 @@ def render_calendar_writer(
         "Each training day becomes one event (default 06:00–07:00). The title is the "
         "session; the description has the full workout. Your existing training event on the "
         "same day is updated in place, so nothing is duplicated, and nothing is ever deleted. "
-        "Saturday stays free (the long run is on Friday)."
+        "Saturday stays free (the long run is on Friday, unless the plan says Saturday that week)."
     )
-    program = load_program(settings.program_file)
+    program = program_store.current(db_path, settings.program_file)
     if program is None:
         st.info("No training program found (data/program.json).")
         return

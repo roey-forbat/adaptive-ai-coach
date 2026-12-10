@@ -85,6 +85,20 @@ Invariant: the executor only acts on `status='approved'` rows whose `calendar_id
 `id, key UNIQUE, rule (ease_quality|cap_long_run|pain_long_run|ease_after_effort), day (local date of the session), status (pending|applied|dismissed|expired), title, reason, change_json ({current, proposed} sessions), created_utc, decided_utc`
 `key` = rule + day + proposed session + km, so a dismissed or applied suggestion is never inserted again (`ON CONFLICT (key) DO NOTHING`), while changed numbers make a new one. Pending rows the rules no longer find, or whose day passed, become `expired`. Status changes only from `pending`. This table holds no calendar data; applying goes through the normal preview/apply write path.
 
+**programs** (implemented, migration 0009; v3-2c, append-only)
+`id, source (file|generated|replan|restore), note, program_json (a full Program), created_utc`
+The newest row is the active plan; with no rows the app reads `COACH_PROGRAM_FILE`. Rows are never changed or deleted: going back to an earlier version adds a `restore` row. Read through `services/program_store` (validated with the `Program` model; an invalid row falls back to the file and logs a warning).
+
+The plan JSON (v3-3b) may give each week an optional `layout`: `{quality, easy, upper,
+legs, full, long_day}` with Python weekdays (Monday = 0 ... Sunday = 6), run and gym days
+from Sunday to Thursday, `long_day` 5 or null. A week without it is today's fixed week.
+`program_store.fingerprint` leaves out a null layout, so plans stored before v3-3b keep
+their hash. No migration: plans are stored as JSON.
+
+**plan_updates** (implemented, migration 0009; v3-2c, what `engine.replan` proposed)
+`id, key UNIQUE, base_hash (sha256 of the plan it was computed from), from_week, status (pending|applied|dismissed|expired), summary_json (reasons, week-by-week changes, pace changes, goal check), program_json (the new plan, or JSON null for advice only), created_utc, decided_utc`
+`key` = rules + week + fitness + first week's km + the base plan's hash, so a dismissed or applied update never returns. At most one is pending; others expire. Applying is refused (and the update expires) if the active plan's hash no longer matches `base_hash`. Status changes only from `pending`.
+
 ### Operational
 **sync_state**
 `source PK, cursor, last_success_utc, last_error (sanitized), consecutive_failures`

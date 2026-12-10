@@ -1,4 +1,20 @@
-import type { CalendarPreview, CheckInBody, Plan, Proposal, SyncResult, Today, WriteResult } from './types'
+import type {
+  CalendarPreview,
+  CheckInBody,
+  DaysPreview,
+  DaysView,
+  NewPlan,
+  Plan,
+  PlanUpdateApplied,
+  PlanUpdates,
+  Proposal,
+  SetupBody,
+  SetupInfo,
+  SyncResult,
+  Today,
+  TrainingDays,
+  WriteResult,
+} from './types'
 
 const CACHE_KEY = 'coach.today.v1'
 
@@ -162,7 +178,7 @@ export async function postJson<T>(url: string, body: unknown): Promise<Outcome<T
   }
 }
 
-export type PreviewRequest = { start: string; end: string; time: string; minutes: number }
+export type PreviewRequest = { start: string; end: string; time: string; minutes: number; leftovers?: boolean }
 
 export const previewCalendar = (req: PreviewRequest) =>
   postJson<CalendarPreview>('/api/calendar/preview', req)
@@ -188,6 +204,57 @@ export const dismissProposal = (id: number) => postJson<{ ok: true }>('/api/prop
 
 /** The calendar change for one suggestion; applied with `applyCalendar(preview.id)`. */
 export const previewProposal = (id: number) => postJson<CalendarPreview>('/api/proposals/preview', { id })
+
+/** Open plan updates (v3-2d) and the recent one that can be undone. Empty on any error. */
+export async function loadPlanUpdates(): Promise<PlanUpdates> {
+  try {
+    const res = await fetch('/api/plan-updates', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+    if (!res.ok) return { updates: [], undo: null }
+    return (await res.json()) as PlanUpdates
+  } catch {
+    return { updates: [], undo: null }
+  }
+}
+
+export const applyPlanUpdate = (id: number) => postJson<PlanUpdateApplied>('/api/plan-updates/apply', { id })
+
+export const dismissPlanUpdate = (id: number) => postJson<{ ok: true }>('/api/plan-updates/dismiss', { id })
+
+export const undoPlanUpdate = (version: number) =>
+  postJson<{ version: number }>('/api/plan-updates/undo', { version })
+
+/** What the data says, for the New plan form. Null on any error. */
+/** Change my days (v3-3b): what can be chosen; null when it can't be read. */
+export async function getDays(): Promise<DaysView | null> {
+  try {
+    const res = await fetch('/api/days', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+    return res.ok ? ((await res.json()) as DaysView) : null
+  } catch {
+    return null
+  }
+}
+
+/** The new days placed, as a preview; nothing is stored until `applyDays(id)`. */
+export const previewDays = (days: TrainingDays, fromWeek: number) =>
+  postJson<DaysPreview>('/api/days/preview', { days, from_week: fromWeek })
+
+export const applyDays = (previewId: string) =>
+  postJson<PlanUpdateApplied>('/api/days/apply', { preview_id: previewId })
+
+export async function loadSetup(): Promise<SetupInfo | null> {
+  try {
+    const res = await fetch('/api/setup', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+    return res.ok ? ((await res.json()) as SetupInfo) : null
+  } catch {
+    return null
+  }
+}
+
+/** A generated plan to look at; nothing is stored until `createPlan(id)`. */
+export const previewPlan = (body: SetupBody) => postJson<{ id: string; plan: NewPlan }>('/api/setup/preview', body)
+
+export const createPlan = (previewId: string) =>
+  postJson<{ version: number }>('/api/setup/create', { preview_id: previewId })
 
 export type SaveResult = { ok: true; today: Today } | { ok: false; reason: string }
 

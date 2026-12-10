@@ -1,7 +1,7 @@
 """Check a generated plan against your recent data and propose an update (v3-2b, rule-based).
 
-    python -m coach.replan --program data/program.next.json            # preview
-    python -m coach.replan --program data/program.next.json --out data/program.v2.json
+    python -m coach.replan                                   # the active plan (preview)
+    python -m coach.replan --program PLAN.json --out NEW.json
 
 It reads your recent runs (read-only). A newer test or race (or a clearly faster training run)
 updates the paces; two weeks well under plan rebuild the remaining weeks from what you
@@ -21,7 +21,7 @@ from pathlib import Path
 from coach.config import get_settings
 from coach.db.connection import as_target, db_exists
 from coach.program import load_program
-from coach.services import plan_setup
+from coach.services import plan_setup, program_store
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -31,15 +31,19 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--program", type=Path, default=settings.program_file)
+    parser.add_argument("--program", type=Path, default=None, help="default: the active plan")
     parser.add_argument("--db", type=as_target, default=settings.db_target)
     parser.add_argument("--today", type=date.fromisoformat, default=None)
     parser.add_argument("--out", type=Path, default=None, help="write the update to a new file")
     args = parser.parse_args(argv)
 
-    program = load_program(args.program)
+    program = (
+        load_program(args.program)
+        if args.program is not None
+        else program_store.current(args.db, settings.program_file)
+    )
     if program is None:
-        print(f"No readable plan at {args.program}.", file=sys.stderr)
+        print(f"No readable plan at {args.program or 'the active plan'}.", file=sys.stderr)
         return 2
     if program.origin is None:
         print(
@@ -59,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     if result is None:
         print("No changes: the plan still fits your recent running and fitness.")
         return 0
-    print(plan_setup.replan_summary(result))
+    print(plan_setup.replan_summary(plan_setup.replan_view(result)))
     if args.out is not None and result.program is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x", encoding="utf-8") as fh:  # "x": never replace a file

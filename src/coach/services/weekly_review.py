@@ -20,7 +20,8 @@ from coach.db.repositories import AuditLogRepository, SyncStateRepository, has_s
 from coach.engine.safety import assess
 from coach.integrations.gcal.writer import upsert_tagged_event
 from coach.logging import redact
-from coach.program import Program, load_program
+from coach.program import Program
+from coach.services import program_store
 from coach.services.dashboard import build_view, load_dashboard_data
 from coach.timeutil import from_db
 from coach.weekly_review import WeeklyReview, build_weekly_review
@@ -140,7 +141,7 @@ def publish(
     on Saturday at 17:30.
     """
     final = as_of is None or as_of >= saturday
-    program = program or load_program(settings.program_file)
+    program = program or program_store.current(db_path, settings.program_file)
     if program is None:
         return PublishOutcome(False, "No training program loaded.")
     if service is None and not _write_access():

@@ -3,6 +3,7 @@ import { dateRange, dayLabel } from '../lib/format'
 import type { CalendarPreview } from '../lib/types'
 
 const ACTION = { create: 'New', update: 'Update', unchanged: 'Up to date' } as const
+const WEEKDAY = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays']
 
 /** A calendar preview (what would be created / updated), then one click to write it. */
 export default function PreviewList({
@@ -47,6 +48,21 @@ export default function PreviewList({
           </li>
         ))}
       </ul>
+
+      {preview.leftovers && preview.leftovers.count > 0 ? (
+        <div className="mt-3 rounded-[14px] bg-raised px-3 py-2.5">
+          <p>
+            {preview.leftovers.count} event{preview.leftovers.count === 1 ? '' : 's'} no longer fit the plan; remove{' '}
+            {preview.leftovers.count === 1 ? 'it' : 'them'} in Google Calendar if you don't need{' '}
+            {preview.leftovers.count === 1 ? 'it' : 'them'}. The app doesn't delete events.
+          </p>
+          {preview.leftovers.series.map((s) => (
+            <p key={`${s.title}-${s.weekday}`} className="mt-1 text-muted">
+              Your repeating "{s.title}" on {WEEKDAY[s.weekday]} is still there ({s.count} in these weeks).
+            </p>
+          ))}
+        </div>
+      ) : null}
 
       {preview.pending === 0 ? (
         <p role="status" className="mt-3 flex gap-2">

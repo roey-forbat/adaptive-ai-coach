@@ -450,3 +450,30 @@ def test_mid_week_preview_does_not_block_the_saturday_post(
     final = wr.publish_if_due(db, settings, now, service=cal)
     assert final is not None and final.ok and wr.last_posted(db) == sat
     assert cal.calls == ["insert", "patch"] and len(cal.items) == 1
+
+
+def test_the_gym_tip_counts_the_weeks_gym_days() -> None:
+    """v3-3b: two gym days (Sunday, Tuesday) and one done: the tip says 2, not 3."""
+    layout = {"quality": 1, "easy": 3, "upper": 6, "legs": 2}
+    weeks = [{**w, "layout": layout} for w in PROGRAM["weeks"]]
+    program = Program.model_validate({**PROGRAM, **GYM, "weeks": weeks})
+    rows = [
+        (WEEK2[0], "strength", 0, 45, "Gym"),
+        (WEEK2[2], "run", 7.0, 42, "6x400"),
+        (WEEK2[4], "run", 6.0, 38, "Easy"),
+        (WEEK2[5], "run", 11.0, 70, "Long"),
+    ]
+    r = build_weekly_review(program, _acts(rows), None, _recovery(7.2), CLEAR, WEEK2[6])
+    assert r is not None
+    texts = [i.text for i in r.suggestions]
+    assert any(t.startswith("Fit in all 2 gym sessions") for t in texts), texts
+
+
+def test_next_week_shows_a_saturday_long_run() -> None:
+    layout = {"quality": 3, "easy": 6, "long_day": 5}
+    weeks = [{**w, "layout": layout} for w in PROGRAM["weeks"]]
+    program = Program.model_validate({**PROGRAM, **GYM, "weeks": weeks})
+    r = build_weekly_review(program, _acts(FULL_WEEK), None, _recovery(7.2), CLEAR, WEEK2[6])
+    assert r is not None
+    longs = [s for s in r.next_sessions if s.kind == "long"]
+    assert [(s.date.weekday(), s.title) for s in longs] == [(5, "Long run (Saturday)")]

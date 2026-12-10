@@ -159,6 +159,40 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
   weeks) → `services/plan_setup.replan_from_data` / `replan_summary` →
   `python -m coach.replan` (preview; `--out` writes a new file). Rules:
   `coaching-methodology.md` → "Re-planning".
+- **The active plan in the database** (v3-2c): `services/program_store` is the one way to
+  read the plan: the newest `programs` row (migration 0009, append-only versions), else
+  `COACH_PROGRAM_FILE` as before. The API, jobs, brief, review, push and Streamlit all read
+  through it; with an empty table nothing changes. `services/plan_updates` runs the re-plan
+  check on the active plan, stores the result in `plan_updates` (dismiss-once keys), and
+  `apply` adds the new version only if the active plan is still the one the update was
+  made from (content hash). CLI: `python -m coach.active_plan status|activate|history|
+  restore|check|apply|dismiss`. Nothing in this path writes to Google Calendar.
+- **Chosen training days** (v3-3b step 1): a week may carry `ProgramWeek.layout`
+  (`WeekLayout`: the quality, easy and gym days, and `long_day` 5 when the long run moves to
+  Saturday); None is today's fixed week. `engine/week_layout.place(TrainingDays)` (pure)
+  chooses the layout; `services/plan_days` previews and applies a change of days
+  (`/api/days`, `/api/days/preview`, `/api/days/apply` → `web/src/components/ChangeDays.tsx`
+  and `DayPicker.tsx`); `engine.replan` copies each week's layout onto the rebuilt weeks.
+  **Readers never look at the weekday:** use `program.session_for` (kind, title,
+  `gym_role`) and `Program.strength_workout_on(date)`. The calendar card after "Use these
+  days" asks the preview for `leftovers` (training events no planned event uses, with
+  repeating series named) and only lists them. Design:
+  `docs/designs/v3-3b/training_days.md`.
+- **A new plan in the app** (v3-3a): `GET /api/setup` (`plan_setup.setup_view`: running and
+  fitness from the data, the distances, the current plan), `POST /api/setup/preview` (the
+  form → `plan_setup.build`, shared with the CLI → `plan_view`; the generated `Program` is held
+  for 10 minutes under a one-time id, nothing stored), `POST /api/setup/create` (stores
+  exactly that plan with `program_store.replace`, which first keeps a plan still read from
+  the file as its own version, so Undo can go back). `web/src/components/NewPlan.tsx`, from
+  the Plan screen ("New plan", or straight away when there is no plan). The calendar is
+  only changed from the Plan screen's calendar card.
+- **Plan updates in the app** (v3-2d): `GET /api/plan-updates` (runs the check, like
+  `/api/proposals`; returns the open updates and the last applied one that can be undone),
+  `POST /api/plan-updates/apply` (returns the new version and the changed days, from
+  tomorrow, for the calendar preview), `/dismiss`, `/undo` (only the newest version, only
+  within 7 days, only if nothing changed the plan since). `web/src/components/PlanUpdates.tsx`
+  on Today and Plan (Plan also shows Undo); after applying, its preview uses the usual
+  `/api/calendar/preview` → `/apply`. The `nightly` job runs the same check after syncing.
 
 ## Deployment and decisions (confirmed 2026-11-17)
 Local Windows machine only; `venv` + `pip`; Windows Task Scheduler for the daily review; timezone `Asia/Jerusalem`; Anthropic with default model `claude-sonnet-5-5`; Google Calendar read-only at first.

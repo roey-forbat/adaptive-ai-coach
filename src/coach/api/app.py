@@ -14,6 +14,13 @@ Security (docs/security.md -> "Phone app API"):
   once. The writer still skips events that changed since, and never deletes anything.
 - **Coach suggestions** (plan-change proposals): listing and dismissing them only touch the
   app's own `proposals` table; applying one is the calendar preview/apply flow above.
+- **A new plan** (v3-3a): preview generates a plan and holds it for 10 minutes; create stores
+  exactly that plan as the active version (`programs` table). The calendar is not touched.
+- **Change my days** (v3-3b): preview places the sessions on the chosen days and holds the
+  new plan version for 10 minutes; apply stores exactly that version if the plan is
+  unchanged. The calendar card that follows lists leftover events; it deletes nothing.
+- **Plan updates** (v3-2d): listing, applying, dismissing and undoing them only touch the
+  app's own `programs` / `plan_updates` tables; the calendar follows through preview/apply.
 - **Notifications** (v2-4): turning them on stores the phone's push subscription after
   checking it (a known push service, valid keys); a test send counts at most once a minute.
 - **Headers:** a strict Content-Security-Policy, no framing, no referrer, `no-store` on API
@@ -29,7 +36,7 @@ import threading
 import time as time_
 from dataclasses import dataclass
 from datetime import date, datetime, time
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -45,10 +52,12 @@ from starlette.staticfiles import StaticFiles
 
 from coach import access
 from coach.config import Settings, get_settings
+from coach.engine.plan_generator import PlanError, PlanRequest
 from coach.logging import redact
-from coach.program import Program, load_program
-from coach.services import calendar_write
+from coach.program import Program, TrainingDays
+from coach.services import calendar_write, plan_days, plan_setup, program_store
 from coach.services import checkin as checkin_service
+from coach.services import plan_updates as plan_updates_service
 from coach.services import proposals as proposals_service
 from coach.services import push as push_service
 from coach.services import sync as live_sync
@@ -140,19 +149,10 @@ class Guard(BaseHTTPMiddleware):
 
 # --- endpoints ---------------------------------------------------------------------------
 
-_program_cache: dict[str, tuple[float, Program | None]] = {}
-
 
 def _program(settings: Settings) -> Program | None:
-    path = settings.program_file
-    if not path.is_file():
-        return None
-    mtime = path.stat().st_mtime
-    hit = _program_cache.get(str(path))
-    if hit is None or hit[0] != mtime:
-        hit = (mtime, load_program(path))
-        _program_cache[str(path)] = hit
-    return hit[1]
+    """The active plan: the database's newest version (v3-2c), else the plan file."""
+    return program_store.current(settings.db_target, settings.program_file)
 
 
 def _today(settings: Settings) -> Any:
@@ -290,22 +290,24 @@ MAX_PREVIEW_DAYS = 200
 
 
 @dataclass
-class _Stored:
+class _Stored[T]:
     owner: str
-    preview: calendar_write.Preview
+    preview: T
     expires: float
     proposal_id: int | None = None  # set when the preview applies a coach suggestion
 
 
-class _Previews:
+class _Previews[T]:
+    """One-time previews (a calendar change, a new plan) for the caller who asked, 10 min."""
+
     def __init__(self) -> None:
-        self._items: dict[str, _Stored] = {}
+        self._items: dict[str, _Stored[T]] = {}
         self._lock = threading.Lock()
 
     def put(
         self,
         owner: str,
-        preview: calendar_write.Preview,
+        preview: T,
         now: float,
         proposal_id: int | None = None,
     ) -> str:
@@ -317,7 +319,7 @@ class _Previews:
             self._items[key] = _Stored(owner, preview, now + PREVIEW_TTL_S, proposal_id)
         return key
 
-    def take_item(self, key: str, owner: str, now: float) -> _Stored | None:
+    def take_item(self, key: str, owner: str, now: float) -> _Stored[T] | None:
         """The stored preview, once: it is removed whether or not it is still valid."""
         with self._lock:
             item = self._items.pop(key, None)
@@ -325,12 +327,14 @@ class _Previews:
             return None
         return item
 
-    def take(self, key: str, owner: str, now: float) -> calendar_write.Preview | None:
+    def take(self, key: str, owner: str, now: float) -> T | None:
         item = self.take_item(key, owner, now)
         return item.preview if item is not None else None
 
 
-_previews = _Previews()
+_previews: _Previews[calendar_write.Preview] = _Previews()
+_plans: _Previews[Program] = _Previews()
+_days: _Previews[plan_days.DaysPreview] = _Previews()
 
 
 class PreviewBody(BaseModel):
@@ -340,6 +344,7 @@ class PreviewBody(BaseModel):
     end: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     time: str = Field(default="06:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     minutes: int = Field(default=60, ge=15, le=240, multiple_of=15)
+    leftovers: bool = False  # list the training events no planned event uses (Change my days)
 
 
 class ApplyBody(BaseModel):
@@ -386,6 +391,7 @@ async def calendar_preview(request: Request) -> Response:
             last,
             start_time=time(hour, minute),
             minutes=body.minutes,
+            with_leftovers=body.leftovers,
         )
     except calendar_write.CalendarWriteError as exc:
         return JSONResponse({"error": str(exc)}, status_code=409)
@@ -397,7 +403,7 @@ async def calendar_preview(request: Request) -> Response:
 
 
 def _preview_json(key: str, preview: calendar_write.Preview) -> dict[str, Any]:
-    return {
+    out: dict[str, Any] = {
         "id": key,
         "start": preview.first.isoformat(),
         "end": preview.last.isoformat(),
@@ -406,6 +412,15 @@ def _preview_json(key: str, preview: calendar_write.Preview) -> dict[str, Any]:
         "can_write": calendar_write.write_connected(),
         "changes": [_change(c) for c in preview.changes],
     }
+    if preview.leftovers is not None:
+        out["leftovers"] = {
+            "count": len(preview.leftovers.events),
+            "series": [
+                {"title": s.title, "weekday": s.weekday, "count": s.count}
+                for s in preview.leftovers.series
+            ],
+        }
+    return out
 
 
 async def calendar_apply(request: Request) -> Response:
@@ -506,6 +521,228 @@ async def proposal_preview(request: Request) -> Response:
         return JSONResponse({"error": "Couldn't read your calendar. Try again."}, status_code=502)
     key = _previews.put(str(request.state.caller), preview, time_.monotonic(), body.id)
     return JSONResponse(_preview_json(key, preview))
+
+
+# --- plan updates (v3-2d) -----------------------------------------------------------------
+#
+# The re-plan rules (engine.replan) propose a new version of the plan; the athlete applies,
+# dismisses or (for a few days) undoes it. These only touch the app's own `programs` and
+# `plan_updates` tables. The calendar follows through the usual preview -> apply above.
+
+
+class UndoBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    version: int = Field(ge=1, le=10**9)
+
+
+async def plan_updates(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+
+    def load() -> dict[str, Any]:
+        items = plan_updates_service.refresh(
+            settings.db_target, settings.tz, _today(settings), settings.program_file
+        )
+        return {
+            "updates": items,
+            "undo": plan_updates_service.last_applied(settings.db_target),
+        }
+
+    return JSONResponse(await run_in_threadpool(load))
+
+
+async def plan_update_apply(request: Request) -> Response:
+    body = await _write_body(request, ProposalBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    try:
+        version, update = await run_in_threadpool(
+            plan_updates_service.apply, settings.db_target, settings.program_file, body.id
+        )
+    except plan_updates_service.PlanUpdateError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    span = plan_updates_service.calendar_range(update, _today(settings))
+    return JSONResponse(
+        {
+            "version": version,
+            "calendar": (
+                {"start": span[0].isoformat(), "end": span[1].isoformat()} if span else None
+            ),
+        }
+    )
+
+
+async def plan_update_dismiss(request: Request) -> Response:
+    body = await _write_body(request, ProposalBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    if not await run_in_threadpool(plan_updates_service.dismiss, settings.db_target, body.id):
+        return JSONResponse({"error": "That plan update is no longer open."}, status_code=409)
+    return JSONResponse({"ok": True})
+
+
+async def plan_update_undo(request: Request) -> Response:
+    body = await _write_body(request, UndoBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    try:
+        version = await run_in_threadpool(
+            plan_updates_service.undo, settings.db_target, body.version
+        )
+    except plan_updates_service.PlanUpdateError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse({"version": version})
+
+
+# --- a new plan from the app (v3-3a) -----------------------------------------------------
+#
+# GET shows what the data says; preview generates a plan (nothing stored) and holds it for
+# 10 minutes under a one-time id; create stores exactly that plan as the active version.
+
+
+class SetupBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    race_name: str = Field(min_length=1, max_length=80)
+    race_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    distance: Literal["10k", "half", "marathon"]
+    goal_time: str | None = Field(default=None, max_length=8, pattern=r"^[0-9:]*$")
+    weekly_km: float | None = Field(default=None, gt=0, le=250)
+    long_km: float | None = Field(default=None, gt=0, le=60)
+    result_distance: Literal["5k", "10k", "half", "marathon"] | None = None
+    result_time: str | None = Field(default=None, max_length=8, pattern=r"^[0-9:]*$")
+    keep_gym: bool = False
+
+
+async def setup(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    view = await run_in_threadpool(
+        plan_setup.setup_view, settings.db_target, settings.tz, _today(settings)
+    )
+    current = _program(settings)
+    view["current"] = (
+        {"race": current.race.name, "date": current.race.date.isoformat()} if current else None
+    )
+    view["can_keep_gym"] = bool(current and current.strength_workouts)
+    return JSONResponse(view)
+
+
+async def setup_preview(request: Request) -> Response:
+    body = await _write_body(request, SetupBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    today_ = _today(settings)
+    try:
+        race_date = date.fromisoformat(body.race_date)
+        plan_request = PlanRequest(
+            race_name=body.race_name,
+            race_date=race_date,
+            distance=body.distance,
+            goal_time=body.goal_time or None,
+            start=today_,
+        )
+        result = None
+        if body.result_distance and body.result_time:
+            result = plan_setup.parse_result(f"{body.result_distance}={body.result_time}")
+    except (ValueError, ValidationError) as exc:
+        reason = exc.errors()[0]["msg"] if isinstance(exc, ValidationError) else str(exc)
+        return JSONResponse({"error": reason.removeprefix("Value error, ")}, status_code=422)
+    current = _program(settings) if body.keep_gym else None
+    try:
+        plan, base = await run_in_threadpool(
+            lambda: plan_setup.build(
+                settings.db_target,
+                settings.tz,
+                plan_request,
+                weekly_km=body.weekly_km,
+                long_km=body.long_km,
+                result=result,
+                workouts=(current.strength_workouts or None) if current else None,
+            )
+        )
+    except PlanError as exc:
+        return JSONResponse({"error": " ".join(exc.reasons)}, status_code=422)
+    key = _plans.put(str(request.state.caller), plan.program, time_.monotonic())
+    return JSONResponse({"id": key, "plan": plan_setup.plan_view(plan, base)})
+
+
+async def setup_create(request: Request) -> Response:
+    body = await _write_body(request, ApplyBody)
+    if isinstance(body, Response):
+        return body
+    program = _plans.take(body.preview_id, str(request.state.caller), time_.monotonic())
+    if program is None:
+        return JSONResponse(
+            {"error": "That preview expired. Make the plan again, then use it."}, status_code=409
+        )
+    settings: Settings = request.app.state.settings
+    note = f"Made in the app: {program.title}."
+    version = await run_in_threadpool(
+        program_store.replace,
+        settings.db_target,
+        settings.program_file,
+        program,
+        "generated",
+        note,
+    )
+    return JSONResponse({"version": version})
+
+
+# --- change my days (v3-3b step 1) --------------------------------------------------------
+
+
+class DaysBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    days: TrainingDays
+    from_week: int = Field(ge=1, le=60)
+
+
+async def days(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    program = await run_in_threadpool(_program, settings)
+    return JSONResponse(plan_days.days_view(program, _today(settings)))
+
+
+async def days_preview(request: Request) -> Response:
+    body = await _write_body(request, DaysBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    program = await run_in_threadpool(_program, settings)
+    try:
+        preview = plan_days.preview(program, body.days, body.from_week, _today(settings))
+    except plan_days.DaysError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    key = _days.put(str(request.state.caller), preview, time_.monotonic())
+    return JSONResponse({"id": key, **plan_days.preview_view(preview)})
+
+
+async def days_apply(request: Request) -> Response:
+    body = await _write_body(request, ApplyBody)
+    if isinstance(body, Response):
+        return body
+    preview = _days.take(body.preview_id, str(request.state.caller), time_.monotonic())
+    if preview is None:
+        return JSONResponse(
+            {"error": "That preview expired. Preview your days again."}, status_code=409
+        )
+    settings: Settings = request.app.state.settings
+    try:
+        version, calendar = await run_in_threadpool(
+            plan_days.apply,
+            settings.db_target,
+            settings.program_file,
+            preview,
+            _today(settings),
+        )
+    except plan_days.DaysError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse({"version": version, "calendar": calendar})
 
 
 # --- phone notifications (v2-4) -----------------------------------------------------------
@@ -674,6 +911,16 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/proposals", proposals),
         Route("/api/proposals/dismiss", proposal_dismiss, methods=["POST"]),
         Route("/api/proposals/preview", proposal_preview, methods=["POST"]),
+        Route("/api/setup", setup),
+        Route("/api/setup/preview", setup_preview, methods=["POST"]),
+        Route("/api/setup/create", setup_create, methods=["POST"]),
+        Route("/api/days", days),
+        Route("/api/days/preview", days_preview, methods=["POST"]),
+        Route("/api/days/apply", days_apply, methods=["POST"]),
+        Route("/api/plan-updates", plan_updates),
+        Route("/api/plan-updates/apply", plan_update_apply, methods=["POST"]),
+        Route("/api/plan-updates/dismiss", plan_update_dismiss, methods=["POST"]),
+        Route("/api/plan-updates/undo", plan_update_undo, methods=["POST"]),
         Route("/api/push", push_status),
         Route("/api/push/subscribe", push_subscribe, methods=["POST"]),
         Route("/api/push/unsubscribe", push_unsubscribe, methods=["POST"]),

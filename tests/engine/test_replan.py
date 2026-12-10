@@ -171,3 +171,65 @@ def test_the_taper_and_race_week_are_never_rebuilt(phase: str) -> None:
         ]
     )
     assert replan(plan, today, acts, fit.estimate(acts, today)) is None
+
+
+@pytest.mark.parametrize("share", [0.6, 0.67, 0.7])
+def test_an_applied_rebuild_settles(share: float) -> None:
+    """Right after applying, the same runs must not propose an update that changes nothing."""
+    plan = _plan()
+    acts = _acts(plan, last_two=share)
+    r = _run(plan, acts)
+    assert r is not None and r.program is not None and r.changes
+    assert _run(r.program, acts) is None
+
+
+# --- chosen days are kept (v3-3b) ---------------------------------------------------------
+
+from coach.program import StructureDay, WeekLayout, is_test_week, text_days  # noqa: E402
+
+CHOSEN = WeekLayout(quality=1, easy=6, upper=0, legs=2, full=3)
+DAYS_NOTE_TEXT = "Your days from Sun 20 Dec: Sun run, Mon gym, Tue run, Wed gym, Thu gym."
+
+
+def _with_days(plan: Program, from_week: int) -> Program:
+    """A pending change of days: weeks from `from_week` (not race week) on chosen days."""
+    weeks = [
+        w.model_copy(update={"layout": CHOSEN})
+        if w.week >= from_week and w.phase != "Race week"
+        else w
+        for w in plan.weeks
+    ]
+    structure = [StructureDay(day="From Sun 20 Dec", session="", kind="header")]
+    return plan.model_copy(
+        update={
+            "weeks": weeks,
+            "weekly_structure": structure,
+            "notes": [*plan.notes, DAYS_NOTE_TEXT],
+        }
+    )
+
+
+@pytest.mark.parametrize("trigger", ["new_fitness", "off_track"])
+def test_a_replan_keeps_the_chosen_days(trigger: str) -> None:
+    base = _plan()
+    plan = _with_days(base, 12)  # week 11 has not started, and stays on the fixed days
+    acts = (
+        _acts(plan, extra=[(TEST_DAY, 5.0, 23.5, "5k test")])
+        if trigger == "new_fitness"
+        else _acts(plan, last_two=0.6)
+    )
+    r = _run(plan, acts)
+    assert r is not None and trigger in r.rules and r.program is not None
+    layouts = {w.week: w.layout for w in r.program.weeks}
+    assert layouts[11] is None
+    assert all(
+        layouts[w.week] == CHOSEN
+        for w in r.program.weeks
+        if w.week >= 12 and w.phase != "Race week"
+    )
+    assert r.program.weekly_structure == plan.weekly_structure
+    assert DAYS_NOTE_TEXT in r.program.notes
+    assert r.program.notes[-1].startswith("Re-planned on")
+    for w in r.program.weeks:  # a test week maps its test by the rule, whatever its text
+        if w.layout is not None and is_test_week(w):
+            assert text_days(w)[1] != 6

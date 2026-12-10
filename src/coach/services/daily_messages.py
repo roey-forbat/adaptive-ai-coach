@@ -24,7 +24,8 @@ from coach.engine.safety import assess
 from coach.integrations.gcal.writer import ensure_recurring_tagged_event, upsert_tagged_event
 from coach.logging import redact
 from coach.morning_brief import MorningBrief, build_morning_brief
-from coach.program import Program, load_program
+from coach.program import Program
+from coach.services import program_store
 from coach.services.dashboard import build_view, load_dashboard_data
 from coach.week_plan import scheduled_session
 
@@ -123,7 +124,7 @@ def publish_brief(
     program: Program | None = None,
     service: Any = None,
 ) -> Outcome:
-    program = program or load_program(settings.program_file)
+    program = program or program_store.current(db_path, settings.program_file)
     if program is None:
         return Outcome(False, "No training program loaded.")
     problem = _writable(db_path, service)

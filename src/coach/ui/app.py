@@ -18,8 +18,7 @@ from coach.analytics.dashboard import PeriodComparison
 from coach.config import Settings, get_settings
 from coach.db.connection import DbTarget, as_target, changed_marker, describe
 from coach.engine.safety import SafetyAssessment
-from coach.program import load_program
-from coach.services import daily_messages, weekly_review
+from coach.services import daily_messages, program_store, weekly_review
 from coach.services import sync as live_sync
 from coach.services.dashboard import (
     DashboardData,
@@ -452,7 +451,7 @@ def _require_passcode() -> None:
 
 def _side_week(slot: DeltaGenerator, data: DashboardData, settings: Settings, today: date) -> None:
     """Sidebar card: program week, km this week, plan progress, race countdown."""
-    program = load_program(settings.program_file)
+    program = program_store.current(data.db_path, settings.program_file)
     week = program.week_for(today) if program else None
     if program is None or week is None:
         return

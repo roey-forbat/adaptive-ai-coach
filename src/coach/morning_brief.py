@@ -62,7 +62,7 @@ def _zone(program: Program, prefix: str) -> str | None:
 def _plan_lines(program: Program, s: DaySession) -> list[str]:
     out: list[str] = []
     if s.kind == "strength":
-        workout = program.strength_workout(s.date.weekday())
+        workout = program.strength_workout_on(s.date)
         race_week = any(r.date == s.date for r in program.race_week)
         if race_week:
             out.append(s.detail)

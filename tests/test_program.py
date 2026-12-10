@@ -212,3 +212,115 @@ def test_program_components_escape() -> None:
     )
     out += components.table([evil], [[evil]], [evil])
     assert "<img" not in out and "&lt;img" in out
+
+
+# --- chosen days (v3-3b) -------------------------------------------------------------------
+
+from pydantic import ValidationError  # noqa: E402
+
+from coach.program import TrainingDays, WeekLayout, text_days  # noqa: E402
+
+CUJ1 = WeekLayout(quality=1, easy=6, upper=0, legs=2, full=3)  # runs Sun + Tue
+
+
+def _with_layout(layout: WeekLayout, *, test: bool = False) -> Program:
+    data = json.loads(json.dumps(PROGRAM))
+    for w in data["weeks"]:
+        w["layout"] = layout.model_dump()
+    if test:
+        data["weeks"][0]["wednesday"] = "2 km warm-up + 5 km test + 1.5 km cool-down"
+        data["weeks"][0]["monday"] = "5 km easy"
+    data["strength_workouts"] = [
+        {"key": k, "name": f"Workout {k}", "weekday": wd}
+        for k, wd in (("A", 6), ("B", 1), ("C", 3))
+    ]
+    return Program.model_validate(data)
+
+
+def test_a_layout_week_reads_from_its_days() -> None:
+    program = _with_layout(CUJ1)
+    week = [session_for(program, date(2026, 11, 8) + timedelta(days=i)) for i in range(7)]
+    assert [(s.kind, s.title, s.gym_role) for s in week] == [
+        ("easy", "Easy run", None),  # Sunday
+        ("strength", "Gym: Upper body", "upper"),
+        ("quality", "Quality run", None),  # Tuesday
+        ("strength", "Gym: Leg day", "legs"),
+        ("strength", "Gym: Full body", "full"),
+        ("long", "Long run (Fri or Sat)", None),
+        ("long", "Long run (Fri or Sat)", None),
+    ]
+    assert week[2].detail.startswith("7 km") and week[0].detail == "6 km easy"
+    assert week[5].flexible and week[6].flexible
+
+
+def test_an_off_day_is_rest_on_a_layout_week() -> None:
+    program = _with_layout(WeekLayout(quality=0, easy=2, upper=6))
+    tuesday = session_for(program, date(2026, 11, 10))
+    assert (tuesday.kind, tuesday.title) == ("rest", "Rest day")
+
+
+@pytest.mark.parametrize(
+    ("quality", "easy", "expected"),
+    [(0, 2, (0, 2)), (1, 6, (6, 1)), (2, 3, (3, 2)), (0, 1, (0, 1)), (3, 6, (6, 3))],
+)
+def test_the_test_avoids_the_days_next_to_the_long_run(
+    quality: int, easy: int, expected: tuple[int, int]
+) -> None:
+    """In a test week the test goes on the easy day, unless that is Sunday or Thursday."""
+    program = _with_layout(WeekLayout(quality=quality, easy=easy), test=True)
+    assert text_days(program.weeks[0]) == expected
+    assert text_days(program.weeks[1]) == (quality, easy)  # not a test week
+
+
+def test_fixed_weeks_get_the_gym_role_from_the_weekday(program: Program) -> None:
+    sunday, tuesday = (
+        session_for(program, date(2026, 11, 8)),
+        session_for(program, date(2026, 11, 10)),
+    )
+    assert (sunday.title, sunday.gym_role) == ("Gym: Upper body", "upper")
+    assert (tuesday.title, tuesday.gym_role) == ("Gym: Lower body", "legs")
+
+
+def test_strength_workout_on() -> None:
+    program = _with_layout(CUJ1)
+    names = {
+        i: (
+            w.name
+            if (w := program.strength_workout_on(date(2026, 11, 8) + timedelta(days=i)))
+            else None
+        )
+        for i in range(5)
+    }
+    assert names == {0: None, 1: "Workout A", 2: None, 3: "Workout B", 4: "Workout C"}
+    fixed = Program.model_validate(
+        {**_with_layout(CUJ1).model_dump(mode="json"), "weeks": PROGRAM["weeks"]}
+    )
+    assert fixed.strength_workout_on(date(2026, 11, 10)).name == "Workout B"  # type: ignore[union-attr]
+
+
+def test_training_days_are_checked() -> None:
+    ok = {"sun": "gym", "mon": "run", "tue": "gym", "wed": "run", "thu": "off"}
+    assert TrainingDays.model_validate(ok).as_dict() == ok
+    for bad in (
+        {**ok, "thu": "run"},
+        {**ok, "mon": "off"},
+        {k: v for k, v in ok.items() if k != "sun"},
+        {**ok, "fri": "run"},
+        {**ok, "sun": "swim"},
+    ):
+        with pytest.raises(ValidationError):
+            TrainingDays.model_validate(bad)
+    assert TrainingDays.from_layout(CUJ1).as_dict() == {
+        "sun": "run",
+        "mon": "gym",
+        "tue": "run",
+        "wed": "gym",
+        "thu": "gym",
+    }
+
+
+def test_a_layout_must_use_different_training_days() -> None:
+    with pytest.raises(ValidationError):
+        WeekLayout(quality=0, easy=0)
+    with pytest.raises(ValidationError):
+        WeekLayout(quality=0, easy=2, upper=4)  # Friday is the long run's

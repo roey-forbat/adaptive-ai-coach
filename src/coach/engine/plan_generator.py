@@ -853,7 +853,7 @@ def generate(
         + "; adjust to heat and hills on the day.",
         success_signs=_success_signs(dist, p, peak_long),
         strength_workouts=(
-            list(strength_workouts) if strength_workouts is not None else _gym_workouts()
+            list(strength_workouts) if strength_workouts is not None else gym_workouts()
         ),
         strength_volume=[
             StrengthVolume(weeks=w, upper=u, lower=lo) for w, u, lo in volume_rows if w[0] <= w[1]
@@ -880,7 +880,7 @@ def generate(
     return GeneratedPlan(program, goal, warnings)
 
 
-def _gym_workouts() -> list[StrengthWorkout]:
+def gym_workouts() -> list[StrengthWorkout]:
     """Three gym sessions for a runner (Sun/Tue/Thu, the weekly shape's gym days).
 
     A keeps upper-body strength, B builds the legs and hips runners need (heavy, low reps,

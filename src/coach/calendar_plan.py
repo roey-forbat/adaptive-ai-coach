@@ -5,7 +5,8 @@ Pure functions, no I/O. The athlete's choices (2026-11-18):
 - the title is just the session ("Easy run", "Long run", "Gym – Upper", ...), in English;
 - the description holds the full session from the program (structure, distance, paces,
   or the gym exercises with sets/reps);
-- the long run goes on Friday (Saturday is rest);
+- the long run goes on Friday (Saturday is rest), unless a week's chosen days put it on
+  Saturday (`WeekLayout.long_day`, v3-3b);
 - existing training events on the same day are UPDATED IN PLACE (no duplicates).
 
 Nothing here talks to Google: `integrations/gcal/writer.py` applies a reviewed list of
@@ -14,14 +15,15 @@ changes, and only after the athlete clicks the approve button in the app.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
 from coach.domain.models import Sport
 from coach.integrations.gcal.classify import classify
-from coach.program import DaySession, Program, session_for
+from coach.program import DaySession, GymRole, Program, session_for
 
 Category = Literal["run", "strength"]
 Action = Literal["create", "update", "unchanged"]
@@ -30,14 +32,29 @@ TAG_KEY = "adaptiveCoach"  # extendedProperties.private marker on events the app
 DATE_KEY = "coachDate"
 KM_KEY = "coachKm"
 DETAIL_KEY = "coachDetail"
+HASH_KEY = "coachHash"  # what the app wrote (title, start, description), see content_hash
 DETAIL_MAX = 300
+MAX_TEXT = 8000  # the longest description written or read
 
-GYM_TITLES = {6: "Gym – Upper", 1: "Gym – Legs", 3: "Gym – Full body"}
+GYM_TITLES: dict[GymRole, str] = {
+    "upper": "Gym – Upper",
+    "legs": "Gym – Legs",
+    "full": "Gym – Full body",
+}
 RUN_TITLES = {"quality": "Quality run", "test": "Test run", "easy": "Easy run", "long": "Long run"}
 FOOTER = (
     "Planned by Adaptive AI Coach from your training program. You can move or edit this "
     "event; the app follows your calendar."
 )
+
+
+def content_hash(title: str, start: datetime, description: str) -> str:
+    """A short mark of what the app wrote, so a later edit by the athlete can be told apart.
+
+    The same value for a planned event and for that event read back from Google.
+    """
+    parts = (title[:500], start.astimezone(UTC).isoformat(), description[:MAX_TEXT])
+    return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
@@ -55,6 +72,7 @@ class PlannedEvent:
         props = {TAG_KEY: "1", DATE_KEY: self.day.isoformat(), DETAIL_KEY: self.detail[:DETAIL_MAX]}
         if self.km is not None:
             props[KM_KEY] = f"{self.km:g}"
+        props[HASH_KEY] = content_hash(self.title, self.start, self.description)
         return props
 
 
@@ -70,6 +88,7 @@ class ExistingEvent:
     start: datetime
     end: datetime
     private: dict[str, str] = field(default_factory=dict)
+    recurring_id: str | None = None  # the repeating series this event belongs to
 
     @property
     def category(self) -> Category | None:
@@ -140,7 +159,7 @@ def _gym_description(program: Program, s: DaySession) -> str:
     race_week = any(r.date == s.date for r in program.race_week)
     if race_week:
         lines += [s.detail, ""]
-    workout = program.strength_workout(s.date.weekday())
+    workout = program.strength_workout_on(s.date)
     if workout and (not race_week or "strength a" in s.detail.lower()):
         lines.append(workout.name)
         lines += [
@@ -173,8 +192,8 @@ def plan_for_day(
     start = datetime.combine(day, start_time, tzinfo=tz)
     end = start + timedelta(minutes=minutes)
     if s.kind == "strength":
-        title = GYM_TITLES.get(day.weekday(), "Gym")
-        workout = program.strength_workout(day.weekday())
+        title = GYM_TITLES[s.gym_role] if s.gym_role else "Gym"
+        workout = program.strength_workout_on(day)
         detail = s.detail if s.title == "Race week" else (workout.name if workout else title)
         return PlannedEvent(
             day, "strength", title, _gym_description(program, s), detail, None, start, end
@@ -226,7 +245,11 @@ def planned_events(
     out: list[PlannedEvent] = []
     day = first
     while day <= last:
-        event = plan_for_day(program, day, tz, start_time=start_time, minutes=minutes)
+        week = program.week_for(day)
+        long_day = week.layout.long_day if week and week.layout and week.layout.long_day else 4
+        event = plan_for_day(
+            program, day, tz, start_time=start_time, minutes=minutes, long_run_weekday=long_day
+        )
         if event is not None:
             out.append(event)
         day += timedelta(days=1)
@@ -242,7 +265,7 @@ def _same(p: PlannedEvent, e: ExistingEvent) -> bool:
         and e.description == p.description
         and e.start == p.start
         and e.end == p.end
-        and all(e.private.get(k) == v for k, v in p.private_props().items())
+        and all(e.private.get(k) == v for k, v in p.private_props().items() if k != HASH_KEY)
     )
 
 
@@ -272,3 +295,39 @@ def diff(planned: list[PlannedEvent], existing: list[ExistingEvent]) -> list[Cha
         used.add(match.event_id)
         changes.append(Change("unchanged" if _same(p, match) else "update", p, match))
     return changes
+
+
+# --- leftovers (v3-3b) -----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SeriesLine:
+    title: str
+    weekday: int  # Monday = 0 ... Sunday = 6
+    count: int
+
+
+@dataclass(frozen=True)
+class Leftovers:
+    """Training events in the range that no planned event will use (after a change of days)."""
+
+    events: tuple[ExistingEvent, ...]
+    series: tuple[SeriesLine, ...]
+
+
+def leftovers(changes: list[Change], existing: list[ExistingEvent]) -> Leftovers:
+    used = {c.existing.event_id for c in changes if c.existing is not None}
+    left = tuple(
+        e
+        for e in sorted(existing, key=lambda e: (e.start, e.event_id))
+        if e.event_id not in used and e.category is not None
+    )
+    groups: dict[str, list[ExistingEvent]] = {}
+    for e in left:
+        if e.recurring_id:
+            groups.setdefault(e.recurring_id, []).append(e)
+    series = tuple(
+        SeriesLine(events[0].title, events[0].day.weekday(), len(events))
+        for events in groups.values()
+    )
+    return Leftovers(left, series)

@@ -79,7 +79,7 @@ def test_no_data_and_nothing_entered_asks_instead_of_guessing() -> None:
     with pytest.raises(PlanError) as err:
         plan_setup.make_baseline(plan_setup.empty_baseline(TODAY))
     text = " ".join(err.value.reasons)
-    assert "--weekly-km" in text and "--recent-result" in text
+    assert "weekly km" in text and "recent race or test result" in text
 
 
 @pytest.mark.parametrize(
@@ -150,7 +150,8 @@ def test_cli_without_a_database_needs_every_number(
 ) -> None:
     missing = tmp_path / "none.sqlite"
     assert plan_generate.main(_args(missing, tmp_path)) == 2
-    assert "No database" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "No running data yet" in err and "--recent-result" in err
     entered = ("--weekly-km", "32", "--long-km", "16", "--recent-result", "10k=52:00")
     assert plan_generate.main(_args(missing, tmp_path, *entered)) == 0
     assert "VDOT" in capsys.readouterr().out
@@ -209,6 +210,27 @@ def test_replan_summary_lists_reasons_and_week_changes() -> None:
 
     plan = _plan()
     result = _run(plan, _acts(plan, last_two=0.6))
-    text = plan_setup.replan_summary(result)
+    text = plan_setup.replan_summary(plan_setup.replan_view(result))
     assert text.startswith("Proposed plan update:")
     assert "Weeks from week 10" in text and "(was:" in text and "Goal check" in text
+
+
+def test_replan_view_labels_the_chosen_days() -> None:
+    """v3-3b: a plan update on chosen days says "Quality · Tue", not "Mon"."""
+    from tests.engine.test_replan import TEST_DAY, _acts, _plan, _run, _with_days
+
+    plan = _with_days(_plan(), 11)
+    result = _run(plan, _acts(plan, extra=[(TEST_DAY, 5.0, 23.5, "5k test")]))
+    assert result is not None and result.program is not None
+    view = plan_setup.replan_view(result)
+    chosen = [c for c in view["changes"] if c["week"] >= 11 and c["phase"] != "Race week"]
+    labels = {s["label"] for c in chosen for s in c["sessions"]}
+    assert labels, view["changes"]
+    assert labels <= {
+        "Quality · Tue",
+        "Easy · Sun",
+        "Easy · Tue",
+        "Test · Sun",
+        "Test · Tue",
+        "Long",
+    }

@@ -262,14 +262,51 @@ Sun/Tue/Thu, quality run Monday, easy run Wednesday, long run Friday or Saturday
 - **Origin (v3-2a):** a generated plan records how it was made (distance, goal, starting
   volume, fitness, date, generated or kept gym), so the remaining weeks can be rebuilt with
   the same rules. A hand-written plan has none and is never rebuilt.
-- **Not yet (later phases):** choosing your own training days and the number of runs
-  (v3-3 onboarding), and 5K plans.
+- **Not yet (later phases):** the number of runs (always three: quality, easy, long), and
+  5K plans. Choosing your days: see "Your training days".
+
+## Your training days (v3-3b, `engine/week_layout.py`, `services/plan_days.py`)
+
+"Change my days" on the Plan screen, for a plan the coach made (a hand-written plan keeps
+its days). You mark Sunday to Thursday as run, gym or off, with exactly two run days, and
+the first week the change starts (next week at the earliest, the taper at the latest).
+Friday and Saturday stay the long run on one and rest on the other. The coach places the
+sessions once and shows each day with its reason before anything is stored.
+
+- **What is placed:** the quality run, the easy run, and up to three gym sessions: upper
+  body, leg day, full body. With two gym days full body is left out; with one, leg day
+  (full body if that day is Thursday). Each left-out session is named.
+- **The rules, in order** (the long run is Friday or Saturday by feel, so each rule names
+  the case it protects; the coach tries every arrangement, at most 12, and keeps the one
+  that breaks the fewest, compared rule by rule):
+  - R1 the quality run is not on Sunday (the day after a Saturday long run);
+  - R2 the quality run is not on Thursday (the day before a Friday long run);
+  - R3 leg day is not the day before the quality run, and not on Thursday;
+  - P1 leg day is the day after the quality run (hard days together, easy days easy);
+  - P2 full body is on Thursday; P3 upper body is on the first gym day.
+  R1 always holds. When R2 or leg-day-on-Thursday breaks, the calendar puts that week's
+  long run on Saturday and the preview says so. Broken rules are warnings, never refusals:
+  the athlete decides. Sessions are never made easier to fit a rule.
+- **Test weeks:** the 5 km test goes on the easy day, unless that day is Sunday or
+  Thursday (next to the long run); then it takes the quality day. Leg day the day before
+  the test is allowed (the author's choice: a slightly tired test only gives slightly
+  easier paces, the safe direction).
+- **The default days** (gym Sun/Tue/Thu, runs Mon/Wed) give today's week exactly and are
+  stored as no layout.
+- **What changes:** only the days, from the chosen week to the taper; distances, paces and
+  volume stay. It is stored as a new plan version (Undo for 7 days). Re-plans keep each
+  week's days. The calendar card then adds the new events and lists the old ones for you to
+  remove in Google Calendar; the app deletes nothing.
 
 ## Re-planning (v3-2b, `engine/replan.py`)
 
 A generated plan is checked against what actually happened. The engine only **proposes** a
-new plan; the athlete approves it (for now: `python -m coach.replan --out` writes a new
-file; v3-2c/d add the in-app preview). Like the session proposals, nothing changes by itself.
+new plan; the athlete approves it (`python -m coach.active_plan check`, then `apply` or
+`dismiss`, or the "Coach suggests · plan update" card on Today and Plan, v3-2d). The nightly
+job runs the check after syncing. Like the session proposals, nothing changes by itself, and
+every earlier plan version is kept (`restore` goes back; the app offers Undo for 7 days).
+Undoing counts as declining: the same update is not offered again, but a new situation (a
+new test, or two more weeks off plan) makes a new one.
 
 - **New fitness** (`new_fitness`): a test or race run (named so in Garmin) newer than the
   plan's fitness moves VDOT by **0.5 or more, either way** → the remaining weeks get paces
@@ -290,7 +327,10 @@ file; v3-2c/d add the in-app preview). Like the session proposals, nothing chang
   fitness and the remaining weeks and reported, so the athlete decides about the goal.
 - **Settles:** an applied update records the new fitness in the plan's origin, so the same
   test doesn't propose it again. Each update has a key (rules, week, fitness, first week's
-  km) for the dismiss-once rule of v3-2c/d.
+  km, and the plan it was made from) so a dismissed update never returns; applying is
+  refused if the plan changed after the update was made.
+- **Calendar:** an approved update changes the plan, not the calendar. The changed weeks
+  reach the calendar through the usual preview → apply.
 - **Not yet:** illness from check-ins as a direct trigger (it shows up through the volume
   rule), and moving the race.
 

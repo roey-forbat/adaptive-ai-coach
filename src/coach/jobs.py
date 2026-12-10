@@ -23,13 +23,14 @@ from coach.logging import redact
 def morning_brief() -> int:
     from coach import brief
     from coach.config import get_settings
-    from coach.program import load_program
-    from coach.services import push
+    from coach.services import program_store, push
 
     code = brief.main(["--publish", "--if-due"])
     settings = get_settings()
     out = push.notify_brief_if_due(
-        settings.db_target, settings, load_program(settings.program_file)
+        settings.db_target,
+        settings,
+        program_store.current(settings.db_target, settings.program_file),
     )
     if out is not None:
         print(f"push: {out.message}")
@@ -76,6 +77,17 @@ def nightly() -> int:
     if reminder is not None:
         print(reminder.message)
         ok &= reminder.ok
+    try:  # v3-2d: check a generated plan against the fresh data (only proposes)
+        from datetime import datetime
+
+        from coach.services import plan_updates
+
+        today = datetime.now(settings.tz).date()
+        found = plan_updates.refresh(target, settings.tz, today, settings.program_file)
+        print(f"plan updates: {len(found)} open")
+    except Exception as exc:
+        print(f"plan updates: check failed ({redact(type(exc).__name__)})")
+        ok = False
     made = backup.backup_if_due(settings)
     print(f"backup: {made.path.name if made else 'not due'}")
     return 0 if ok else 1

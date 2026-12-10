@@ -376,3 +376,15 @@ def test_app_message_events_are_not_training(tag: str) -> None:
     assert plan is None and not row.is_training and row.title is None
     plain = ev("m2", "Gym – Full body", date(2026, 11, 19))
     assert map_event(plain, "primary", TZ)[1] is not None  # type: ignore[index]
+
+
+def test_brief_names_the_workout_for_the_role_on_chosen_days() -> None:
+    """v3-3b: runs Sunday + Tuesday, so Monday is upper body and Wednesday leg day."""
+    layout = {"quality": 1, "easy": 6, "upper": 0, "legs": 2, "full": 3}
+    weeks = [{**w, "layout": layout} for w in PROGRAM["weeks"]]
+    program = Program.model_validate({**PROGRAM, **GYM, "weeks": weeks})
+    rec = _recovery(7.1)
+    monday = build_morning_brief(program, session_for(program, WEEK2[1]), rec, CLEAR, None, None)
+    assert monday is not None and "Workout A – Upper Strength" in monday.plan
+    wednesday = build_morning_brief(program, session_for(program, WEEK2[3]), rec, CLEAR, None, None)
+    assert wednesday is not None and "Workout B – Lower Body" in wednesday.plan

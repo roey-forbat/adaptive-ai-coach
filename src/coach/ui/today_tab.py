@@ -7,7 +7,6 @@ No AI calls.
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -22,13 +21,14 @@ from coach.db.connection import DbTarget, as_target
 from coach.domain.labels import workout_label
 from coach.insights import GoalProgress, Insight, goal_progress, week_review, workout_insights
 from coach.morning_brief import build_morning_brief
-from coach.program import Program, load_program
-from coach.services import calendar_write
+from coach.program import Program, ProgramWeek
+from coach.services import calendar_write, program_store
 from coach.services import checkin as checkin_service
 from coach.services import today as today_service
 from coach.services import weekly_review as weekly_review_service
 from coach.services.coach import CoachService, CoachSnapshot
 from coach.services.dashboard import DashboardData
+from coach.services.plan import week_labels
 from coach.ui import components as ui
 from coach.ui import format as fmt
 from coach.week_plan import WeekPlanView, build_week_plan, scheduled_session
@@ -50,15 +50,17 @@ KIND_LABEL = {
 
 
 @st.cache_resource(show_spinner=False)
+def _week_texts(w: ProgramWeek) -> tuple[str, str]:
+    """The quality and easy cells; a week on chosen days (v3-3b) starts each with its day."""
+    if w.layout is None:
+        return w.monday, w.wednesday
+    first, second, _ = week_labels(w, style="short")
+    return f"{first}: {w.monday}", f"{second}: {w.wednesday}"
+
+
 def _service(db_path: str, tz_name: str) -> CoachService:
     # The LLM object exists only for the service signature; AI calls are disabled by setting.
     return CoachService(as_target(db_path), ZoneInfo(tz_name), CoachLLM(get_settings().llm_model))
-
-
-@st.cache_data(show_spinner=False)
-def _program(path: str, mtime: float) -> Program | None:
-    del mtime  # cache key: reload when the file changes
-    return load_program(Path(path))
 
 
 def _html(markup: str) -> None:
@@ -247,7 +249,14 @@ def _program_tables(program: Program, today: date) -> None:
     for note in program.notes:
         _html(f'<div class="ac-p">• {ui._e(note)}</div>')
     _html(ui.heading("Weekly structure"))
-    _html(ui.table(["Day", "Session"], [(d.day, d.session) for d in program.weekly_structure]))
+    structure = program.weekly_structure
+    _html(
+        ui.table(
+            ["Day", "Session"],
+            [(d.day, d.session) for d in structure],
+            ["head" if d.kind == "header" else "" for d in structure],
+        )
+    )
     _html(ui.heading("Pace & intensity key"))
     _html(
         ui.table(
@@ -268,8 +277,7 @@ def _program_tables(program: Program, today: date) -> None:
                 w.week,
                 f"{w.start:%d %b}–{w.end:%d %b}",
                 w.phase,
-                w.monday,
-                w.wednesday,
+                *_week_texts(w),
                 w.long,
                 f"{w.total_km:g}" if w.total_km else "",
             )
@@ -614,8 +622,7 @@ def render_today(data: DashboardData) -> None:
     service = _service(str(data.db_path), settings.timezone)
     today = datetime.now(settings.tz).date()
     snap = service.snapshot(today)
-    path = settings.program_file
-    program = _program(str(path), path.stat().st_mtime) if path.is_file() else None
+    program = program_store.current(data.db_path, settings.program_file)
 
     longest = _longest_recent_km(snap.data, today)
     progress = []
@@ -678,7 +685,7 @@ def render_today(data: DashboardData) -> None:
             _program_tables(program, today)
     else:
         st.info(
-            f"No training program loaded. Put it at `{path.as_posix()}` "
+            f"No training program loaded. Put it at `{settings.program_file.as_posix()}` "
             "to see your weekly plan here."
         )
 

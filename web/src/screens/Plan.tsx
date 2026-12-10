@@ -6,13 +6,17 @@ import {
   Circle,
   CircleDot,
   Moon,
+  Plus,
   XCircle,
   type LucideIcon,
 } from 'lucide-react'
 import { applyCalendar, goSignIn, loadPlan, previewCalendar, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel, km, pct } from '../lib/format'
 import type { CalendarPreview, DayStatus, Plan, PlanDay, WriteResult } from '../lib/types'
-import { Card, Kicker, Points } from '../components/ui'
+import { Card, Field, INPUT, Kicker, Points } from '../components/ui'
+import ChangeDays from '../components/ChangeDays'
+import NewPlan from '../components/NewPlan'
+import PlanUpdates from '../components/PlanUpdates'
 import PreviewList from '../components/PreviewList'
 
 type Loaded = Extract<Plan, { available: true }>
@@ -31,6 +35,8 @@ export default function PlanScreen() {
     | { kind: 'ready'; plan: Plan; offline: boolean }
     | { kind: 'error'; message: string; signin: boolean }
   >({ kind: 'loading' })
+  const [making, setMaking] = useState(false)
+  const [made, setMade] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -77,13 +83,24 @@ export default function PlanScreen() {
       </div>
     )
   }
-  if (!state.plan.available) {
+  const done = () => {
+    setMaking(false)
+    setMade(true)
+    window.scrollTo({ top: 0 })
+    void refresh()
+  }
+  if (!state.plan.available || making) {
     return (
-      <div className="pt-4">
-        <h1 className="font-display text-[1.75rem]">Plan</h1>
-        <Card className="mt-4">
-          <p className="text-muted">No training program is loaded yet.</p>
-        </Card>
+      <div className="space-y-4 pt-2">
+        <header>
+          <h1 className="font-display text-[1.75rem] leading-tight">New plan</h1>
+          <p className="text-muted">
+            {state.plan.available
+              ? 'Pick your next race; the coach builds the weeks from your running.'
+              : 'No plan yet. Pick a race and the coach builds the weeks from your running.'}
+          </p>
+        </header>
+        <NewPlan onDone={done} onCancel={state.plan.available ? () => setMaking(false) : undefined} />
       </div>
     )
   }
@@ -98,8 +115,31 @@ export default function PlanScreen() {
           {p.race.goal_pace ? ` (${p.race.goal_pace})` : ''}
         </p>
         {state.offline ? <p className="mt-1 text-caution">Offline: showing the last copy.</p> : null}
+        {!state.offline ? (
+          <button
+            type="button"
+            onClick={() => {
+              setMade(false)
+              setMaking(true)
+              window.scrollTo({ top: 0 })
+            }}
+            className="mt-2 flex h-10 items-center gap-1.5 rounded-[14px] bg-raised px-3 font-semibold"
+          >
+            <Plus aria-hidden className="size-4" />
+            New plan
+          </button>
+        ) : null}
       </header>
+      {made ? (
+        <p role="status" className="flex gap-2 px-1">
+          <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-done" />
+          Your new plan is active. To put its sessions in your calendar, use "Send the plan to Google Calendar"
+          below.
+        </p>
+      ) : null}
+      <PlanUpdates stamp={null} withUndo onChanged={() => void refresh()} />
       {p.week ? <WeekCard week={p.week} /> : null}
+      {p.can_change_days && !state.offline ? <ChangeDays onChanged={() => void refresh()} /> : null}
       <CalendarCard plan={p} onWritten={refresh} />
       <ProgramSections program={p.program} />
     </div>
@@ -316,17 +356,6 @@ function CalendarCard({ plan, onWritten }: { plan: Loaded; onWritten: () => void
   )
 }
 
-const INPUT =
-  'h-12 w-full rounded-[8px] border border-field-edge bg-night px-3 text-ink [color-scheme:dark]'
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block font-semibold">{label}</span>
-      {children}
-    </label>
-  )
-}
 
 // --- the full program --------------------------------------------------------------------
 
@@ -375,11 +404,17 @@ function ProgramSections({ program }: { program: Loaded['program'] }) {
       {program.weekly_structure.length ? (
         <Section title="Weekly structure">
           <ul className="space-y-1">
-            {program.weekly_structure.map((d) => (
-              <li key={d.day}>
-                <span className="font-semibold">{d.day}</span> <span className="text-muted">· {d.session}</span>
-              </li>
-            ))}
+            {program.weekly_structure.map((d, i) =>
+              d.kind === 'header' ? (
+                <li key={i} className={`label text-sunrise ${i ? 'pt-2' : ''}`}>
+                  {d.day}
+                </li>
+              ) : (
+                <li key={i}>
+                  <span className="font-semibold">{d.day}</span> <span className="text-muted">· {d.session}</span>
+                </li>
+              ),
+            )}
           </ul>
         </Section>
       ) : null}
@@ -402,15 +437,11 @@ function ProgramSections({ program }: { program: Loaded['program'] }) {
                   </p>
                   <p className="text-muted">{w.phase}</p>
                   <ul className="mt-1 space-y-0.5">
-                    <li>
-                      <span className="label mr-1 text-muted">Quality</span> {w.quality}
-                    </li>
-                    <li>
-                      <span className="label mr-1 text-muted">Easy</span> {w.easy}
-                    </li>
-                    <li>
-                      <span className="label mr-1 text-muted">Long</span> {w.long}
-                    </li>
+                    {[w.quality, w.easy, w.long].map((text, i) => (
+                      <li key={i}>
+                        <span className="label mr-1 text-muted">{w.labels[i]}</span> {text}
+                      </li>
+                    ))}
                   </ul>
                 </li>
               ))}

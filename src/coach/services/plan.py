@@ -6,11 +6,11 @@ program. Reads only; the calendar write lives in `services.calendar_write`.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 from coach.db.connection import DbTarget
-from coach.program import Program
+from coach.program import Program, ProgramWeek, is_test_week, text_days
 from coach.services import calendar_write
 from coach.services.today import load_state
 from coach.week_plan import build_week_plan
@@ -26,6 +26,23 @@ KIND_LABEL = {
     "rest": "Rest",
     "none": "",
 }
+
+
+SHORT_DAY = {6: "Sun", 0: "Mon", 1: "Tue", 2: "Wed", 3: "Thu"}
+
+
+def week_labels(
+    week: ProgramWeek, *, style: Literal["plan", "short"] = "plan"
+) -> tuple[str, str, str]:
+    """Labels for a week's `monday` / `wednesday` / `long` texts.
+
+    Fixed weeks keep today's labels; a week on chosen days (v3-3b) names the kind and day.
+    """
+    if week.layout is None:
+        return ("Quality", "Easy", "Long") if style == "plan" else ("Mon", "Wed", "Long")
+    first, second = text_days(week)
+    kinds = ("Easy", "Test") if is_test_week(week) else ("Quality", "Easy")
+    return f"{kinds[0]} · {SHORT_DAY[first]}", f"{kinds[1]} · {SHORT_DAY[second]}", "Long"
 
 
 def next_sunday(today: date) -> date:
@@ -83,7 +100,7 @@ def _program(program: Program, today: date) -> dict[str, Any]:
         "title": program.title,
         "notes": list(program.notes),
         "weekly_structure": [
-            {"day": d.day, "session": d.session} for d in program.weekly_structure
+            {"day": d.day, "session": d.session, "kind": d.kind} for d in program.weekly_structure
         ],
         "paces": [
             {"type": p.type, "pace": p.pace, "rpe": p.rpe, "purpose": p.purpose}
@@ -104,6 +121,7 @@ def _program(program: Program, today: date) -> dict[str, Any]:
                         "easy": w.wednesday,
                         "long": w.long,
                         "total_km": w.total_km,
+                        "labels": list(week_labels(w)),
                         "state": state(w.week, w.end),
                     }
                     for w in program.weeks
@@ -141,6 +159,8 @@ def build_plan(
             "start_date": program.start_date.isoformat(),
         },
         "week": _week(program, db_path, tz, today),
+        "can_change_days": program.origin is not None
+        and any(w.start >= next_sunday(today) and w.phase != "Race week" for w in program.weeks),
         "program": _program(program, today),
         "calendar": {
             "read": calendar_write.read_connected(),

@@ -37,7 +37,7 @@ from coach.engine.plan_generator import (
     check_goal,
     generate,
 )
-from coach.program import Program, ProgramWeek
+from coach.program import DAYS_NOTE, Program, ProgramWeek
 
 Rule = Literal["new_fitness", "off_track"]
 
@@ -78,7 +78,7 @@ class Replan:
         """Same situation -> same key (for proposals: dismissed ones never return)."""
         origin = self.program.origin if self.program else None
         vdot = f"{origin.vdot:g}" if origin else "-"
-        first = next((c for c in self.changes), None)
+        first = self.changes[0] if self.changes else None
         km = f"{first.after_km:g}" if first and first.after_km is not None else "-"
         return f"replan:{'+'.join(self.rules)}:w{self.from_week}:v{vdot}:{km}"
 
@@ -227,7 +227,12 @@ def replan(
     except PlanError as exc:
         return Replan(rules, [*reasons, *exc.reasons], from_week, None)
 
-    by_week = {w.week: w for w in new.program.weeks}
+    # Keep the athlete's chosen days (v3-3b): each rebuilt week takes the stored week's layout.
+    stored_layout = {w.week: w.layout for w in program.weeks}
+    by_week = {
+        w.week: w.model_copy(update={"layout": stored_layout.get(w.week)})
+        for w in new.program.weeks
+    }
     weeks = [w if w.start <= today else by_week.get(w.week, w) for w in program.weeks]
     changes = [
         WeekChange(
@@ -252,12 +257,16 @@ def replan(
         for z in new.program.paces
         if z.type in old_paces and old_paces[z.type] != z.pace
     ]
+    if not changes and not pace_changes:
+        return None  # the rebuild lands on the same plan (e.g. right after applying one)
     remaining = sum(1 for w in weeks if w.start > today and w.phase not in FIXED_PHASES)
     note = f"Re-planned on {today:%d %b %Y} from week {from_week}: " + " ".join(reasons)
+    days_notes = [n for n in program.notes if n.startswith(DAYS_NOTE)]
     updated = new.program.model_copy(
         update={
             "weeks": weeks,
-            "notes": [*new.program.notes, note],
+            "weekly_structure": program.weekly_structure or new.program.weekly_structure,
+            "notes": [*new.program.notes, *days_notes, note],
         }
     )
     return Replan(

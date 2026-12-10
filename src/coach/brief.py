@@ -14,8 +14,8 @@ from datetime import date, datetime
 
 from coach.config import get_settings
 from coach.logging import setup_logging
-from coach.program import load_program
 from coach.services import daily_messages as dm
+from coach.services import program_store
 from coach.services import sync as live_sync
 
 
@@ -32,9 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     settings = get_settings()
     setup_logging(settings.log_level)
-    program = load_program(settings.program_file)
+    program = program_store.current(settings.db_target, settings.program_file)
     if program is None:
-        print(f"No training program at {settings.program_file}.")
+        print(f"No training program (none stored, and none at {settings.program_file}).")
         return 2
     db_path, now = settings.db_target, datetime.now(settings.tz)
     if args.reminder:
