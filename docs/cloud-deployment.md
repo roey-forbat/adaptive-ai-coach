@@ -16,13 +16,15 @@
 | PC | The Windows tasks are **disabled** (re-enable with `Enable-ScheduledTask`), and the local dashboard is stopped. The local SQLite file and OneDrive backups stay as a fallback. |
 
 **Redeploy** (one image for the service and the jobs):
-1. Build: `gcloud builds submit . --region europe-west1 --tag europe-west1-docker.pkg.dev/<PROJECT>/cloud-run-source-deploy/coach:v2-app`. The Dockerfile's Node stage builds `web/`; `web/node_modules` and `web/dist` are never uploaded.
+1. Build: `gcloud builds submit . --region europe-west1 --tag europe-west1-docker.pkg.dev/<PROJECT>/cloud-run-source-deploy/coach:<tag>` (`v3-app` since 2026-12-10). The Dockerfile's Node stage builds `web/`; `web/node_modules` and `web/dist` are never uploaded.
 2. Deploy: `gcloud run deploy coach --image <that image@digest> --region europe-west1`. The command (`python -m coach.api --host 0.0.0.0`), env, secrets and IAP are kept from the existing service.
 3. Point the 3 jobs at the same digest: `gcloud run jobs update <job> --image <image@digest>`. Each job keeps its own `python -m coach.jobs …` command.
 
 **Phone notifications (v2-4c, live since 2026-12-01, revision coach-00014):** the user ran `python -m coach.push_key --create` and `--to-cloud` (secret `coach-push-key`: 4 of the 6 free active versions). The service and the brief/review jobs get `COACH_SECRET_PUSH_VAPID_PRIVATE_KEY` from that secret and `COACH_PUSH_CONTACT` (the app's URL) as an env var. The review job's command becomes `python -m coach.jobs evening` and its schedule `30 17 * * *` (still 3 scheduler jobs, the free limit). The secret is readable only by `coach-runner`.
 
-**Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1`, using the previous v2 revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
+**v3 (2026-12-10, revision coach-00015, image tag `v3-app`):** plan versions, plan updates, New plan and Change my days. Migration 0009 (`programs`, `plan_updates`) is applied by the app on first use. The previous image (coach-00014, `v2-app`) is kept for rollback; the older one was deleted before the build.
+
+**Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1` (and point the 3 jobs back at its image), using the previous revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
 
 **Image storage (the user pays nothing, ever):** keep **at most 2 images**, the current build and the previous one for rollback. That is about 465 MB, inside the 0.5 GB free tier. **Before building a new image, delete the oldest**, so there are never 3. There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, the unused images and the Streamlit image were deleted.
 
