@@ -1,12 +1,18 @@
 # Adaptive AI Coach
 
-A personal running and strength coach that I built and use every day. It pulls my workouts from **Garmin** and my planned sessions from **Google Calendar**. A **Streamlit** dashboard shows progress, recovery and the training plan. It also sends rule-based feedback: a morning brief before each workout, an evening check-in, and a weekly review every Saturday, all posted to my calendar.
+A personal running and strength coach that I built and use every day. It pulls my workouts from **Garmin** and my planned sessions from **Google Calendar**. A **phone app** (a React PWA installed on my home screen) shows today's session, the week's plan, progress and recovery. It gives rule-based feedback: a morning brief before each workout, an evening check-in, a weekly review every Saturday, and "Coach suggests" plan changes I can send to my calendar with one tap. Phone notifications remind me of each.
 
 It runs on **Google Cloud** for free. It works from my phone with the PC switched off, behind Google sign-in that lets only my account in.
 
 > Built for a real training block: a half marathon followed by a full marathon, with 3 runs and 3 gym sessions a week.
 
-![The Today tab: race countdown, plan progress, the Coach's take on today's workout, and today, tomorrow and recovery cards](docs/screenshots/today.png)
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/app-today.png" alt="Today: the Coach's take on today's workout and a Coach suggests card that shortens the long run"><br><sub><b>Today</b>: the Coach's take on today's workout, and a suggested plan change</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-plan.png" alt="Plan: this week's sessions with done, missed and upcoming status and kilometres against the plan"><br><sub><b>Plan</b>: this week, day by day, against what was actually done</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-coach.png" alt="Coach: this week so far, sessions, running, long run, gym and sleep, plus things to watch"><br><sub><b>Coach</b>: the week so far and what to watch</sub></td>
+  </tr>
+</table>
 
 <sub>All screenshots use the built-in synthetic demo data and a made-up race; no real training data is shown.</sub>
 
@@ -16,37 +22,37 @@ It runs on **Google Cloud** for free. It works from my phone with the PC switche
 
 | | |
 |---|---|
-| **Today** | The day's session with the full workout, tomorrow's session, and a "Coach's take" banner. The banner compares the latest workout with what was planned (pace zones, Garmin Training Effect, check-in) and suggests the next step. |
-| **Dashboards** | Overview, Running, Strength and Recovery tabs: weekly distance, time-weighted pace, a 28-day pace trend, strength volume per muscle group, sleep, HRV against a personal baseline band, resting HR and plan adherence. |
-| **Training Calendar** | Turns the training program into Google Calendar events (06:00–07:00, title = session, description = full workout). You see a **preview first** and nothing is written until you click once. Existing events are updated in place, with an etag check, and nothing is ever deleted. |
-| **Daily loop** | A **05:30 morning brief** with the day's workout, a **17:30 check-in** (RPE, soreness, sleep, pain or illness) and a **Saturday 17:30 weekly review** that covers this week against the plan and gives suggestions for next week. |
+| **Today** | The day's session with the full workout, tomorrow's session, and a "Coach's take" card. It compares the latest workout with what was planned (pace zones, Garmin Training Effect, check-in) and suggests the next step. |
+| **Coach suggests** | Rule-based plan changes, such as shortening a long run after a short week. They never add intensity. Each one shows planned vs. suggested, and goes to the calendar only after a preview and one tap. |
+| **Plan** | This week day by day (done, missed, today, upcoming), what was done instead, and the full program. The program can be sent to Google Calendar: a **preview first**, nothing written until you tap once, existing events updated in place with an etag check, and nothing ever deleted. |
+| **Progress** | A race prediction from training runs (labelled as a lower bound), paces from current fitness, weekly distance, a pace trend with a 28-day median, training time, gym sets, and HRV, resting HR and sleep against your own baseline. Every chart is hand-built SVG with a "Show table" view. |
+| **Daily loop** | A **05:30 morning brief**, a **17:30 check-in** (RPE, soreness, sleep, pain or illness) and a **Saturday weekly review**, as phone notifications and private calendar events. |
 | **Safety rules** | Deterministic rules (`engine.safety`) look at HRV against your personal range, resting HR against a 60-day baseline, sleep, jumps in run volume, and reported pain or illness. They always override any suggestion. |
 | **Live sync** | Garmin (official Personal API) and Google Calendar are synced on a schedule and on demand, read-only. |
 
-### Screenshots
+### Progress
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/overview.png" alt="Overview tab: last-7-days stats against the 4-week average, sleep, HRV, resting HR, weekly training time, upcoming workouts"><br><sub><b>Overview</b>: the last 7 days against your 4-week average, plus recovery and upcoming sessions</sub></td>
-    <td width="50%"><img src="docs/screenshots/running.png" alt="Running tab: weekly distance, pace trend with 28-day median, activity history"><br><sub><b>Running</b>: weekly distance, a pace trend with a 28-day median, and activity history</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Training Calendar tab: planned vs completed grid, adherence, per-week bars, workout list"><br><sub><b>Training Calendar</b>: planned vs. completed and adherence</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/phone-today.png" alt="The Today tab on a phone" width="260"><br><sub><b>On the phone</b>: the same app, served from Cloud Run behind Google sign-in</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-progress.png" alt="Progress: race prediction for the demo half marathon and paces from current fitness"><br><sub><b>Race prediction</b> and paces from current fitness</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-progress-charts.png" alt="Weekly running distance, pace trend with a 28-day median, and weekly training time split into running and gym"><br><sub><b>Training</b>: weekly distance, pace trend, running and gym time</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-progress-recovery.png" alt="HRV against your normal range and resting heart rate against your baseline"><br><sub><b>Recovery</b>: HRV and resting HR against your own baseline</sub></td>
   </tr>
 </table>
+
+The first version was a Streamlit dashboard. It still runs locally; its screenshots are in [docs/screenshots/v1-streamlit](docs/screenshots/v1-streamlit).
 
 Training-load numbers (ATL/CTL/TSB, ACWR) are shown as **descriptive indicators only**, never as injury predictions. Missing data stays missing: the app shows `incomplete` or `insufficient_baseline` rather than guessing.
 
 ## Architecture
 
 ```
-ui (Streamlit) ─► services / jobs ─► coach (rules, dormant LLM) ─► engine (safety) ─► analytics (pure) ─► db ─► domain
+api + phone app ─► services / jobs ─► coach (rules, dormant LLM) ─► engine (safety) ─► analytics (pure) ─► db ─► domain
                                         ▲                                                             │
                      integrations: Garmin Personal API, Google Calendar  ◄────── untrusted input, validated at the boundary
 ```
 
-- **Strict layering.** `analytics` and `engine` are pure (no I/O). The `ui` layer never imports `db` or integrations.
+- **Strict layering.** `analytics` and `engine` are pure (no I/O). The phone app (`web/`, React + TypeScript) talks only to a small Starlette API (`coach.api`), which holds no logic: it returns what the `services` layer builds.
 - **One validation boundary.** `domain/models.py` holds frozen Pydantic models (`extra="forbid"`, UTC-normalized datetimes, range checks, truncation of untrusted text).
 - **One database API, two engines.** The app uses SQLite locally and **Postgres** in the cloud. A small `psycopg` wrapper behaves like `sqlite3` (placeholders, rows, transactions). Forward-only SQL migrations are translated for Postgres.
 - **One calendar write path.** Events are written only after the user clicks, or for the app's own privately tagged messages (brief, review, reminder). The calendar reader ignores those tagged events, so they're never mistaken for training sessions.
@@ -57,9 +63,10 @@ More detail: [architecture](docs/architecture.md) · [data model](docs/data-mode
 
 | Piece | Service |
 |---|---|
-| Dashboard | Cloud Run (gen2, max 1 instance, request-based billing) |
+| Phone app | Cloud Run (gen2, max 1 instance, request-based billing) serves the API and the built PWA |
 | Login | Identity-Aware Proxy on Cloud Run. The app **also** verifies IAP's signed JWT (signature, issuer, audience, expiry, allow-listed email) and refuses access if any check fails. |
-| Scheduled work | 3 Cloud Run jobs run by Cloud Scheduler: morning brief, weekly review, and a nightly sync plus backup |
+| Scheduled work | 3 Cloud Run jobs run by Cloud Scheduler: morning brief, evening (check-in reminder and the Saturday review), and a nightly sync plus backup |
+| Notifications | Web Push (VAPID), sent straight to the phone's push service. No third-party notification service. |
 | Database | Neon Postgres (TLS enforced) |
 | Secrets | Secret Manager. A least-privilege service account with no project-wide roles. |
 | Calendar access | The user shares their calendar with the app's own service account. No refresh tokens are stored. |
@@ -71,15 +78,15 @@ More detail: [architecture](docs/architecture.md) · [data model](docs/data-mode
 - **No credentials in code, logs, chat or Git.** Locally, secrets live in Windows Credential Manager (`keyring`) and the user types them at a `getpass` prompt. In the cloud they come from Secret Manager. All logging goes through a redacting logger that masks bearer and API keys, Google tokens, emails and Postgres passwords.
 - **All external data is untrusted.** Garmin payloads, calendar text, imports and LLM output are validated with Pydantic before use.
 - **Official APIs only.** The Garmin Connect Personal API (no scraping or unofficial libraries). Every endpoint is checked against the official spec.
-- **Hardened container.** Runs as a non-root user, with nothing personal in the image. Streamlit runs with XSRF protection, hidden error details and an upload cap.
+- **Hardened container.** Runs as a non-root user, with nothing personal in the image. Every write request needs a custom header, and a calendar write needs a one-time preview ID from the same caller within 10 minutes.
 
 ## Tech stack
 
-Python 3.12+ · Streamlit · Plotly · pandas · Pydantic / pydantic-settings · SQLite / Postgres (psycopg 3) · Google Calendar API · Garmin Connect Personal API · Docker · Google Cloud Run, IAP, Secret Manager, Cloud Scheduler, Cloud Storage · pytest · ruff · mypy
+Python 3.12+ · Starlette / uvicorn · React · TypeScript · Vite · Tailwind · PWA + Web Push · pandas · Pydantic / pydantic-settings · SQLite / Postgres (psycopg 3) · Google Calendar API · Garmin Connect Personal API · Streamlit and Plotly (v1, local) · Docker · Google Cloud Run, IAP, Secret Manager, Cloud Scheduler, Cloud Storage · pytest · ruff · mypy
 
 ## Testing
 
-About **390 tests** run on **synthetic data only**. `tests/conftest.py` blocks every non-loopback socket and swaps in an in-memory keyring, so tests can never reach the network or real credentials. The suite covers:
+About **540 Python tests** (plus the app's Vitest suite) run on **synthetic data only**. `tests/conftest.py` blocks every non-loopback socket and swaps in an in-memory keyring, so tests can never reach the network or real credentials. The suite covers:
 
 - migrations (fresh, idempotent, rollback);
 - repositories and database constraints;
@@ -88,7 +95,7 @@ About **390 tests** run on **synthetic data only**. `tests/conftest.py` blocks e
 - calendar preview and apply;
 - IAP token checks;
 - log redaction;
-- a headless render of the whole Streamlit app (`AppTest`).
+- the phone app's API (auth, previews, notifications) and a headless render of the Streamlit app (`AppTest`).
 
 The Postgres tests run against a disposable database when `COACH_TEST_DATABASE_URL` is set.
 
@@ -103,10 +110,11 @@ python -m venv .venv
 
 ```bash
 .venv/Scripts/python.exe -m coach.synthetic --days 120 --db data/dev.sqlite
-.venv/Scripts/python.exe -m streamlit run src/coach/ui/app.py
+cd web && npm install && npm run build && cd ..
+COACH_DB_PATH=data/dev.sqlite .venv/Scripts/python.exe -m coach.api
 ```
 
-The dashboard opens at http://localhost:8501 with a **DEMO DATA** banner. Connecting real Garmin and Google accounts is described in [docs/garmin-api.md](docs/garmin-api.md) and [docs/cloud-deployment.md](docs/cloud-deployment.md).
+The phone app opens at http://localhost:8600 with a **Demo data** note. A training program is a JSON file (`COACH_PROGRAM_FILE`); the real one is personal and not in Git. The v1 Streamlit dashboard still runs with `python -m streamlit run src/coach/ui/app.py`. Connecting real Garmin and Google accounts is described in [docs/garmin-api.md](docs/garmin-api.md) and [docs/cloud-deployment.md](docs/cloud-deployment.md).
 
 ## Roadmap
 
