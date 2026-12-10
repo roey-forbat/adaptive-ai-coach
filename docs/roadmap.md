@@ -51,13 +51,21 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 
 The goal: someone connects Garmin and Google Calendar, sets a goal, and the coach builds the
 plan and coaches through it. Garmin's Personal API is for one person's own data, so "other
-people" means each running their own copy (path A) unless Garmin's terms are checked first.
-Decisions still open: path A / B / C for other users, 5K/10K, generated gym sessions.
+people" means each running their own copy.
+
+**Decisions (2026-12-10):** path **A, "run your own coach"**: each person deploys their own copy
+with their own Garmin key and Google Cloud (no multi-user service). Distances **10K up to the
+marathon** (10K, half, marathon). The coach **generates the gym sessions too** (keeping your own
+workouts stays an option).
 
 | # | Phase | Status |
 |---|---|---|
 | v3-1 | **Plan generator** (pure, tested, demo data): goal + current fitness + volume → a `Program` in the current weekly shape; goal check; CLI preview and `--out` to a new file. Half marathon and marathon | ✅ 2026-12-10, local; not deployed (nothing in the app uses it yet) |
-| v3-2 | Re-planning the remaining weeks from new data (test results → paces, missed weeks, illness, goal re-check), as proposals with a preview | 💡 |
+| v3-2 | **Re-planning** the remaining weeks from new data (test results → paces, missed weeks → volume from what you actually run, goal re-check), always as a proposal you approve | ⏳ 2a–2b done; 2c–2d after review |
+| v3-2a | Generator upgrades: the plan records how it was made (`origin`), so it can be rebuilt from any week; 10K plans; generated gym sessions (A/B/C by phase) | ✅ 2026-12-10, local |
+| v3-2b | Re-plan rules (pure) and `python -m coach.replan` (preview; `--out` writes a new file) | ✅ 2026-12-10, local |
+| v3-2c | The active plan stored in the database (versions; the file stays the fallback), re-plan find / preview / apply as a service, then the usual calendar preview | 💡 needs review first: touches the live app |
+| v3-2d | In the app: "Coach suggests a plan update" with the changes week by week, approve or dismiss | 💡 |
 | v3-3 | Onboarding in the app: connect, see your fitness, choose a goal and training days, generate, preview, send to the calendar | 💡 |
 | v3-4 | Distribution: a "run your own coach" kit (path A), then path B only after checking Garmin's terms | 💡 |
 

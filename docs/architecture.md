@@ -151,6 +151,14 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
   what the athlete entered, text summary) → `python -m coach.plan_generate` (preview; `--out`
   writes a new file and never replaces one). The output is the existing `Program` model, so
   nothing downstream changes. Rules: `coaching-methodology.md` → "Plan generator".
+- **v3-2a:** 10K; generated gym sessions; `Program.origin` (`PlanOrigin`: how the plan was
+  made) and `generate(..., restart=Restart(week, weekly_km, long_km))` to rebuild from a week.
+- **Re-planning** (v3-2b): `engine/replan.py` (pure: `replan(program, today, activities,
+  estimate)` → `Replan` with rules, reasons, the new `Program` or advice only, week-by-week
+  changes, pace changes, goal check; it calls the generator with `restart` and keeps past
+  weeks) → `services/plan_setup.replan_from_data` / `replan_summary` →
+  `python -m coach.replan` (preview; `--out` writes a new file). Rules:
+  `coaching-methodology.md` → "Re-planning".
 
 ## Deployment and decisions (confirmed 2026-11-17)
 Local Windows machine only; `venv` + `pip`; Windows Task Scheduler for the daily review; timezone `Asia/Jerusalem`; Anthropic with default model `claude-sonnet-5-5`; Google Calendar read-only at first.

@@ -98,6 +98,24 @@ class StrengthVolume(_M):
     lower: str
 
 
+class PlanOrigin(_M):
+    """How a generated plan was made (v3-2), so it can be rebuilt from any week.
+
+    None for a hand-written plan. `weekly_km`/`long_km` are the starting point the plan was
+    built from; `vdot`/`as_of` move when a re-plan updates the paces.
+    """
+
+    version: str
+    distance: str
+    goal_time: str | None = None
+    weekly_km: float
+    long_km: float
+    vdot: float
+    vdot_source: str
+    as_of: date
+    gym: str = "generated"  # "generated" or "kept" (the athlete's own workouts)
+
+
 class Program(_M):
     title: str
     race: Race
@@ -114,6 +132,7 @@ class Program(_M):
     strength_workouts: list[StrengthWorkout] = []
     strength_volume: list[StrengthVolume] = []
     strength_notes: list[str] = []
+    origin: PlanOrigin | None = None
 
     def week_for(self, day: date) -> ProgramWeek | None:
         return next((w for w in self.weeks if w.start <= day <= w.end), None)

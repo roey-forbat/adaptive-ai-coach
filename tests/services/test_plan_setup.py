@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from coach import plan_generate
+from coach import plan_generate, replan
 from coach.analytics import fitness as fit
 from coach.db import connect, migrate
 from coach.engine.plan_generator import PlanError, PlanRequest, generate
@@ -21,6 +21,7 @@ from coach.program import load_program
 from coach.services import plan_setup
 from coach.synthetic import generate as synth
 from coach.synthetic import seed_database
+from tests.test_program import PROGRAM
 
 TZ = ZoneInfo("Asia/Jerusalem")
 TODAY = date(2026, 12, 10)
@@ -163,3 +164,51 @@ def test_cli_refuses_an_impossible_plan(
     args[args.index("2027-05-14")] = "2027-01-10"
     assert plan_generate.main(args) == 2
     assert "needs at least 12" in capsys.readouterr().err
+
+
+# --- re-planning (v3-2b) -------------------------------------------------------------------
+
+
+def _generated(db: Path, tmp_path: Path) -> Path:
+    out = tmp_path / "generated.json"
+    args = _args(db, tmp_path, "--out", str(out))
+    args[args.index(TODAY.isoformat())] = "2026-11-01"
+    assert plan_generate.main(args) == 0
+    return out
+
+
+def test_replan_cli_checks_a_generated_plan(
+    db: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    program = _generated(db, tmp_path)
+    capsys.readouterr()
+    args = ["--program", str(program), "--db", str(db), "--today", TODAY.isoformat()]
+    assert replan.main(args) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("Proposed plan update:") or out.startswith("No changes")
+
+
+def test_replan_cli_refuses_a_hand_written_plan(
+    db: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    hand = tmp_path / "hand.json"
+    hand.write_text(json.dumps(PROGRAM), encoding="utf-8")
+    assert replan.main(["--program", str(hand), "--db", str(db)]) == 2
+    assert "written by hand" in capsys.readouterr().err
+
+
+def test_replan_cli_never_replaces_a_file(db: Path, tmp_path: Path) -> None:
+    program = _generated(db, tmp_path)
+    before = program.read_text(encoding="utf-8")
+    assert replan.main(["--program", str(program), "--db", str(db), "--out", str(program)]) == 2
+    assert program.read_text(encoding="utf-8") == before
+
+
+def test_replan_summary_lists_reasons_and_week_changes() -> None:
+    from tests.engine.test_replan import _acts, _plan, _run
+
+    plan = _plan()
+    result = _run(plan, _acts(plan, last_two=0.6))
+    text = plan_setup.replan_summary(result)
+    assert text.startswith("Proposed plan update:")
+    assert "Weeks from week 10" in text and "(was:" in text and "Goal check" in text

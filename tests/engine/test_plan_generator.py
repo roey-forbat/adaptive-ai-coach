@@ -17,6 +17,7 @@ from coach.engine.plan_generator import (
     GeneratedPlan,
     PlanError,
     PlanRequest,
+    Restart,
     check_goal,
     generate,
 )
@@ -45,6 +46,7 @@ def _training(plan: GeneratedPlan) -> list[ProgramWeek]:
 
 
 CASES = [
+    ("10k", date(2027, 3, 5), "48:00", _base(20, 9, 41.4)),
     ("half", HALF_RACE, "1:50:00", _base()),
     ("half", date(2027, 4, 23), None, _base(30, 14, 45)),
     ("half", date(2027, 2, 6), "1:45:00", _base(16, 7, 38)),  # 9 weeks, low volume
@@ -125,7 +127,8 @@ def test_runs_add_up_and_the_long_run_stays_in_proportion(
     plan_and_base: tuple[GeneratedPlan, Baseline],
 ) -> None:
     plan, _ = plan_and_base
-    rules = DISTANCES["marathon" if "Marathon" in plan.program.title else "half"]
+    assert plan.program.origin is not None
+    rules = DISTANCES[plan.program.origin.distance]
     for w in plan.program.weeks[:-1]:
         assert (w.monday_km or 0) + (w.wednesday_km or 0) + (w.long_km or 0) == w.total_km
         assert (w.long_km or 0) <= rules.peak_long_km
@@ -274,3 +277,59 @@ def test_request_is_validated_at_the_boundary() -> None:
         start=START,
     )
     assert req.race_name == "City Half" and req.goal_time == "1:50:00"
+
+
+# --- v3-2a: 10K, generated gym sessions, origin, restart -----------------------------------
+
+
+def test_10k_plan_uses_10k_pace_and_no_gels() -> None:
+    p = generate(_req("10k", date(2027, 3, 5), "48:00"), _base(20, 9, 41.4)).program
+    assert p.race.distance_km == 10 and p.pace_range("10KP") is not None
+    assert any("(10KP)" in w.monday for w in p.weeks)
+    assert not any("gels" in w.long for w in p.weeks)
+    assert "4x400 m" in next(r.plan for r in p.race_week if "400" in r.plan)
+    assert max(w.long_km or 0 for w in p.weeks[:-1]) <= DISTANCES["10k"].peak_long_km
+    with pytest.raises(PlanError, match="at least 6"):
+        generate(_req("10k", START + timedelta(weeks=4)), _base())
+
+
+def test_gym_sessions_are_generated_by_default() -> None:
+    p = generate(_req(), _base()).program
+    assert [(w.key, w.weekday) for w in p.strength_workouts] == [("A", 6), ("B", 1), ("C", 3)]
+    assert all(len(w.exercises) >= 5 for w in p.strength_workouts)
+    assert p.origin is not None and p.origin.gym == "generated"
+    assert session_for(p, p.start_date).kind == "strength"  # Sunday: workout A
+
+
+def test_origin_records_how_the_plan_was_made() -> None:
+    o = generate(_req(goal="1:50:00"), _base(22, 10, 41.4)).program.origin
+    assert o is not None
+    assert (o.distance, o.goal_time, o.weekly_km, o.long_km, o.vdot) == (
+        "half",
+        "1:50:00",
+        22,
+        10,
+        41.4,
+    )
+    assert o.as_of == START and o.vdot_source == "lower_bound"
+
+
+def test_restart_rebuilds_from_a_week_and_keeps_the_rules() -> None:
+    req, base = _req("marathon", MARATHON_RACE, None), _base(32, 16, 42)
+    first = generate(req, base).program
+    again = generate(req, base, restart=Restart(9, 24, 14)).program
+    assert again.weeks[:8] == first.weeks[:8]
+    rebuilt = [w for w in again.weeks[8:] if w.phase not in ("Taper", "Race week")]
+    assert rebuilt[0].total_km == 24
+    totals = [w.total_km or 0 for w in rebuilt]
+    for i in range(1, len(totals)):
+        assert totals[i] <= max(totals[:i]) * 1.10 + 0.5
+    taper = [w.total_km or 0 for w in again.weeks if w.phase == "Taper"]
+    assert all(t < max(totals) for t in taper)
+
+
+def test_restart_never_touches_the_taper() -> None:
+    req, base = _req(), _base()
+    first = generate(req, base).program
+    taper_week = next(w.week for w in first.weeks if w.phase == "Taper")
+    assert generate(req, base, restart=Restart(taper_week, 15, 8)).program == first

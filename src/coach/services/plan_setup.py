@@ -20,6 +20,8 @@ from coach.analytics import fitness as fit
 from coach.analytics.baseline import RunningBaseline, running_baseline
 from coach.db.connection import DbTarget
 from coach.engine.plan_generator import Baseline, GeneratedPlan, PlanError
+from coach.engine.replan import Replan, replan
+from coach.program import Program
 from coach.services.dashboard import load_dashboard_data
 
 RESULT_DISTANCES: dict[str, float] = {
@@ -131,4 +133,41 @@ def summary(plan: GeneratedPlan, base: Baseline) -> str:
             f"{w.monday} / {w.wednesday} / {w.long}"
         )
     lines += ["", "Race week:"] + [f"  {r.date:%a %d %b}: {r.plan}" for r in prog.race_week]
+    return "\n".join(lines)
+
+
+# --- re-planning (v3-2b) -------------------------------------------------------------------
+
+
+def replan_from_data(
+    db_target: DbTarget, tz: ZoneInfo, today: date, program: Program
+) -> Replan | None:
+    """Re-check a generated plan against your recent runs and fitness (read-only)."""
+    data = load_dashboard_data(db_target, tz, today)
+    return replan(program, today, data.activities, fit.estimate(data.activities, data.as_of))
+
+
+def replan_summary(result: Replan) -> str:
+    """A proposed re-plan as plain text: why, what changes, and the goal check."""
+    lines = ["Proposed plan update:"] + [f"- {r}" for r in result.reasons]
+    if result.program is None:
+        lines += ["", "No new plan: the advice above comes first."]
+        return "\n".join(lines)
+    if result.pace_changes:
+        lines += ["", "Paces:"] + [f"  {z}: {a} -> {b}" for z, a, b in result.pace_changes]
+    if result.changes:
+        lines += ["", f"Weeks from week {result.from_week}:"]
+        for c in result.changes:
+            km = (
+                f"{c.before_km:g} -> {c.after_km:g} km"
+                if c.before_km != c.after_km
+                else f"{c.after_km or 0:g} km"
+            )
+            lines.append(f"  {c.week:>2}  {c.start:%a %d %b}  {c.phase:<22} {km}")
+            for label, before, after in zip(("Mon", "Wed", "Long"), c.before, c.after, strict=True):
+                if before != after:
+                    lines.append(f"        {label}: {after}  (was: {before})")
+    if result.goal is not None:
+        lines += ["", f"Goal check ({result.goal.verdict.replace('_', ' ')}): {result.goal.text}"]
+    lines += [f"Note: {w}" for w in result.warnings]
     return "\n".join(lines)

@@ -195,7 +195,7 @@ distance**.
 - **Applying** updates that day's run event in place (keeping its time; 06:00–07:00 if there
   is none), through the normal preview → click → write path, with an audit entry.
 
-## Plan generator (v3-1, `engine/plan_generator.py`)
+## Plan generator (v3-1, v3-2a, `engine/plan_generator.py`)
 
 A race goal and the athlete's current fitness become a full training program, in the same
 `Program` model as the hand-written plan file, so the Plan screen, calendar export,
@@ -210,16 +210,17 @@ Sun/Tue/Thu, quality run Monday, easy run Wednesday, long run Friday or Saturday
   fewer than 3 of the 4 weeks, or no fitness estimate → **no numbers**: the athlete enters
   them (`--weekly-km`, `--long-km`, `--recent-result 5k=27:30`), or there is no plan. What
   the athlete enters wins over the data.
-- **Distances (v3-1):** half marathon and marathon.
+- **Distances:** 10K (v3-2a), half marathon and marathon (the athlete's choice: 10K up to
+  the marathon).
 
-  | | Half | Marathon |
-  |---|---|---|
-  | Plan length (incl. race week) | 8–20 weeks | 12–24 weeks |
-  | Minimum current volume | 15 km/week | 25 km/week |
-  | Usual peak volume (3 runs a week) | 30–42 km | 50–60 km |
-  | Peak long run / step | 18 km / +1.5 km | 32 km / +2 km |
-  | Long run, at most | 50% of the week | 60% of the week |
-  | Taper | 1 week at 75% | 2 weeks at 75%, 60% |
+  | | 10K | Half | Marathon |
+  |---|---|---|---|
+  | Plan length (incl. race week) | 6–14 weeks | 8–20 weeks | 12–24 weeks |
+  | Minimum current volume | 15 km/week | 15 km/week | 25 km/week |
+  | Usual peak volume (3 runs a week) | 25–40 km | 30–42 km | 50–60 km |
+  | Peak long run / step | 14 km / +1 km | 18 km / +1.5 km | 32 km / +2 km |
+  | Long run, at most | 45% of the week | 50% of the week | 60% of the week |
+  | Taper | 1 week at 80% | 1 week at 75% | 2 weeks at 75%, 60% |
 
   A closer race is refused (a later race is suggested); a farther one starts the plan later,
   with a note to keep running as now until then.
@@ -250,11 +251,48 @@ Sun/Tue/Thu, quality run Monday, easy run Wednesday, long run Friday or Saturday
   prediction offered instead. The suggested goal is today's prediction rounded up to the
   minute: it **never assumes improvement**. From training runs the fitness is a lower
   bound, and the text says so.
-- **Gym:** the current program's gym workouts are kept; the volume guidance per block
-  follows strength preservation (full in base, lower body reduced from the build, light in
-  the taper, activation only in race week).
+- **Gym (v3-2a):** three generated sessions on the gym days. A: upper-body strength (bench,
+  pull-ups, overhead press, row, face pull, plank). B: legs and hips for runners (squat,
+  Romanian deadlift, split squat, calf raises, hip thrust, anti-rotation core), heavy and low
+  reps, never to failure. C: upper-body volume plus single-leg and calf work. Main lifts at
+  RIR 2 with double progression; no heavy leg work the day before the long run or a quality
+  session. The volume per block follows strength preservation (full in base, lower body
+  reduced from the build, light in the taper, activation only in race week). The athlete can
+  keep their own workouts instead (`--keep-gym`).
+- **Origin (v3-2a):** a generated plan records how it was made (distance, goal, starting
+  volume, fitness, date, generated or kept gym), so the remaining weeks can be rebuilt with
+  the same rules. A hand-written plan has none and is never rebuilt.
 - **Not yet (later phases):** choosing your own training days and the number of runs
-  (v3-3 onboarding), 5K/10K plans, and re-planning the remaining weeks from new data (v3-2).
+  (v3-3 onboarding), and 5K plans.
+
+## Re-planning (v3-2b, `engine/replan.py`)
+
+A generated plan is checked against what actually happened. The engine only **proposes** a
+new plan; the athlete approves it (for now: `python -m coach.replan --out` writes a new
+file; v3-2c/d add the in-app preview). Like the session proposals, nothing changes by itself.
+
+- **New fitness** (`new_fitness`): a test or race run (named so in Garmin) newer than the
+  plan's fitness moves VDOT by **0.5 or more, either way** → the remaining weeks get paces
+  from the new VDOT. A training run counts only when it shows **1.0 or more above** the
+  plan's: a lower bound is still proof you're at least that fit. A slow training run never
+  lowers the paces (you weren't racing).
+- **Off track** (`off_track`): the last **2 completed training weeks** averaged **under 75%**
+  of the planned km (illness, travel, life) → the remaining training weeks start again from
+  what you actually ran (the average of those 2 weeks, and your longest run in the last 4
+  weeks), and build up by the generator's rules: +10% a week at most, a down week every 4th,
+  the long-run caps. The taper follows the rebuilt peak. Running **more** than planned never
+  adds volume.
+- **Too little to rebuild:** if what you ran is below the distance's minimum starting volume,
+  there is **no new plan**, only advice: build back up gently, and consider a later or
+  shorter race.
+- **What never changes:** past weeks and the current week; the taper and race week's volume
+  (their paces can change); the race and the goal. The goal check is re-run on the new
+  fitness and the remaining weeks and reported, so the athlete decides about the goal.
+- **Settles:** an applied update records the new fitness in the plan's origin, so the same
+  test doesn't propose it again. Each update has a key (rules, week, fitness, first week's
+  km) for the dismiss-once rule of v3-2c/d.
+- **Not yet:** illness from check-ins as a direct trigger (it shows up through the volume
+  rule), and moving the race.
 
 ## Daily check-in (`coach/checkins.py`, `services/checkin.py`, Today tab)
 

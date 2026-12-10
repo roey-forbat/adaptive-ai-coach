@@ -8,7 +8,8 @@ It reads your recent runs (read-only) for the starting volume and fitness. When 
 too thin, enter them: --weekly-km, --long-km and --recent-result (e.g. 5k=27:30).
 It prints a preview. --out writes a NEW program file and refuses to replace an existing one;
 to use it, point COACH_PROGRAM_FILE at it (your current program is never touched).
-The gym workouts are copied from the current program (--program), if there is one.
+Gym sessions (A/B/C) are generated; --keep-gym keeps the workouts of the current program
+(--program) instead.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--race-name", required=True)
     parser.add_argument("--race-date", required=True, type=date.fromisoformat)
-    parser.add_argument("--distance", required=True, choices=("half", "marathon"))
+    parser.add_argument("--distance", required=True, choices=("10k", "half", "marathon"))
     parser.add_argument("--goal", default=None, help="goal time, e.g. 1:50:00 (optional)")
     parser.add_argument("--start", type=date.fromisoformat, default=None, help="default: today")
     parser.add_argument("--weekly-km", type=float, default=None)
@@ -45,6 +46,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--recent-result", default=None, help="e.g. 5k=27:30 or 10k=55:00")
     parser.add_argument("--db", type=as_target, default=settings.db_target)
     parser.add_argument("--program", type=Path, default=settings.program_file)
+    parser.add_argument(
+        "--keep-gym", action="store_true", help="keep the current program's gym workouts"
+    )
     parser.add_argument("--out", type=Path, default=None, help="write the plan to a new file")
     args = parser.parse_args(argv)
 
@@ -83,9 +87,11 @@ def main(argv: list[str] | None = None) -> int:
         base = plan_setup.make_baseline(
             found, weekly_km=args.weekly_km, long_km=args.long_km, result=result
         )
-        current = load_program(args.program)
+        current = load_program(args.program) if args.keep_gym else None
         plan = generate(
-            request, base, strength_workouts=current.strength_workouts if current else None
+            request,
+            base,
+            strength_workouts=current.strength_workouts if current else None,
         )
     except PlanError as exc:
         print("Can't make a plan:", file=sys.stderr)

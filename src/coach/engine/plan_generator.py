@@ -1,4 +1,4 @@
-"""Training-plan generator (v3-1): a race goal and your current fitness -> a training Program.
+"""Training-plan generator (v3-1, v3-2a): a race goal and your fitness -> a training Program.
 
 Pure (no I/O). The output is the same `Program` model as the hand-written plan file, so the
 Plan screen, calendar export, proposals, weekly review and morning brief use it unchanged.
@@ -16,6 +16,9 @@ Rules (docs/coaching-methodology.md -> "Plan generator"), all in `DISTANCES` / `
   ends the base when the base has 3+ weeks.
 - Training paces come from current fitness (VDOT zones, analytics.fitness), race pace from the
   goal. The goal check never assumes improvement: the suggested goal is today's prediction.
+- v3-2a: 10K, half and marathon; the gym sessions are generated (A/B/C) unless the athlete
+  keeps their own; the plan records its `origin`, and `restart` rebuilds it from a given week
+  with a new starting volume (engine.replan).
 """
 
 from __future__ import annotations
@@ -30,7 +33,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from coach.analytics import fitness as fit
 from coach.program import (
     Block,
+    GymExercise,
     PaceZone,
+    PlanOrigin,
     Program,
     ProgramWeek,
     Race,
@@ -41,13 +46,15 @@ from coach.program import (
     StructureDay,
 )
 
-Distance = Literal["half", "marathon"]
+Distance = Literal["10k", "half", "marathon"]
+GENERATOR_VERSION = "v3-2a"
 Verdict = Literal["no_goal", "within", "realistic", "ambitious", "very_ambitious"]
 Phase = Literal["base", "build", "specific", "taper", "race"]
 
 
 @dataclass(frozen=True)
 class DistanceRules:
+    kind: Distance
     label: str
     km: float  # the distance as shown (21.1 / 42.2)
     meters: float
@@ -66,7 +73,26 @@ class DistanceRules:
 
 
 DISTANCES: dict[str, DistanceRules] = {
+    "10k": DistanceRules(
+        kind="10k",
+        label="10K",
+        km=10.0,
+        meters=fit.TEN_K_M,
+        min_weeks=6,
+        max_weeks=14,
+        taper=(0.8,),
+        taper_long=(0.7,),
+        peak_km=(25.0, 40.0),
+        peak_long_km=14.0,
+        long_step_km=1.0,
+        min_weekly_km=15.0,
+        min_long_km=5.0,
+        long_share=0.45,
+        pace_zone="10KP (10K race pace)",
+        pace_short="10KP",
+    ),
     "half": DistanceRules(
+        kind="half",
         label="Half marathon",
         km=21.1,
         meters=fit.HALF_M,
@@ -84,6 +110,7 @@ DISTANCES: dict[str, DistanceRules] = {
         pace_short="HMP",
     ),
     "marathon": DistanceRules(
+        kind="marathon",
         label="Marathon",
         km=42.2,
         meters=fit.MARATHON_M,
@@ -179,6 +206,15 @@ class GeneratedPlan:
     program: Program
     goal: GoalCheck
     warnings: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Restart:
+    """Rebuild the plan from program week `week` (1-based) at a new starting volume."""
+
+    week: int
+    weekly_km: float
+    long_km: float
 
 
 class PlanError(ValueError):
@@ -355,7 +391,7 @@ def _pace_zones(dist: DistanceRules, p: _Paces, from_goal: bool) -> list[PaceZon
             purpose="Easy conversation; recovery and building volume",
         )
     ]
-    if dist.pace_short != "MP":
+    if dist.kind != "marathon":
         zones.append(
             PaceZone(
                 type="Steady", pace=f"{p.steady} /km", rpe="4-5/10", purpose="Controlled moderate"
@@ -371,7 +407,7 @@ def _pace_zones(dist: DistanceRules, p: _Paces, from_goal: bool) -> list[PaceZon
         PaceZone(
             type=dist.pace_zone,
             pace=f"{p.race} /km",
-            rpe="6-7/10" if dist.pace_short == "HMP" else "5-6/10",
+            rpe={"10k": "8/10", "half": "6-7/10", "marathon": "5-6/10"}[dist.kind],
             purpose=f"Race pace, from {source}",
         ),
         PaceZone(
@@ -406,8 +442,13 @@ def _volumes(
     base: Baseline,
     dist: DistanceRules,
     rules: GeneratorRules,
+    restart: Restart | None = None,
 ) -> None:
-    """Fill total / long / quality / easy for the training weeks (base, build, specific)."""
+    """Fill total / long / quality / easy for the training weeks (base, build, specific).
+
+    With `restart`, from that week on the volume starts again from `restart.weekly_km` and
+    grows by the same rules (the earlier weeks are filled as before and kept by the caller).
+    """
     start_km = _half(base.weekly_km)
     peak_target = min(max(start_km * rules.peak_factor, dist.peak_km[0]), dist.peak_km[1])
     peak_target = max(peak_target, start_km)
@@ -415,8 +456,14 @@ def _volumes(
     long_level = min(dist.peak_long_km, max(dist.min_long_km, base.long_km))
     last = len(weeks) - 1
     prev_long, prev_full = 0.0, False
+    again = restart.week - 1 if restart is not None else -1
     for i, w in enumerate(weeks):
-        if i > 0 and not w.cutback:
+        if i == again and restart is not None:
+            level = _half(restart.weekly_km)
+            long_level = min(dist.peak_long_km, max(dist.min_long_km, restart.long_km))
+            prev_long, prev_full = 0.0, False
+            w.cutback = False  # the new start is already the lighter week
+        elif i > 0 and not w.cutback:
             level = min(peak_target, level * (1 + rules.weekly_growth))
             if not w.test:
                 long_level = min(dist.peak_long_km, long_level + dist.long_step_km)
@@ -464,7 +511,7 @@ def _session_texts(
     w: _Week, k: int, peak_week: bool, dist: DistanceRules, p: _Paces
 ) -> tuple[str, str, str]:
     """(monday, wednesday, long) for a training week; k is the week's index in its phase."""
-    marathon = dist.pace_short == "MP"
+    marathon = dist.kind == "marathon"
     rp = f"{p.race}"
     if w.test:
         return (
@@ -503,7 +550,7 @@ def _session_texts(
             if (peak_week or k % 2 == 0) and finish + 4 < L
             else f"{L:g} km easy; practise fuelling every 30-40 min"
         )
-    elif peak_week:
+    elif peak_week and dist.kind == "half":
         fast = min(6.0, max(3.0, float(round(L * 0.3))))
         long = (
             f"{L:g} km: {L - fast - 2:g} km easy + {fast:g} km at {rp} ({dist.pace_short}) "
@@ -511,25 +558,29 @@ def _session_texts(
             if L - fast - 2 >= 4
             else f"{L:g} km easy"
         )
-    elif k % 2 == 0:
+    elif k % 2 == 0 or peak_week:
         steady = 4.0 if L >= 15 else 3.0
         long = (
             f"{L:g} km: {L - steady:g} km easy + {steady:g} km at {p.steady}"
             if L - steady >= 4
             else f"{L:g} km easy"
         )
-    else:
+    elif dist.kind == "half":
         long = f"{L:g} km easy; practise drinks and gels"
+    else:
+        long = f"{L:g} km easy, relaxed"
     return monday, easy, long
 
 
 def _race_week(req: PlanRequest, dist: DistanceRules, p: _Paces, sunday: date) -> list[RaceDay]:
     goal = f", goal {req.goal_time}" if req.goal_time else ""
-    sharpener = (
-        f"8 km: 3 km easy, 3 km at {p.race} ({dist.pace_short}), 2 km easy."
-        if dist.pace_short == "MP"
-        else f"6 km: 2 km easy, 3x1 km at {p.race} ({dist.pace_short}) with 2 min easy, cool-down."
-    )
+    sharpener = {
+        "marathon": f"8 km: 3 km easy, 3 km at {p.race} ({dist.pace_short}), 2 km easy.",
+        "half": f"6 km: 2 km easy, 3x1 km at {p.race} ({dist.pace_short}) with 2 min easy, "
+        "cool-down.",
+        "10k": f"5 km: 2 km easy, 4x400 m at {p.race} ({dist.pace_short}) with 200 m jog, "
+        "cool-down.",
+    }[dist.kind]
     by_days_out = {
         6: "Strength, shortened: about 60% of normal volume, no sets to failure.",
         5: "5 km easy.",
@@ -563,8 +614,14 @@ def generate(
     *,
     strength_workouts: list[StrengthWorkout] | None = None,
     rules: GeneratorRules = RULES,
+    restart: Restart | None = None,
 ) -> GeneratedPlan:
-    """A full training program for `req`, starting from `base`. Raises PlanError if it can't."""
+    """A full training program for `req`, starting from `base`. Raises PlanError if it can't.
+
+    `strength_workouts`: keep the athlete's own gym workouts; None generates them.
+    `restart`: rebuild from that week at a new volume (engine.replan); weeks before it are
+    generated as usual, and the caller keeps its own copies of them.
+    """
     dist = DISTANCES[req.distance]
     errors: list[str] = []
     warnings: list[str] = []
@@ -604,15 +661,19 @@ def generate(
     n_base = phases.count("base")
     if n_base >= 3:
         weeks[n_base - 1].test = True
-    _volumes(weeks, base, dist, rules)
+    if restart is not None and not 1 <= restart.week <= train:
+        restart = None  # the taper and race week are never rebuilt
+    _volumes(weeks, base, dist, rules, restart)
 
     goal = check_goal(req, base, train, rules)
     goal_s = fit.parse_time(req.goal_time) if req.goal_time else None
     race_pace_s = (goal_s or fit.race_seconds(base.vdot, dist.meters)) / (dist.meters / 1000)
     p = _paces(base, race_pace_s)
 
-    peak_km = max(w.total for w in weeks)
-    peak_long = max(w.long for w in weeks)
+    # After a restart the taper follows the rebuilt weeks' peak, not the original one.
+    peak_weeks = weeks[restart.week - 1 :] if restart is not None else weeks
+    peak_km = max(w.total for w in peak_weeks)
+    peak_long = max(w.long for w in peak_weeks)
     if peak_km < dist.peak_km[0] - 0.5:
         warnings.append(
             f"With {train} training weeks and at most 10% more a week, volume peaks at "
@@ -670,11 +731,11 @@ def generate(
         if easy < rules.min_easy_km:
             easy = rules.min_easy_km
             quality = rest - easy
-        fast = 4.0 if dist.pace_short == "HMP" or j > 0 else 6.0
+        fast = 4.0 if dist.kind == "half" or j > 0 else 6.0
         long_text = (
             f"{long_km:g} km: {long_km - fast - 2:g} km easy + {fast:g} km at {p.race} "
             f"({dist.pace_short}) + 2 km easy"
-            if long_km - fast - 2 >= 4
+            if long_km - fast - 2 >= 4 and dist.kind != "10k"
             else f"{long_km:g} km easy"
         )
         start = first + timedelta(weeks=train + j)
@@ -705,7 +766,7 @@ def generate(
             monday_km=None,
             wednesday="See the race-week plan",
             wednesday_km=None,
-            long=f"{req.race_date:%A %d %b}: {dist.label.lower()} {dist.km:g} km{goal_text}",
+            long=f"{req.race_date:%A %d %b}: {dist.label} race, {dist.km:g} km{goal_text}",
             long_km=dist.km,
             total_km=_race_week_km(race_days, dist),
         )
@@ -737,7 +798,8 @@ def generate(
             name="Race-specific",
             weeks=(n_base + n_build + 1, train),
             goal=f"Long runs reach {peak_long:g} km and sessions move to {dist.pace_short} "
-            f"({p.race} /km). Practise drinks and gels on the long runs.",
+            f"({p.race} /km)."
+            + (" Practise drinks and gels on the long runs." if dist.kind != "10k" else ""),
         ),
         Block(
             number=4,
@@ -790,16 +852,87 @@ def generate(
         + ("your goal" if req.goal_time else "current fitness")
         + "; adjust to heat and hills on the day.",
         success_signs=_success_signs(dist, p, peak_long),
-        strength_workouts=list(strength_workouts or []),
+        strength_workouts=(
+            list(strength_workouts) if strength_workouts is not None else _gym_workouts()
+        ),
         strength_volume=[
             StrengthVolume(weeks=w, upper=u, lower=lo) for w, u, lo in volume_rows if w[0] <= w[1]
         ],
         strength_notes=[
             "Main lifts around RIR 2; no need to reach failure.",
+            "Double progression: when every set reaches the top of the rep range at RIR 1-2, "
+            "add about 2.5 kg (upper body) or 5 kg (lower body) next time.",
             "If leg fatigue builds up, cut accessory leg sets before the main lifts or key runs.",
+            "No heavy leg work the day before the long run or a quality session.",
         ],
+        origin=PlanOrigin(
+            version=GENERATOR_VERSION,
+            distance=req.distance,
+            goal_time=req.goal_time,
+            weekly_km=base.weekly_km,
+            long_km=base.long_km,
+            vdot=base.vdot,
+            vdot_source=base.vdot_source,
+            as_of=base.as_of,
+            gym="kept" if strength_workouts is not None else "generated",
+        ),
     )
     return GeneratedPlan(program, goal, warnings)
+
+
+def _gym_workouts() -> list[StrengthWorkout]:
+    """Three gym sessions for a runner (Sun/Tue/Thu, the weekly shape's gym days).
+
+    A keeps upper-body strength, B builds the legs and hips runners need (heavy, low reps,
+    never to failure), C adds upper-body volume and single-leg and calf work. The volume per
+    block comes from `strength_volume` (less leg work as the race nears).
+    """
+
+    def ex(name: str, sets: str, focus: str) -> GymExercise:
+        return GymExercise(name=name, sets=sets, focus=focus)
+
+    return [
+        StrengthWorkout(
+            key="A",
+            name="Workout A: upper-body strength",
+            weekday=6,
+            exercises=[
+                ex("Bench press", "4x5-6", "RIR 2"),
+                ex("Pull-ups (weighted when easy)", "4x5-8", "RIR 1-2"),
+                ex("Overhead press", "3x6-8", "RIR 2"),
+                ex("One-arm dumbbell row", "3x8-10", "RIR 1-2"),
+                ex("Face pull", "2x12-15", "controlled"),
+                ex("Plank", "3x40 s", "core"),
+            ],
+        ),
+        StrengthWorkout(
+            key="B",
+            name="Workout B: legs and hips for runners",
+            weekday=1,
+            exercises=[
+                ex("Back squat", "3x5-6", "RIR 2, no failure"),
+                ex("Romanian deadlift", "3x6-8", "RIR 2"),
+                ex("Bulgarian split squat", "3x8 each leg", "RIR 2"),
+                ex("Calf raise (straight and bent knee)", "3x12-15", "slow down"),
+                ex("Hip thrust", "2x10", "RIR 2"),
+                ex("Pallof press", "2x10 each side", "core"),
+            ],
+        ),
+        StrengthWorkout(
+            key="C",
+            name="Workout C: upper-body volume + single-leg work",
+            weekday=3,
+            exercises=[
+                ex("Incline dumbbell press", "3x8-10", "RIR 1-2"),
+                ex("Lat pulldown", "3x8-12", "RIR 1-2"),
+                ex("Seated cable row", "3x10-12", "RIR 1-2"),
+                ex("Lateral raise", "3x12-15", "RIR 1"),
+                ex("Step-up", "2x10 each leg", "light"),
+                ex("Single-leg calf raise", "2x15 each leg", "controlled"),
+                ex("Dead bug", "2x10 each side", "core"),
+            ],
+        ),
+    ]
 
 
 def _source_label(source: str) -> str:
@@ -814,7 +947,14 @@ def _strategy(dist: DistanceRules, rp: float) -> list[StrategyRow]:
     def r(lo: float, hi: float) -> str:
         return f"{_mmss(rp + lo)}-{_mmss(rp + hi)}"
 
-    if dist.pace_short == "MP":
+    if dist.kind == "10k":
+        rows = [
+            ("km 1-2", r(3, 5), "Controlled start: the first km always feels easy"),
+            ("km 3-7", r(-2, 2), "Settle into race pace"),
+            ("km 8-9", r(-4, 0), "Push if you feel good"),
+            ("km 9-10", "Whatever is left", "Strong finish"),
+        ]
+    elif dist.kind == "marathon":
         rows = [
             ("km 1-5", r(5, 10), "Start slower than you want to"),
             ("km 6-30", r(-2, 2), "Lock into race pace; fuel every 30-40 min"),
@@ -835,7 +975,14 @@ def _strategy(dist: DistanceRules, rp: float) -> list[StrategyRow]:
 def _success_signs(dist: DistanceRules, p: _Paces, peak_long: float) -> list[str]:
     easy_slow = p.easy.split("-")[-1]
     race = _mmss(p.race_s)
-    if dist.pace_short == "MP":
+    if dist.kind == "10k":
+        return [
+            f"{max(peak_long - 2, 8):g}-{peak_long:g} km easy runs feel comfortable.",
+            f"{easy_slow} /km feels relaxed and relatively slow.",
+            f"{race} /km feels hard but controlled over 2 km repeats.",
+            "You can run 5x1 km at 10K pace with short recoveries and hold the pace.",
+        ]
+    if dist.kind == "marathon":
         return [
             f"{max(peak_long - 4, 20):g}-{peak_long:g} km long runs feel steady, and you finish "
             "them able to run more.",
