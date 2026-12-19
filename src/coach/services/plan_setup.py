@@ -266,7 +266,10 @@ def replan_from_data(
 ) -> Replan | None:
     """Re-check a generated plan against your recent runs and fitness (read-only)."""
     data = load_dashboard_data(db_target, tz, today)
-    return replan(program, today, data.activities, fit.estimate(data.activities, data.as_of))
+    paused = data.injury.return_end if data.injury is not None else None
+    return replan(
+        program, today, data.activities, fit.estimate(data.activities, data.as_of), paused
+    )
 
 
 def replan_view(result: Replan) -> dict[str, Any]:

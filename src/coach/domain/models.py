@@ -256,3 +256,22 @@ class Feedback(DomainModel):
         if self.pain_location and not self.pain_flag:
             raise ValueError("pain_location given without pain_flag")
         return self
+
+
+# --- v3-7: laps of an activity's original FIT file ---------------------------------------
+
+LAP_INTENSITIES = frozenset(
+    {"active", "rest", "warmup", "cooldown", "recovery", "interval", "other"}
+)
+
+
+class Lap(BaseModel):
+    """One lap as recorded by the watch (SI units). Only numbers: no GPS, no names."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    time_s: float = Field(ge=0, le=86_400)
+    distance_m: float = Field(ge=0, le=300_000)
+    avg_hr: HeartRate | None = None
+    max_hr: HeartRate | None = None
+    intensity: str | None = None

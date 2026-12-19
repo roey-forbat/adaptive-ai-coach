@@ -53,7 +53,9 @@ def next_sunday(today: date) -> date:
 
 def _week(program: Program, db_path: DbTarget, tz: ZoneInfo, today: date) -> Any:
     state = load_state(db_path, tz, today)
-    view = build_week_plan(program, state.data.activities, state.safety, today, state.data.planned)
+    view = build_week_plan(
+        program, state.data.activities, state.safety, today, state.data.planned, state.data.injury
+    )
     if view is None:
         return None
     w = view.week

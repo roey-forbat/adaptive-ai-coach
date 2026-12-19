@@ -26,6 +26,7 @@ import pandas as pd
 
 from coach.analytics.workout import pace_str, run_kind_hint
 from coach.checkins import HARD_FATIGUE, HARD_SORENESS, between
+from coach.engine.injury import InjuryPeriod, adjust_all
 from coach.engine.safety import SafetyAssessment
 from coach.insights import Insight, Tone
 from coach.program import DaySession, Program, ProgramWeek, week_sessions
@@ -143,11 +144,15 @@ def _recovery(recovery: pd.DataFrame, start: date, end: date) -> dict[str, Any]:
 
 
 def _next_week_sessions(
-    program: Program, week: ProgramWeek | None, planned: pd.DataFrame | None
+    program: Program,
+    week: ProgramWeek | None,
+    planned: pd.DataFrame | None,
+    injury: InjuryPeriod | None = None,
 ) -> tuple[list[DaySession], float | None]:
     if week is None:
         return [], None
     sessions = calendar_sessions(program, week, planned) or week_sessions(program, week)
+    sessions = adjust_all(sessions, injury)
     # Program-only weeks have a flexible Fri/Sat pair: show the long run once, on Friday
     # (on Saturday when the week's chosen days put it there).
     long_day = week.layout.long_day if week.layout and week.layout.long_day else 4
@@ -192,6 +197,7 @@ def build_weekly_review(
     day: date,
     as_of: date | None = None,
     feedback: pd.DataFrame | None = None,
+    injury: InjuryPeriod | None = None,
 ) -> WeeklyReview | None:
     """Review of the program week containing `day` (normally its Saturday).
 
@@ -204,7 +210,7 @@ def build_weekly_review(
     if week is None:
         return None
     as_of = min(as_of or week.end, week.end)
-    view: WeekPlanView | None = build_week_plan(program, activities, safety, as_of, planned)
+    view: WeekPlanView | None = build_week_plan(program, activities, safety, as_of, planned, injury)
     if view is None:
         return None
     total_weeks = max(w.week for w in program.weeks)
@@ -360,7 +366,7 @@ def build_weekly_review(
 
     # --- next week -----------------------------------------------------------------------
     next_week = program.week_for(week.end + timedelta(days=1))
-    next_sessions, next_target = _next_week_sessions(program, next_week, planned)
+    next_sessions, next_target = _next_week_sessions(program, next_week, planned, injury)
     tips: list[Insight] = []
     if not safety.intensity_allowed:
         reasons = "; ".join(g.reason for g in safety.guardrails if g.severity != "info")

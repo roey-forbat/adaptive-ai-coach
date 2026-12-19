@@ -194,6 +194,27 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
   on Today and Plan (Plan also shows Undo); after applying, its preview uses the usual
   `/api/calendar/preview` → `/apply`. The `nightly` job runs the same check after syncing.
 
+## v3-7: ideas from similar projects (2026-12-19)
+
+- **Injury period:** `engine/injury.py` (pure: `InjuryPeriod`, `adjust`) ← `services/injury.py`
+  (validation, the `injury_periods` table) → `DashboardData.injury` → `week_plan.scheduled_session`
+  / `build_week_plan(..., injury)`, so Today, Plan, the brief, the weekly review, proposals and
+  the forecast all see the same adjusted sessions. `replan(..., paused_until=return_end)`.
+  `/api/injury*` → `web/src/components/InjuryCard.tsx` (Plan).
+- **If tired:** `coach/if_tired.py` → the Today session payload (`if_tired`) and the brief.
+- **After a change:** `db.read_models.changes_frame` → `analytics/before_after.py` →
+  `services/changes.py` → `/api/coach` `changes` → `ChangesCard` (Coach).
+- **Interval reps:** `GarminClient.activity_file` → `integrations/garmin/fit_file.py` (ZIP + FIT,
+  Garmin's SDK) → `analytics/intervals.py` → `IntervalRepository` (`activity_intervals`) in
+  `sync.fetch_intervals` → `DashboardData.intervals` → `today._take` `intervals` → `RepsTable`.
+- **Workout file:** `coach/workout_file.py` (parse the session text, encode FIT) ←
+  `services/workout_export.py` (the same data and safety as Today) → `GET /api/workout/{day}.fit`
+  → `WatchFile` (Today and Tomorrow cards, `watch_file` flag).
+- **Race-morning form:** `analytics/forecast.py` (pure) → `services/progress._race_forecast` →
+  `load.race_forecast` → `RaceMorning` (Progress).
+- **Simulation tests:** `tests/engine/test_simulation.py` runs 35 synthetic athletes through a
+  season of weekly re-planning and checks the generator's rules on every version.
+
 ## Deployment and decisions (confirmed 2026-11-17)
 Local Windows machine only; `venv` + `pip`; Windows Task Scheduler for the daily review; timezone `Asia/Jerusalem`; Anthropic with default model `claude-sonnet-5-5`; Google Calendar read-only at first.
 

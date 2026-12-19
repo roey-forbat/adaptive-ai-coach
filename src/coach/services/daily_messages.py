@@ -71,7 +71,7 @@ def build_brief(
     data = load_dashboard_data(db_path, settings.tz, day)
     view = build_view(data, 8)
     safety = assess(view.recovery, data.activities, data.feedback, data.as_of)
-    session = scheduled_session(program, data.planned, day)
+    session = scheduled_session(program, data.planned, day, data.injury)
     return build_morning_brief(
         program, session, view.recovery, safety, data.feedback, data.activities
     )

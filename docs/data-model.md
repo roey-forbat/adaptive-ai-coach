@@ -31,8 +31,9 @@ Migration `0002_planned_workouts.sql` (Phase 2) adds `planned_workouts`. Migrati
 `id, source, source_id, sport (run|trail_run|treadmill|strength|bike|walk|other), start_utc, duration_s, distance_m, elevation_gain_m, avg_hr, max_hr, training_load, aerobic_te, anaerobic_te, name, created_utc, updated_utc`
 UNIQUE(source, source_id). Index on `start_utc`. Pace is derived (duration/distance), not stored. RPE lives in `feedback`.
 
-**activity_laps** (optional detail; added in Phase 7 if the API or FIT file provides laps)
-`id, activity_id FK, lap_index, duration_s, distance_m, avg_hr`
+**activity_intervals** (implemented, migration 0011; v3-7, the reps read from the activity's FIT file)
+`activity_id PK FK, status (ok|no_structure|not_fit|error), reps_json (analytics.intervals: source workout|laps, structure, reps with n/distance_m/time_s/pace_s/avg_hr/max_hr, rest_s, fade_s, spread_s; JSON null unless ok), fetched_utc`
+One row per activity, also when there was nothing to read, so a file is downloaded at most once. Lap numbers only. Replaces the planned `activity_laps` table.
 
 **exercises**
 `id, name, primary_muscle_group (quads|hamstrings|glutes|calves|core|back|chest|shoulders|arms), is_lower_body, unilateral`
@@ -98,6 +99,10 @@ their hash. No migration: plans are stored as JSON.
 **plan_updates** (implemented, migration 0009; v3-2c, what `engine.replan` proposed)
 `id, key UNIQUE, base_hash (sha256 of the plan it was computed from), from_week, status (pending|applied|dismissed|expired), summary_json (reasons, week-by-week changes, pace changes, goal check), program_json (the new plan, or JSON null for advice only), created_utc, decided_utc`
 `key` = rules + week + fitness + first week's km + the base plan's hash, so a dismissed or applied update never returns. At most one is pending; others expire. Applying is refused (and the update expires) if the active plan's hash no longer matches `base_hash`. Status changes only from `pending`.
+
+**injury_periods** (implemented, migration 0010; v3-7)
+`id, start_date, end_date (≥ start), note (≤ 120 chars, cleaned; shown only to the athlete), status (active|cancelled), created_utc, updated_utc`
+The newest active period applies (`engine.injury`): while injured runs become cross-training; two return weeks follow the end date. Saving again updates the same row while it still matters.
 
 ### Operational
 **sync_state**

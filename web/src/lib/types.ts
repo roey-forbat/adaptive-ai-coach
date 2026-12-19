@@ -16,6 +16,8 @@ export type Session = {
   km: number | null
   flexible: boolean
   hint: string | null
+  if_tired: string | null // v3-7: the lighter option, decided in advance
+  watch_file?: boolean // v3-7: GET /api/workout/{date}.fit has a file for it
   notes: Insight[]
 }
 
@@ -52,6 +54,7 @@ export type Today = {
     stats: { label: string; value: string; sub: string | null }[]
     points: Insight[]
     next: Insight | null
+    intervals?: Intervals | null // v3-7: the reps, from the activity's FIT file
   } | null
   checkin: { done: boolean; trained: boolean; values: CheckInValues | null; pain_areas: string[] }
   tomorrow: Session | null
@@ -276,6 +279,7 @@ export type Progress = {
       history_days: number
     }
     series: { date: string; load: number | null; atl: number | null; ctl: number | null; tsb: number | null }[]
+    race_forecast?: RaceForecast | null // v3-7: services/progress.py _race_forecast
   } | null
   fitness: {
     status: 'estimate' | 'lower_bound' | 'insufficient'
@@ -332,6 +336,27 @@ export type CoachData = {
   posted: string | null
   summary: string
   chat_url: string | null // added by the API from COACH_CHAT_URL (not by build_coach)
+  changes?: ChangeEffect[] // v3-7: services/changes.py build_changes
+}
+
+export type ChangeMetric = {
+  key: string
+  label: string
+  unit: string
+  before: number | null
+  after: number | null
+  better: 'lower' | 'higher' | 'neutral'
+}
+
+export type ChangeEffect = {
+  day: string
+  kind: 'plan' | 'suggestion' | 'injury'
+  label: string
+  title: string | null
+  days_after: number
+  window: number
+  status: 'too_early' | 'partial' | 'complete'
+  metrics: ChangeMetric[]
 }
 
 export type CheckInBody = {
@@ -430,4 +455,36 @@ export type NewPlan = {
     sessions: { label: string; text: string }[]
   }[]
   gym: { name: string; exercises: string[] }[]
+}
+
+// GET /api/injury (src/coach/services/injury.py `view`), v3-7. Kept in sync by hand.
+export type InjuryPeriod = {
+  start: string
+  end: string
+  note: string | null
+  return_end: string
+  phase: 'injured' | 'return' | 'upcoming'
+  return_week: number | null
+  summary: string
+  can_end_today: boolean // injured, and it started before today (else: Remove)
+}
+
+export type Injury = { period: InjuryPeriod | null; return_shares?: number[]; max_days: number }
+
+export type LoadPoint = { ctl: number | null; atl: number | null; tsb: number | null }
+
+export type RaceForecast = {
+  race: string
+  date: string
+  days: number
+  now: LoadPoint
+  race_morning: LoadPoint
+  notes: string[]
+}
+
+export type Intervals = {
+  summary: string
+  source: 'workout' | 'laps'
+  reps: { n: number; distance_m: number; time_s: number; pace_s: number; avg_hr: number | null }[]
+  rest_s: number | null
 }

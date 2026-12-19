@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from coach.ai.context import build_context
+from coach.analytics.intervals import summary as interval_summary
 from coach.analytics.workout import pace_str, workout_facts
 from coach.checkins import for_day
 from coach.db import connect
@@ -22,10 +23,12 @@ from coach.db.connection import DbTarget
 from coach.db.repositories import GoalRepository
 from coach.domain import Goal
 from coach.engine.safety import SafetyAssessment, assess
+from coach.if_tired import if_tired
 from coach.insights import GoalProgress, Insight, goal_progress
 from coach.morning_brief import build_morning_brief
 from coach.program import DaySession, Program
 from coach.services import checkin as checkin_service
+from coach.services import workout_export
 from coach.services.dashboard import (
     DashboardData,
     DashboardView,
@@ -129,6 +132,8 @@ def _session(
         "km": s.km,
         "flexible": s.flexible,
         "hint": pace_hint(program, s) or None,
+        "watch_file": workout_export.available(s, program, safety),  # v3-7
+        "if_tired": if_tired(s),
         "notes": notes,
     }
 
@@ -176,9 +181,9 @@ def _take(
     if facts is None:
         return None
     day = latest["date"].date()
-    session = scheduled_session(program, data.planned, day) if program else None
+    session = scheduled_session(program, data.planned, day, data.injury) if program else None
     nxt_day = today if day < today else today + timedelta(days=1)
-    nxt = scheduled_session(program, data.planned, nxt_day) if program else None
+    nxt = scheduled_session(program, data.planned, nxt_day, data.injury) if program else None
     a = analyze_workout(
         facts,
         session,
@@ -200,6 +205,28 @@ def _take(
         "stats": [{"label": lbl, "value": v, "sub": s or None} for lbl, v, s in a.stats],
         "points": _insights(a.points),
         "next": _insight(a.next_step),
+        "intervals": _intervals(data.intervals.get(int(latest["id"]))),
+    }
+
+
+def _intervals(iv: dict[str, Any] | None) -> dict[str, Any] | None:
+    """v3-7: the reps of the latest workout, from its FIT file (stored by the Garmin sync)."""
+    if not iv or not iv.get("reps"):
+        return None
+    return {
+        "summary": interval_summary(iv),
+        "source": iv["source"],
+        "reps": [
+            {
+                "n": r["n"],
+                "distance_m": r["distance_m"],
+                "time_s": r["time_s"],
+                "pace_s": r["pace_s"],
+                "avg_hr": r["avg_hr"],
+            }
+            for r in iv["reps"]
+        ],
+        "rest_s": iv.get("rest_s"),
     }
 
 
@@ -233,7 +260,7 @@ def _week(
 ) -> dict[str, Any] | None:
     if program is None or (week := program.week_for(today)) is None:
         return None
-    view = build_week_plan(program, data.activities, safety, today, data.planned)
+    view = build_week_plan(program, data.activities, safety, today, data.planned, data.injury)
     return {
         "number": week.week,
         "of": max(w.week for w in program.weeks),
@@ -326,7 +353,7 @@ def build_today(
     todays = data.activities[data.activities["date"] == pd.Timestamp(today)]
     trained = not todays.empty
     done_families = {str(f) for f in todays["family"]}
-    session = scheduled_session(program, data.planned, today) if program else None
+    session = scheduled_session(program, data.planned, today, data.injury) if program else None
 
     brief = None
     if program is not None and session is not None and not trained:
@@ -342,7 +369,9 @@ def build_today(
                 "focus": _insight(b.focus),
             }
     tomorrow = (
-        scheduled_session(program, data.planned, today + timedelta(days=1)) if program else None
+        scheduled_session(program, data.planned, today + timedelta(days=1), data.injury)
+        if program
+        else None
     )
     return {
         "date": today.isoformat(),

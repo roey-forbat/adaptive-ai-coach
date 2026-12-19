@@ -13,6 +13,7 @@ from coach.ai.context import build_context, summary_for_chat
 from coach.db.connection import DbTarget
 from coach.program import Program
 from coach.services import weekly_review as weekly_review_service
+from coach.services.changes import build_changes
 from coach.services.today import State, load_state
 from coach.weekly_review import WeeklyReview, build_weekly_review, session_text
 
@@ -64,6 +65,7 @@ def _build(program: Program, state: State, saturday: date, as_of: date) -> Weekl
         saturday,
         as_of=as_of,
         feedback=state.data.feedback,
+        injury=state.data.injury,
     )
 
 
@@ -79,6 +81,7 @@ def build_coach(
         "last_week": None,
         "posted": None,
         "summary": summary_for_chat(context),
+        "changes": build_changes(db_path, tz, state.data, today),
     }
     if program is None:
         return out

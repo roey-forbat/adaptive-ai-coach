@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarCheck2, ClipboardCopy, MessageCircle } from 'lucide-react'
+import { CalendarCheck2, ClipboardCopy, History, MessageCircle } from 'lucide-react'
 import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel } from '../lib/format'
-import type { CoachData, Review } from '../lib/types'
+import type { ChangeEffect, CoachData, Review } from '../lib/types'
 import { Card, Kicker, Points, Stat, TagPill } from '../components/ui'
 import NotificationsCard from '../components/NotificationsCard'
 
@@ -81,6 +81,7 @@ export default function CoachScreen() {
           footer={posted ? `Posted to your Google Calendar · ${dayLabel(d.last_week.end)}` : null}
         />
       ) : null}
+      {d.changes && d.changes.length ? <ChangesCard changes={d.changes} /> : null}
       <SummaryCard summary={d.summary} />
       <NotificationsCard />
     </div>
@@ -105,6 +106,68 @@ function ChatCard({ url }: { url: string }) {
         Open the coach chat
       </a>
       <p className="mt-2 text-muted">Opens claude.ai. Copy your training summary below and paste it in the chat so the coach sees your numbers.</p>
+    </Card>
+  )
+}
+
+function value(v: number | null, unit: string): string {
+  if (v === null) return '–'
+  return unit === '/10' ? `${v}/10` : `${v} ${unit}`
+}
+
+/** v3-7: each recent change you approved, with the week before and after it. */
+function ChangesCard({ changes }: { changes: ChangeEffect[] }) {
+  return (
+    <Card>
+      <div className="flex items-center gap-2">
+        <History aria-hidden className="size-5 text-muted" />
+        <Kicker>After your changes</Kicker>
+      </div>
+      <ul className="mt-3 space-y-4">
+        {changes.map((c) => (
+          <li key={`${c.day}-${c.kind}`}>
+            <p className="font-semibold">
+              {c.label} · {dayLabel(c.day)}
+            </p>
+            {c.title ? <p className="text-muted line-clamp-2">{c.title}</p> : null}
+            {c.status === 'too_early' ? (
+              <p className="mt-1 text-muted">Too early to compare: check back in a few days.</p>
+            ) : (
+              <>
+                <table className="mt-2 w-full text-left">
+                  <thead className="label text-muted">
+                    <tr>
+                      <th className="font-normal" scope="col">
+                        <span className="sr-only">Measure</span>
+                      </th>
+                      <th className="font-normal" scope="col">
+                        Week before
+                      </th>
+                      <th className="font-normal" scope="col">
+                        {c.status === 'partial' ? `After (${c.days_after} days)` : 'Week after'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {c.metrics.map((m) => (
+                      <tr key={m.key}>
+                        <th scope="row" className="py-0.5 pr-2 font-normal">
+                          {m.label}
+                        </th>
+                        <td className="num">{value(m.before, m.unit)}</td>
+                        <td className="num">{value(m.after, m.unit)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-muted">
+        Before and after, not proof of cause: sleep, work and weather change too.
+      </p>
     </Card>
   )
 }

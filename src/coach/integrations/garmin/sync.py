@@ -14,22 +14,25 @@ import argparse
 import logging
 import sys
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from coach import secrets
+from coach.analytics.intervals import find_reps
 from coach.config import get_settings
 from coach.db import connect, migrate
 from coach.db.connection import Connection, as_target
 from coach.db.repositories import (
     ActivityRepository,
     AuditLogRepository,
+    IntervalRepository,
     StrengthRepository,
     SyncStateRepository,
     WellnessRepository,
     has_synthetic_rows,
 )
-from coach.integrations.garmin.client import GarminClient, GarminError
+from coach.integrations.garmin.client import GarminAuthError, GarminClient, GarminError
+from coach.integrations.garmin.fit_file import fit_from_zip, laps
 from coach.integrations.garmin.mapping import (
     MappingReport,
     map_activity,
@@ -37,6 +40,7 @@ from coach.integrations.garmin.mapping import (
     strength_session_for,
 )
 from coach.logging import redact, setup_logging
+from coach.timeutil import to_db
 
 log = logging.getLogger("coach.garmin.sync")
 SOURCE = "garmin"
@@ -54,6 +58,37 @@ class SyncResult:
     unknown_type_keys: dict[str, int] = field(default_factory=dict)
     skip_reasons: dict[str, int] = field(default_factory=dict)
     requests: int = 0
+    intervals: int = 0  # v3-7: activity files read this sync
+
+
+FILE_DAYS = 14  # only recent runs: the Coach's take looks at the last few days
+FILES_PER_SYNC = 3  # rate limits are undocumented: a few files per sync, never a backfill
+
+
+def fetch_intervals(conn: Connection, client: GarminClient, end: date) -> int:
+    """v3-7: read the laps of a few recent runs from their original files (once each).
+
+    A failure here never fails the sync: the activity is marked and skipped."""
+    repo = IntervalRepository(conn)
+    since = to_db(datetime.combine(end - timedelta(days=FILE_DAYS), time(), tzinfo=UTC))
+    done = 0
+    for activity_id, garmin_id in repo.missing_runs(since, FILES_PER_SYNC):
+        try:
+            fit = fit_from_zip(client.activity_file(garmin_id))
+        except GarminAuthError:
+            raise
+        except GarminError as exc:
+            log.warning("activity file not read: %s", exc)
+            repo.save(activity_id, "error", None)
+            continue
+        found = laps(fit) if fit is not None else None
+        if found is None:
+            repo.save(activity_id, "not_fit", None)
+            continue
+        reps = find_reps(found)
+        repo.save(activity_id, "ok" if reps else "no_structure", reps.to_json() if reps else None)
+        done += 1
+    return done
 
 
 def sync_garmin(
@@ -96,6 +131,7 @@ def sync_garmin(
         wellness_repo.upsert(day)
         result.wellness_days += 1
 
+    result.intervals = fetch_intervals(conn, client, end)
     SyncStateRepository(conn).record_success(SOURCE, cursor=end.isoformat())
     AuditLogRepository(conn).record(
         "user",

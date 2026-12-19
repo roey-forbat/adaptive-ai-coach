@@ -1,4 +1,5 @@
 import type {
+  Injury,
   CalendarPreview,
   CheckInBody,
   DaysPreview,
@@ -280,3 +281,20 @@ export async function saveCheckIn(body: CheckInBody): Promise<SaveResult> {
     return { ok: false, reason: "You're offline. Try again when you have signal." }
   }
 }
+
+/** The injury period (v3-7); null when it can't be read. */
+export async function loadInjury(): Promise<Injury | null> {
+  try {
+    const res = await fetch('/api/injury', { headers: { Accept: 'application/json' }, redirect: 'manual' })
+    return res.ok ? ((await res.json()) as Injury) : null
+  } catch {
+    return null
+  }
+}
+
+export const saveInjury = (start: string, end: string, note: string) =>
+  postJson<Injury>('/api/injury/save', { start, end, note })
+
+export const injuryBack = () => postJson<Injury>('/api/injury/back', {})
+
+export const cancelInjury = () => postJson<Injury>('/api/injury/cancel', {})

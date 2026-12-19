@@ -443,6 +443,82 @@ class ProgramRepository:
         return [dict(r) for r in rows]
 
 
+class InjuryRepository:
+    """Injury periods (v3-7). Written only by the athlete from the app; never deleted."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def latest(self) -> dict[str, Any] | None:
+        row = self._conn.execute(
+            "SELECT id, start_date, end_date, note FROM injury_periods "
+            "WHERE status = 'active' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+    def save(self, start: str, end: str, note: str, period_id: int | None = None) -> int:
+        now = to_db(utc_now())
+        with self._conn:
+            if period_id is not None:
+                row = self._conn.execute(
+                    "UPDATE injury_periods SET start_date = ?, end_date = ?, note = ?, "
+                    "updated_utc = ? WHERE id = ? AND status = 'active' RETURNING id",
+                    (start, end, note, now, period_id),
+                ).fetchone()
+                if row is not None:
+                    return int(row["id"])
+            row = self._conn.execute(
+                "INSERT INTO injury_periods (start_date, end_date, note, created_utc, "
+                "updated_utc) VALUES (?, ?, ?, ?, ?) RETURNING id",
+                (start, end, note, now, now),
+            ).fetchone()
+        return int(row["id"])
+
+    def cancel(self, period_id: int) -> bool:
+        with self._conn:
+            row = self._conn.execute(
+                "UPDATE injury_periods SET status = 'cancelled', updated_utc = ? "
+                "WHERE id = ? AND status = 'active' RETURNING id",
+                (to_db(utc_now()), period_id),
+            ).fetchone()
+        return row is not None
+
+
+class IntervalRepository:
+    """The reps read from an activity's FIT file (v3-7), one row per activity."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def missing_runs(self, since: str, limit: int) -> list[tuple[int, str]]:
+        """(id, Garmin activity id) of recent Garmin runs with no row yet, newest first."""
+        rows = self._conn.execute(
+            "SELECT a.id, a.source_id FROM activities a "
+            "LEFT JOIN activity_intervals i ON i.activity_id = a.id "
+            "WHERE a.source = 'garmin' AND a.sport IN ('run', 'trail_run', 'treadmill') "
+            "AND a.start_utc >= ? AND i.activity_id IS NULL "
+            "ORDER BY a.start_utc DESC LIMIT ?",
+            (since, limit),
+        ).fetchall()
+        return [(int(r["id"]), str(r["source_id"])) for r in rows]
+
+    def save(self, activity_id: int, status: str, reps: dict[str, Any] | None) -> None:
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO activity_intervals (activity_id, status, reps_json, fetched_utc) "
+                "VALUES (?, ?, ?, ?) ON CONFLICT (activity_id) DO UPDATE SET "
+                "status = excluded.status, reps_json = excluded.reps_json, "
+                "fetched_utc = excluded.fetched_utc",
+                (activity_id, status, json.dumps(reps), to_db(utc_now())),
+            )
+
+    def ok(self) -> dict[int, dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT activity_id, reps_json FROM activity_intervals WHERE status = 'ok'"
+        ).fetchall()
+        return {int(r["activity_id"]): json.loads(r["reps_json"]) for r in rows}
+
+
 class PlanUpdateRepository:
     """Proposed plan updates (v3-2c). Keys are unique, so a decided update never returns."""
 

@@ -154,8 +154,12 @@ def replan(
     today: date,
     activities: pd.DataFrame,
     estimate: fit.FitnessEstimate,
+    paused_until: date | None = None,
 ) -> Replan | None:
-    """A proposed new plan from new data, or None when the plan still fits."""
+    """A proposed new plan from new data, or None when the plan still fits.
+
+    `paused_until` (v3-7): the last day of an injury period's return weeks. Missed volume
+    then is expected, so the "off track" rebuild waits until two full weeks after it."""
     origin = program.origin
     if origin is None:
         return None
@@ -172,7 +176,10 @@ def replan(
         rules.append("new_fitness")
         reasons.append(fitness[2])
     restart: Restart | None = None
-    track = _off_track(program, activities, today)
+    paused = (
+        paused_until is not None and today - timedelta(days=7 * OFF_TRACK_WEEKS) <= paused_until
+    )
+    track = None if paused else _off_track(program, activities, today)
     rebuildable = upcoming[0].phase not in FIXED_PHASES
     if track is not None and rebuildable and track[0] < (upcoming[0].total_km or 0):
         rules.append("off_track")

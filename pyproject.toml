@@ -34,6 +34,9 @@ dependencies = [
     # signing (RFC 8292); the parts pywebpush is built on, without its aiohttp stack
     "http-ece>=1.2.1,<2",
     "py-vapid>=1.9.6,<2",
+    # FIT files (v3-7, approved 2026-12-19): Garmin's official FIT SDK reads the laps of an
+    # activity's original file and writes workout files for the watch
+    "garmin-fit-sdk==21.223.0",
 ]
 
 [project.optional-dependencies]
@@ -84,5 +87,5 @@ packages = ["coach"]
 
 [[tool.mypy.overrides]]
 # No bundled type information; treated as Any (pandas-stubs not installed on purpose).
-module = ["plotly.*", "pandas.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "py_vapid.*", "http_ece.*"]
+module = ["plotly.*", "pandas.*", "googleapiclient.*", "google_auth_oauthlib.*", "google.oauth2.*", "py_vapid.*", "http_ece.*", "garmin_fit_sdk.*"]
 ignore_missing_imports = true

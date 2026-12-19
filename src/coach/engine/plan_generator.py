@@ -456,15 +456,21 @@ def _volumes(
     long_level = min(dist.peak_long_km, max(dist.min_long_km, base.long_km))
     last = len(weeks) - 1
     prev_long, prev_full = 0.0, False
+    most = 0.0  # the most any week so far held: growth is measured from it (v3-7)
     again = restart.week - 1 if restart is not None else -1
     for i, w in enumerate(weeks):
         if i == again and restart is not None:
             level = _half(restart.weekly_km)
             long_level = min(dist.peak_long_km, max(dist.min_long_km, restart.long_km))
             prev_long, prev_full = 0.0, False
+            most = 0.0
             w.cutback = False  # the new start is already the lighter week
         elif i > 0 and not w.cutback:
+            # +10% at most over the biggest week so far: after a lighter test week the level
+            # must not take two steps at once (found by the season simulation, v3-7).
             level = min(peak_target, level * (1 + rules.weekly_growth))
+            if most:
+                level = min(level, most * (1 + rules.weekly_growth))
             if not w.test:
                 long_level = min(dist.peak_long_km, long_level + dist.long_step_km)
         total = _half(level * rules.cutback_factor if w.cutback else level)
@@ -504,6 +510,7 @@ def _volumes(
                 w.easy = rules.min_easy_km
                 w.quality = rest - w.easy
         w.total, w.long = total, long
+        most = max(most, total)
         prev_long, prev_full = long, full
 
 

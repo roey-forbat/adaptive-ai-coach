@@ -15,6 +15,7 @@ import { dateRange, dayLabel, km, pct } from '../lib/format'
 import type { CalendarPreview, DayStatus, Plan, PlanDay, WriteResult } from '../lib/types'
 import { Card, Field, INPUT, Kicker, Points } from '../components/ui'
 import ChangeDays from '../components/ChangeDays'
+import InjuryCard from '../components/InjuryCard'
 import NewPlan from '../components/NewPlan'
 import PlanUpdates from '../components/PlanUpdates'
 import PreviewList from '../components/PreviewList'
@@ -139,6 +140,7 @@ export default function PlanScreen() {
       ) : null}
       <PlanUpdates stamp={null} withUndo onChanged={() => void refresh()} />
       {p.week ? <WeekCard week={p.week} /> : null}
+      {!state.offline ? <InjuryCard onChanged={() => void refresh()} /> : null}
       {p.can_change_days && !state.offline ? <ChangeDays onChanged={() => void refresh()} /> : null}
       <CalendarCard plan={p} onWritten={refresh} />
       <ProgramSections program={p.program} />

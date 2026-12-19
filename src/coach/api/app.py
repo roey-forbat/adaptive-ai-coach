@@ -55,8 +55,9 @@ from coach.config import Settings, get_settings
 from coach.engine.plan_generator import PlanError, PlanRequest
 from coach.logging import redact
 from coach.program import Program, TrainingDays
-from coach.services import calendar_write, plan_days, plan_setup, program_store
+from coach.services import calendar_write, plan_days, plan_setup, program_store, workout_export
 from coach.services import checkin as checkin_service
+from coach.services import injury as injury_service
 from coach.services import plan_updates as plan_updates_service
 from coach.services import proposals as proposals_service
 from coach.services import push as push_service
@@ -202,6 +203,34 @@ async def plan(request: Request) -> Response:
         build_plan, settings.db_target, settings.tz, _program(settings), _today(settings)
     )
     return JSONResponse(out)
+
+
+async def workout_file(request: Request) -> Response:
+    """v3-7: the planned run as a FIT workout file, for the watch (copied by the athlete)."""
+    settings: Settings = request.app.state.settings
+    try:
+        day = date.fromisoformat(str(request.path_params["day"]))
+    except ValueError:
+        return JSONResponse({"error": "invalid", "fields": ["day"]}, status_code=422)
+    out = await run_in_threadpool(
+        workout_export.build,
+        settings.db_target,
+        settings.tz,
+        _program(settings),
+        day,
+        _today(settings),
+    )
+    if out is None:
+        return JSONResponse({"error": "No workout file for that day."}, status_code=404)
+    name, data = out
+    return Response(
+        data,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 class CheckInBody(BaseModel):
@@ -746,6 +775,73 @@ async def days_apply(request: Request) -> Response:
     return JSONResponse({"version": version, "calendar": calendar})
 
 
+# --- injury period (v3-7) ------------------------------------------------------------------
+#
+# The athlete sets "injured from A, back around B"; the app then shows cross-training instead
+# of runs and two easier return weeks (engine.injury). Nothing is written to the calendar.
+
+
+class InjuryBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    start: date
+    end: date
+    note: str = Field(default="", max_length=200)
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def _iso(cls, value: object) -> object:
+        if not isinstance(value, str) or len(value) != 10:
+            raise ValueError("dates are YYYY-MM-DD")
+        return date.fromisoformat(value)
+
+
+async def injury(request: Request) -> Response:
+    settings: Settings = request.app.state.settings
+    today = _today(settings)
+    period = await run_in_threadpool(injury_service.current, settings.db_target, today)
+    return JSONResponse(injury_service.view(period, today))
+
+
+async def injury_save(request: Request) -> Response:
+    body = await _write_body(request, InjuryBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    today = _today(settings)
+    try:
+        period = await run_in_threadpool(
+            injury_service.save, settings.db_target, body.start, body.end, body.note, today
+        )
+    except injury_service.InjuryError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse(injury_service.view(period, today))
+
+
+async def injury_back(request: Request) -> Response:
+    body = await _write_body(request, EmptyBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    today = _today(settings)
+    try:
+        period = await run_in_threadpool(injury_service.back, settings.db_target, today)
+    except injury_service.InjuryError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse(injury_service.view(period, today))
+
+
+async def injury_cancel(request: Request) -> Response:
+    body = await _write_body(request, EmptyBody)
+    if isinstance(body, Response):
+        return body
+    settings: Settings = request.app.state.settings
+    today = _today(settings)
+    if not await run_in_threadpool(injury_service.cancel, settings.db_target, today):
+        return JSONResponse({"error": "There's no injury period to cancel."}, status_code=409)
+    return JSONResponse(injury_service.view(None, today))
+
+
 # --- phone notifications (v2-4) -----------------------------------------------------------
 #
 # The phone subscribes with the app's public key; the scheduled jobs send. Subscriptions are
@@ -903,6 +999,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/today", today),
         Route("/api/checkin", checkin, methods=["POST"]),
         Route("/api/plan", plan),
+        Route("/api/workout/{day}.fit", workout_file),
         Route("/api/progress", progress),
         Route("/api/coach", coach),
         Route("/api/sync", sync, methods=["POST"]),
@@ -922,6 +1019,10 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/plan-updates/apply", plan_update_apply, methods=["POST"]),
         Route("/api/plan-updates/dismiss", plan_update_dismiss, methods=["POST"]),
         Route("/api/plan-updates/undo", plan_update_undo, methods=["POST"]),
+        Route("/api/injury", injury),
+        Route("/api/injury/save", injury_save, methods=["POST"]),
+        Route("/api/injury/back", injury_back, methods=["POST"]),
+        Route("/api/injury/cancel", injury_cancel, methods=["POST"]),
         Route("/api/push", push_status),
         Route("/api/push/subscribe", push_subscribe, methods=["POST"]),
         Route("/api/push/unsubscribe", push_unsubscribe, methods=["POST"]),

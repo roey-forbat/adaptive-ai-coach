@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, Bike, CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
+import { Activity, BatteryLow, Bike, CloudOff, Dumbbell, Footprints, RefreshCw, Timer, Watch } from 'lucide-react'
 import { goSignIn, loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
 import { dayLabel, km, latest, num, syncAge } from '../lib/format'
-import type { RecentWorkout, Session, Today } from '../lib/types'
+import type { Intervals, RecentWorkout, Session, Today } from '../lib/types'
 import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
 import CheckInSheet from '../components/CheckInSheet'
 import PlanUpdates from '../components/PlanUpdates'
@@ -122,7 +122,7 @@ export default function TodayScreen() {
       <CheckInEntry t={t} primary={t.phase === 'after'} onOpen={() => setSheet(true)} />
 
       {t.phase === 'before' && t.take ? <TakeCard take={t.take} compact /> : null}
-      <Tomorrow s={t.tomorrow} />
+      <Tomorrow s={t.tomorrow} today={t.date} />
       <Recovery t={t} />
       <Recent items={t.recent} />
       {t.goal ? (
@@ -176,6 +176,36 @@ function Header({
   )
 }
 
+/** v3-7: the session as a workout file; the watch then shows each step and its pace. */
+function WatchFile({ day }: { day: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-3">
+        <a
+          href={`/api/workout/${day}.fit`}
+          download
+          className="flex h-12 items-center gap-2 rounded-[14px] bg-raised px-4 font-semibold"
+        >
+          <Watch aria-hidden className="size-5" />
+          Workout for your watch
+        </a>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="h-12 px-2 text-muted underline">
+          How?
+        </button>
+      </div>
+      {open ? (
+        <ol className="mt-2 list-decimal pl-5 text-muted">
+          <li>Download the file (on a computer).</li>
+          <li>Connect the watch by USB and open its GARMIN → NewFiles folder.</li>
+          <li>Copy the file there, then eject the watch.</li>
+          <li>On the watch: Training → Workouts.</li>
+        </ol>
+      ) : null}
+    </div>
+  )
+}
+
 function familyIcon(s: Session) {
   return s.family === 'strength' ? Dumbbell : s.family === 'other' ? Bike : Footprints
 }
@@ -209,6 +239,13 @@ function BeforeRun({ t }: { t: Today }) {
                 {s.hint}
               </p>
             ) : null}
+            {s.if_tired ? (
+              <p className="mt-2 flex gap-2 text-muted">
+                <BatteryLow aria-hidden className="mt-0.5 size-5 shrink-0" />
+                {s.if_tired}
+              </p>
+            ) : null}
+            {s.watch_file ? <WatchFile day={t.date} /> : null}
           </>
         ) : (
           <h1 className="mt-2 font-display text-[1.75rem] leading-tight">
@@ -227,7 +264,7 @@ function BeforeRun({ t }: { t: Today }) {
 
 function BriefCard({ brief }: { brief: NonNullable<Today['brief']> }) {
   // The card above already shows the session and its distance: don't say them twice.
-  const plan = brief.plan.filter((line) => line && !/^(Session|Distance):/.test(line))
+  const plan = brief.plan.filter((line) => line && !/^(Session|Distance|If you're tired|If it hurts)/.test(line))
   return (
     <Card>
       <Kicker>Before you go</Kicker>
@@ -292,12 +329,53 @@ function TakeCard({ take, compact = false }: { take: NonNullable<Today['take']>;
         </div>
       ) : null}
       <Points items={compact ? take.points.slice(0, 2) : take.points} />
+      {!compact && take.intervals ? <RepsTable iv={take.intervals} /> : null}
       {take.next ? (
         <p className="mt-3 border-l-2 border-hairline pl-3 text-muted">
           <span className="label text-ink">Next</span> {take.next.text}
         </p>
       ) : null}
     </Card>
+  )
+}
+
+function mmss(seconds: number): string {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** v3-7: each rep of an interval session, from the watch's laps. */
+function RepsTable({ iv }: { iv: Intervals }) {
+  return (
+    <div className="mt-3">
+      <p>{iv.summary}</p>
+      <table className="mt-2 w-full text-left">
+        <thead className="label text-muted">
+          <tr>
+            <th scope="col" className="font-normal">Rep</th>
+            <th scope="col" className="font-normal">Distance</th>
+            <th scope="col" className="font-normal">Time</th>
+            <th scope="col" className="font-normal">Pace</th>
+            <th scope="col" className="font-normal">HR</th>
+          </tr>
+        </thead>
+        <tbody className="num">
+          {iv.reps.map((r) => (
+            <tr key={r.n}>
+              <td>{r.n}</td>
+              <td>{r.distance_m >= 1000 ? `${(r.distance_m / 1000).toFixed(2)} km` : `${r.distance_m} m`}</td>
+              <td>{mmss(r.time_s)}</td>
+              <td>{mmss(r.pace_s)}/km</td>
+              <td>{r.avg_hr ?? '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1 text-muted">
+        {iv.source === 'workout' ? 'From the workout steps on your watch' : 'From your lap button presses'}
+        {iv.rest_s ? ` · recoveries about ${mmss(iv.rest_s)}` : ''}
+      </p>
+    </div>
   )
 }
 
@@ -338,7 +416,13 @@ function CheckInEntry({ t, primary, onOpen }: { t: Today; primary: boolean; onOp
   )
 }
 
-function Tomorrow({ s }: { s: Session | null }) {
+function nextDay(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+function Tomorrow({ s, today }: { s: Session | null; today: string }) {
   if (!s) return null
   return (
     <Card>
@@ -346,6 +430,7 @@ function Tomorrow({ s }: { s: Session | null }) {
       <p className="mt-2 text-[1.125rem] font-semibold">{s.short}</p>
       {s.flexible ? <p className="text-muted">Long run on Friday or Saturday; rest on the other day.</p> : null}
       {s.hint ? <p className="mt-1 text-muted">{s.hint}</p> : null}
+      {s.watch_file ? <WatchFile day={nextDay(today)} /> : null}
     </Card>
   )
 }

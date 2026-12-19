@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { paceLabel, paceTicks } from '../lib/chart'
 import { dateRange, dayLabel, num, pct } from '../lib/format'
-import type { Progress } from '../lib/types'
-import { Card, Kicker, Points } from '../components/ui'
+import type { Progress, RaceForecast } from '../lib/types'
+import { Card, Kicker, Points, Stat } from '../components/ui'
 import { ColumnChart, LineChart } from '../components/charts'
 
 const RUN = 'var(--color-run)'
@@ -297,6 +297,35 @@ function RaceCard({ f }: { f: Progress['fitness'] }) {
   )
 }
 
+function signed(v: number | null): string | null {
+  return v == null ? null : `${v > 0 ? '+' : ''}${v}`
+}
+
+/** v3-7: form on race morning if the plan is followed. A description, not a prediction. */
+function RaceMorning({ f }: { f: RaceForecast }) {
+  return (
+    <Card>
+      <Kicker>Race morning, if you follow the plan</Kicker>
+      <p className="mt-1 text-muted">
+        {f.race} · {dayLabel(f.date)} · in {f.days} days
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Stat value={signed(f.race_morning.tsb)} label="Form" sub={`today ${signed(f.now.tsb) ?? '–'}`} />
+        <Stat
+          value={f.race_morning.ctl != null ? String(f.race_morning.ctl) : null}
+          label="Fitness (6-week)"
+          sub={`today ${f.now.ctl ?? '–'}`}
+        />
+      </div>
+      <p className="mt-3 text-muted">
+        From your own typical load per km and per gym session. Positive form means fresher than usual. Not a race-time
+        prediction, and no reason to change the plan.
+      </p>
+      {f.notes.length ? <Points items={f.notes.map((text) => ({ tone: 'note' as const, text }))} /> : null}
+    </Card>
+  )
+}
+
 /** Training load: descriptive trends (docs/coaching-methodology.md), never targets or warnings. */
 function LoadSection({ load }: { load: NonNullable<Progress['load']> }) {
   const s = load.summary
@@ -324,6 +353,7 @@ function LoadSection({ load }: { load: NonNullable<Progress['load']> }) {
           sub={s.acwr != null ? 'this week vs. the last 4' : 'shown after 12 weeks of data'}
         />
       </section>
+      {load.race_forecast ? <RaceMorning f={load.race_forecast} /> : null}
       {load.series.length ? (
         <LineChart
           title="Fitness and fatigue"

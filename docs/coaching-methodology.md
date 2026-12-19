@@ -212,6 +212,9 @@ Sun/Tue/Thu, quality run Monday, easy run Wednesday, long run Friday or Saturday
   the athlete enters wins over the data.
 - **Distances:** 10K (v3-2a), half marathon and marathon (the athlete's choice: 10K up to
   the marathon).
+- **Growth is measured from the biggest week so far** (fixed 2026-12-19, found by the
+  simulation tests): after a smaller test or down week the next week grows at most +10% over
+  the biggest week so far, not two steps at once.
 
   | | 10K | Half | Marathon |
   |---|---|---|---|
@@ -355,6 +358,75 @@ Built for training days only (no brief on rest days). It covers:
 - **Focus:** one line. If your easy runs over the last 14 days averaged more than 10 s/km faster than the easy range, it reminds you to stay in range.
 
 It is posted as one event, "☀️ Today: …", at 05:30–05:45, by the 05:25 scheduled task (which wakes the PC from sleep) or by the dashboard, between 04:30 and 09:00, once per day.
+
+## Injury period (v3-7, `engine/injury.py`, `services/injury.py`; Plan → "Injury")
+
+The athlete sets the dates: injured since, and the expected return (at most 120 days; the
+start at most 60 days back). Nothing is guessed from the data.
+- **While injured:** every run (easy, long, quality, test) becomes **Cross-training**: 30-40
+  min bike, swim or elliptical, easy and pain-free, or rest. Gym stays, with "pain-free
+  exercises only". Rest days, races and planned cross-training don't change.
+- **Return weeks:** two weeks after the return date. Runs are easy only, at **50%** then
+  **70%** of the planned km (rounded to 0.5 km, at least 1 km); the first week is walk-run
+  (4 min run, 1 min walk). A quality session becomes an easy run.
+- **"I'm back today"** ends the period yesterday, so the return weeks start now. It is
+  offered only once the period started before today; otherwise "Remove".
+- **Re-planning waits:** the "two weeks under 75%" rebuild doesn't fire until two weeks
+  after the return weeks end (the injury weeks would trigger it). New paces from a test
+  still apply.
+- The week view says how many runs were replaced. The app always says to see a
+  physiotherapist for sharp pain, swelling, pain at rest, or pain that changes how you walk.
+- The Streamlit dashboard doesn't apply the period yet (the phone app, brief, review,
+  proposals and the forecast do).
+
+## "If you're tired" (v3-7, `coach/if_tired.py`; Today, morning brief)
+
+The lighter option, decided in advance so it isn't decided while tired: quality or test →
+skip the reps and run 30-40 min easy, or rest (don't squeeze them into tomorrow); long →
+about two thirds of the distance, easy; easy → 20-30 min very easy, or rest; gym → the first
+two exercises only, 2 sets each, or skip it; cross-training → rest.
+
+## After a change (v3-7, `analytics/before_after.py`, `services/changes.py`; Coach)
+
+Each plan change (a new or rebuilt plan, a restore), applied suggestion and injury period
+from the last 42 days (at most 4) is shown with the **7 days before and the 7 days after**:
+running km per week, HRV, resting HR, soreness, tiredness and pain days. Under 3 days after
+the change: "too early"; under 7: "so far". Values missing on either side stay missing. It
+always says it is before and after, **not proof of cause**.
+
+## Interval reps (v3-7, `analytics/intervals.py`, `integrations/garmin/fit_file.py`; Coach's take)
+
+The Garmin sync downloads the original file of up to 3 recent runs per sync (last 14 days,
+each at most once, the result stored even when there was nothing to read). Only lap numbers
+are read: time, distance, heart rate and the watch's intensity mark.
+- **A structured workout** (the watch marks warm-up, active, rest, cool-down): the reps are
+  the active laps.
+- **Manual laps** (everything "active"): the reps are the fastest laps up to the first jump
+  of at least 10% in pace, and only with at least 3 usable laps. Auto-laps of an easy run
+  have no such jump, so there is **no structure** and nothing is shown.
+- Shown: "6 x 400 m" (same length within 6%) or "5 x 3:00" (same time) or "5 reps", the
+  average pace and range, the recoveries, and the **fade** (last rep against the first,
+  mentioned from 3 s/km).
+
+## Workout file for the watch (v3-7, `coach/workout_file.py`; Today → "Workout for your watch")
+
+A planned run as a FIT workout (Garmin's SDK encoder), for today or tomorrow (the API
+allows the next 7 days). The Personal API is read-only, so the athlete copies the file to
+the watch by USB (GARMIN → NewFiles). Only texts that read exactly become a file: distances,
+"K x D m|km|min at PACE with R min|m jog", "+" and "," parts, strides, "Ns sprint / Ns
+walk", a test; the pace targets come from the text or the plan's own zone (a single pace
+gets ±5 s/km). A cool-down with no distance ends with the lap button. Races, hill sprints
+and anything else get **no file**. While recovery is low a quality session gets no file
+(the app says to run it easy), and in an injury period the run is already replaced.
+
+## Race-morning form (v3-7, `analytics/forecast.py`; Progress → "Race morning")
+
+Runs the load model forward over the planned days to race morning, with the athlete's own
+**median load per km** (last 42 days, at least 5 runs), per quality km (at least 3 quality
+runs, else counted like easy) and per gym session (at least 3). Days with no typical load
+are left out and counted in a note. It shows form (TSB) and fitness (CTL) on race morning
+against today: descriptive, not a race-time prediction, and never a reason to change the
+plan. Not shown when the race is past or more than 26 weeks away.
 
 ## References
 - Banister, E. W. (1991). Modeling elite athletic performance.

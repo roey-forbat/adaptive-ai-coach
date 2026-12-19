@@ -20,6 +20,8 @@ import pandas as pd
 
 from coach.analytics.workout import pace_str, run_kind_hint
 from coach.domain.labels import workout_label
+from coach.engine.injury import InjuryPeriod, adjust, adjust_all
+from coach.engine.injury import summary as injury_summary
 from coach.engine.safety import SafetyAssessment
 from coach.insights import Insight, Tone
 from coach.integrations.gcal.classify import classify, is_cross
@@ -167,14 +169,20 @@ def calendar_sessions(
     return sessions
 
 
-def scheduled_session(program: Program, planned: pd.DataFrame | None, day: date) -> DaySession:
-    """The session for one day: from the calendar when it has that week, else the program."""
+def scheduled_session(
+    program: Program,
+    planned: pd.DataFrame | None,
+    day: date,
+    injury: InjuryPeriod | None = None,
+) -> DaySession:
+    """The session for one day: from the calendar when it has that week, else the program.
+    In an injury period (v3-7) the runs become cross-training or easier return runs."""
     week = program.week_for(day)
     if week is not None:
         sessions = calendar_sessions(program, week, planned)
         if sessions is not None:
-            return next(s for s in sessions if s.date == day)
-    return session_for(program, day)
+            return adjust(next(s for s in sessions if s.date == day), injury)
+    return adjust(session_for(program, day), injury)
 
 
 def _statuses(sessions: list[DaySession], acts: pd.DataFrame, today: date) -> list[DayPlan]:
@@ -251,12 +259,14 @@ def build_week_plan(
     safety: SafetyAssessment,
     today: date,
     planned: pd.DataFrame | None = None,
+    injury: InjuryPeriod | None = None,
 ) -> WeekPlanView | None:
     week = program.week_for(today)
     if week is None:
         return None
     from_calendar = calendar_sessions(program, week, planned)
     sessions = from_calendar if from_calendar is not None else week_sessions(program, week)
+    sessions = adjust_all(sessions, injury)
     days = _statuses(sessions, activities, today)
     runs = _runs_between(activities, week.start, min(today, week.end))
     done_km = round(float(runs["distance_m"].fillna(0).sum()) / 1000, 1)
@@ -289,6 +299,18 @@ def build_week_plan(
                 "an extra night.",
             )
         )
+
+    # v3-7: in an injury week the usual long-run, volume and pace advice doesn't apply.
+    if injury is not None and any(injury.phase(d.session.date) for d in days):
+        tips.append(Insight("warn", injury_summary(injury, today)))
+        gym = [d for d in days if d.session.kind == "strength" and d.session.date <= today]
+        if gym:
+            done = sum(1 for d in gym if d.status == "done")
+            tips.append(Insight("note", f"Gym: {done} of {len(gym)} sessions done so far."))
+        run_km = [d.session.km for d in days if d.session.kind in RUN_KINDS]
+        known = all(k is not None for k in run_km)
+        target = round(sum(k or 0 for k in run_km), 1) if known else None
+        return WeekPlanView(week, days, done_km, target, tips, from_calendar is not None)
 
     # 2. Quality session.
     quality_days = [d for d in days if d.session.kind in ("quality", "test")]

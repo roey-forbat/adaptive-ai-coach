@@ -18,6 +18,7 @@ import pandas as pd
 from coach.analytics.workout import pace_str, run_kind_hint
 from coach.checkins import HARD_FATIGUE, HARD_SORENESS, for_day
 from coach.engine.safety import SafetyAssessment
+from coach.if_tired import if_tired
 from coach.insights import Insight
 from coach.program import DaySession, Program
 from coach.weekly_review import pace_range_str, session_text
@@ -233,7 +234,7 @@ def build_morning_brief(
         session=s,
         title=title,
         headline=headline,
-        plan=_plan_lines(program, s),
+        plan=[*_plan_lines(program, s), *([tired] if (tired := if_tired(s)) else [])],
         readiness=readiness,
         adjustments=adjustments,
         focus=focus,

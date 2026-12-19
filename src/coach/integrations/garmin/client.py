@@ -37,6 +37,10 @@ ACTIVITIES_PATH = "/activitylist-service/activities/search/activities"
 SLEEP_PATH = "/sleep-service/sleep/dailySleepSummariesByDate"
 HRV_PATH = "/hrv-service/hrv/daily/{from_date}/{to_date}"
 DAILY_SUMMARIES_PATH = "/usersummary-service/v2/dailysummaries"
+# Verified in the Personal API spec (2026-12-19): 200 application/x-zip-compressed, the
+# activity's file "in its original format" (FIT for watch activities).
+ACTIVITY_FILE_PATH = "/download-service/files/activity/{activity_id}"
+MAX_FILE_BYTES = 25 * 1024 * 1024
 
 MAX_SLEEP_DAYS = 31  # documented limit
 CHUNK_DAYS = 31  # used for every ranged endpoint (HRV has no documented limit)
@@ -218,7 +222,23 @@ class GarminClient:
         except ValueError:
             raise GarminRequestError(f"GET {path}: response was not JSON") from None
 
+    def get_file(self, path: str) -> bytes:
+        headers = {
+            "Authorization": f"Bearer {self._bearer()}",
+            "Accept": "application/x-zip-compressed",
+        }
+        response = self._send("GET", path, headers=headers)
+        if len(response.content) > MAX_FILE_BYTES:
+            raise GarminRequestError(f"GET {path}: the file is too large")
+        return response.content
+
     # --- endpoints --------------------------------------------------------------------
+
+    def activity_file(self, activity_id: str) -> bytes:
+        """The activity's original file (a ZIP). `activity_id` is Garmin's numeric id."""
+        if not activity_id.isdigit():
+            raise GarminRequestError("activity id must be numeric")
+        return self.get_file(ACTIVITY_FILE_PATH.format(activity_id=activity_id))
 
     def iter_activities(self, start: date, end: date) -> Iterator[dict[str, Any]]:
         """All activities whose LOCAL start date is in [start, end], oldest first."""

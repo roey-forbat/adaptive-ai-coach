@@ -89,3 +89,37 @@ def data_sources(conn: Connection) -> set[str]:
     """Distinct `source` values across all source-tracked tables."""
     union = " UNION ".join(f"SELECT DISTINCT source FROM {t}" for t in _SOURCE_TABLES)  # noqa: S608
     return {row[0] for row in conn.execute(union)}
+
+
+def changes_frame(conn: Connection) -> pd.DataFrame:
+    """Changes the athlete approved (v3-7): plan versions, applied coach suggestions and
+    injury periods. Columns: kind, title, at (UTC text, or a local date for injuries)."""
+    parts: list[pd.DataFrame] = []
+    if has_column(conn, "programs", "id"):
+        parts.append(
+            query_frame(
+                conn,
+                "SELECT 'plan' AS kind, note AS title, created_utc AS at FROM programs "
+                "WHERE source IN ('generated', 'replan', 'restore')",
+            )
+        )
+    if has_column(conn, "proposals", "id"):
+        parts.append(
+            query_frame(
+                conn,
+                "SELECT 'suggestion' AS kind, title, decided_utc AS at FROM proposals "
+                "WHERE status = 'applied' AND decided_utc IS NOT NULL",
+            )
+        )
+    if has_column(conn, "injury_periods", "id"):
+        parts.append(
+            query_frame(
+                conn,
+                "SELECT 'injury' AS kind, note AS title, start_date AS at FROM injury_periods "
+                "WHERE status = 'active'",
+            )
+        )
+    parts = [p for p in parts if not p.empty]
+    if not parts:
+        return pd.DataFrame(columns=["kind", "title", "at"])
+    return pd.concat(parts, ignore_index=True)

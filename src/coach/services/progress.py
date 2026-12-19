@@ -14,12 +14,14 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from coach.analytics import fitness as fit
+from coach.analytics.forecast import forecast, rates
 from coach.analytics.load import daily_loads, load_series, summarize
 from coach.db.connection import DbTarget
 from coach.insights import goal_progress
 from coach.program import Program
-from coach.services.dashboard import build_view
+from coach.services.dashboard import DashboardData, build_view
 from coach.services.today import load_state, longest_recent_km, primary_goal
+from coach.week_plan import scheduled_session
 
 RANGES = (4, 8, 12, 26)  # weeks the app may ask for
 
@@ -98,6 +100,35 @@ def _fitness(data: Any, program: Program | None, start: date, weeks: int) -> dic
             }
         )
     return out
+
+
+def _race_forecast(
+    program: Program, data: DashboardData, days: list[Any], status: str
+) -> dict[str, Any] | None:
+    """v3-7: form on race morning if the plan is followed (analytics.forecast)."""
+    if status == "insufficient_baseline":
+        return None
+    f = forecast(
+        days,
+        data.as_of,
+        program.race.date,
+        lambda d: scheduled_session(program, data.planned, d, data.injury),
+        rates(data.activities, data.as_of),
+    )
+    if f is None:
+        return None
+
+    def point(d: Any) -> dict[str, float | None]:
+        return {"ctl": _num(d.ctl, 1), "atl": _num(d.atl, 1), "tsb": _num(d.tsb, 1)}
+
+    return {
+        "race": program.race.name,
+        "date": f.race_day.isoformat(),
+        "days": (f.race_day - data.as_of).days,
+        "now": point(f.now),
+        "race_morning": point(f.race_morning),
+        "notes": f.notes,
+    }
 
 
 def build_progress(
@@ -191,6 +222,7 @@ def build_progress(
         )
         series = load_series(days)
         s = summarize(series)
+        race_out = _race_forecast(program, data, days, s.status) if program else None
         load_out = {
             "summary": {
                 "status": s.status,
@@ -213,6 +245,7 @@ def build_progress(
                 for d in series
                 if d.day >= view.start
             ],
+            "race_forecast": race_out,
         }
 
     fitness_out = _fitness(data, program, view.start, weeks)

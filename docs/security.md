@@ -91,6 +91,9 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
   - The signing key (VAPID, RFC 8292) is created by `python -m coach.push_key --create` in the user's terminal and stored in Credential Manager; `--to-cloud` passes it to Secret Manager on stdin (never as an argument). The private key is never printed.
   - On the phone, `public/push-sw.js` treats the decrypted message as untrusted too: plain text only (shown by Android, never as HTML), length-limited, and a tap opens only a same-app path (`/…`), never another site. The permission prompt appears only after tapping "Turn on notifications".
   - Push services that answer 404/410 get the subscription deleted; five failures in a row also delete it. Demo data never sends the scheduled messages.
+- **Injury period** (v3-7): `GET /api/injury`; `POST /api/injury/save {start, end, note?}`, `/back`, `/cancel`, with the usual write protections and a strict body (dates as `YYYY-MM-DD`, note ≤ 200 characters before cleaning to 120 with control characters removed). The dates are checked on the server (end ≥ start, start at most 60 days back, at most 120 days). It changes only the app's own `injury_periods` table, never the calendar; the note is never sent to the calendar or anywhere else.
+- **Workout file** (v3-7): `GET /api/workout/{YYYY-MM-DD}.fit` returns a FIT file (`application/octet-stream`, `attachment`, `no-store`) built from the planned session, for today to 7 days ahead. It is a read behind the same caller check; nothing is stored or written.
+- **FIT files from Garmin** (v3-7) are untrusted input: size-capped ZIP, one `.fit` member, CRC checked, decoded by Garmin's SDK, lap numbers validated with Pydantic; GPS and names are never read.
 - **Headers:**
   - a strict CSP: `default-src 'self'`, no inline scripts, `frame-ancestors 'none'`;
   - `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `nosniff`;

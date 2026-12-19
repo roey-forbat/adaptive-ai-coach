@@ -38,7 +38,7 @@ def find(db_path: DbTarget, tz: ZoneInfo, program: Program, today: date) -> list
     """What the rules propose right now (reads only)."""
     state = load_state(db_path, tz, today)
     data = state.data
-    view = build_week_plan(program, data.activities, state.safety, today, data.planned)
+    view = build_week_plan(program, data.activities, state.safety, today, data.planned, data.injury)
     if view is None:
         return []
     return propose(program, view, state.safety, data.feedback, data.activities, today)

@@ -110,6 +110,7 @@ def build(
         saturday,
         as_of=as_of,
         feedback=data.feedback,
+        injury=data.injury,
     )
 
 

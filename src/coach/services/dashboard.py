@@ -5,16 +5,17 @@ The dashboard never writes. The database is opened with SQLite `mode=ro`.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
 from coach.analytics import dashboard as an
 from coach.db import connect
-from coach.db.connection import DbTarget, db_exists
+from coach.db.connection import DbTarget, db_exists, has_column
 from coach.db.read_models import (
     activities_frame,
     data_sources,
@@ -24,6 +25,9 @@ from coach.db.read_models import (
     strength_sets_frame,
     wellness_frame,
 )
+from coach.db.repositories import IntervalRepository
+from coach.engine.injury import InjuryPeriod
+from coach.services import injury as injury_service
 
 DEMO_DB_PATH = Path("data/dev.sqlite")
 SYNTHETIC = "synthetic"
@@ -59,6 +63,8 @@ class DashboardData:
     data_start: date | None
     data_end: date | None
     as_of: date
+    injury: InjuryPeriod | None = None  # v3-7: the active injury period, while it matters
+    intervals: dict[int, dict[str, Any]] = field(default_factory=dict)  # v3-7: reps by activity
 
     @property
     def is_demo(self) -> bool:
@@ -80,6 +86,12 @@ def load_dashboard_data(db_path: DbTarget, tz: ZoneInfo, today: date) -> Dashboa
         sets = strength_sets_frame(conn)
         planned = planned_frame(conn)
         feedback = feedback_frame(conn)
+        injury = injury_service.from_conn(conn)
+        intervals = (
+            IntervalRepository(conn).ok()
+            if has_column(conn, "activity_intervals", "status")
+            else {}
+        )
     finally:
         conn.close()
 
@@ -105,6 +117,8 @@ def load_dashboard_data(db_path: DbTarget, tz: ZoneInfo, today: date) -> Dashboa
         data_start=data_start,
         data_end=data_end,
         as_of=as_of,
+        injury=injury if injury is not None and injury.relevant(today) else None,
+        intervals=intervals,
     )
 
 
