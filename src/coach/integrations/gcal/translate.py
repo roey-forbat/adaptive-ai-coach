@@ -15,6 +15,13 @@ _WORDS: tuple[tuple[str, str], ...] = tuple(
     sorted(
         {
             "מחוץ לבית": "outdoors",
+            "אימון חלופי": "cross-training",
+            "אופניים": "bike",
+            "ספינינג": "spinning",
+            "שחייה": "swim",
+            "אליפטיקל": "elliptical",
+            "חתירה": "rowing",
+            "פציעה": "injury",
             "ריצה ארוכה": "long run",
             "חדר כושר": "gym",
             "איכות": "Quality",

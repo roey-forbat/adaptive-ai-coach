@@ -14,19 +14,26 @@ the athlete's own Claude plan: **no API key and no extra cost**. The app's paid 
 
 ## How it works
 
-1. The page reads the next 28 days of the primary calendar and keeps **only training events**,
-   using the same title rules as `integrations/gcal/classify.py` (copied by hand; see "Keeping it in step" below). Other events (meetings, appointments) never reach
-   Claude.
+1. The page reads the next 28 days of the primary calendar and keeps **only the athlete's own
+   training events**: titles that match the rules of `integrations/gcal/classify.py` (copied by
+   hand; see "Keeping it in step" below), organised by the athlete, with no other guests, and not
+   one of the app's own messages (morning brief, weekly review, check-in: by their private tag or
+   their ☀️ / 📋 / ✅ title, as `sync.py` skips them). Invitations and every other event never
+   reach Claude and can never be changed.
 2. The athlete chats in Hebrew. Claude has three tools, which are page functions:
-   - `get_schedule`: the training events, each with a short `ref`, date, title, km and kind.
+   - `get_schedule`: the training events, each with a short `ref`, date, title, km, family (run,
+     gym, cross) and kind, inside an `<untrusted_data>` block. Calendar text and the pasted
+     summary are stripped of any `untrusted_data` tag first, so they cannot close the block.
    - `propose_changes`: shows a **before → after card**. It never writes. A change either renames
      an existing training event (and may replace its description) or adds a new 06:00–07:00 event.
+     A new description is shown on the card ("התיאור יוחלף") before the click.
    - `set_injury_mode`: turns injury mode on (only the athlete's button turns it off).
 3. **Only the athlete's click on the card writes.** Before writing, the page re-reads the calendar
    and skips any event whose title or date changed since the proposal (like the app's etag
    check). Each changed event gets a line in its description saying it was changed in the chat,
-   when, and why. **Undo** writes the old title and description back (events the chat added are
-   not deleted by Undo; the athlete deletes them in Google Calendar if needed).
+   when, and why. **Undo** writes the old title and description back, only to events still as the chat left
+   them (events the chat added are not deleted by Undo; the athlete deletes them in Google
+   Calendar if needed).
 4. The app follows the calendar (`week_plan.calendar_sessions`), so Today and Plan show the change
    after the next sync. The program in the database is not changed.
 
@@ -56,8 +63,12 @@ harder only when the athlete asks, one step at a time.
 
 - A run contains "ריצה" or "run" and its distance (`ריצה- 5 קל`, `Easy run 5 km`); a quality
   session contains "איכות" or "Quality run"; gym titles contain "Gym" or "מכון".
-- Rest and cross-training titles avoid those words (`מנוחה – פציעה`, `אופניים 40 דק' קל`).
-  **The app shows such a day as a rest day**: it has no cross-training session type yet.
+- Cross-training (v3-6) names the activity and its minutes and avoids those words
+  (`אופניים 40 דק' קל`, `שחייה 30 דק'`, `אליפטיקל 30 דק' קל`). The app shows it as
+  **Cross-training** (kind `cross`, family `other`): not running volume, done when a non-run,
+  non-gym activity (a ride, a swim) is logged that day. The chat still sees it, so it can turn it
+  back into a run. Without a number (`לתקן אופניים`) it stays a normal event.
+- A rest day is `מנוחה – פציעה`: the app shows a rest day, and the chat no longer sees it.
 
 ## Limits
 
@@ -65,11 +76,23 @@ harder only when the athlete asks, one step at a time.
   the goal, the athlete copies the summary on the Coach screen and pastes it in the chat's
   "context" box (kept only in that browser, sent to Claude inside `<untrusted_data>`).
 - While injured, don't use **Send plan to calendar** in the app: it could put the planned runs back.
+  It never rewrites a cross-training event (`ExistingEvent.category` is None for it), but it can
+  add the planned run beside it or rewrite a run the chat shortened.
 - Events of a repeating series are changed one occurrence at a time (the instance id).
 - It works where claude.ai serves the artifact (the browser or the Claude app), signed in as the owner.
 
 ## Keeping it in step
 
-The page copies two things from the Python code: the title rules (`classify.py`) and the
-`Distance:` line (`calendar_plan._run_description`). Change them together. The copy was checked
-title by title against `classify()` on 2026-12-19.
+The page copies three things from the Python code: the title rules (`classify.py`, cross-training
+included), the app-message tags (`sync.APP_MESSAGE_TAGS`) and the `Distance:` line
+(`calendar_plan._run_description`). Change them together. The copy was checked title by title
+against `classify()` on 2026-12-19.
+
+## Security review (2026-12-19)
+
+Fixed: invitations and events with guests were treated as training if their title had a run
+word; the app's morning-brief and review events were counted as training (double km, and
+editable); calendar text reached Claude without `<untrusted_data>` (CLAUDE.md rule 7); a replaced
+description was not shown on the card; Undo could overwrite a later edit. The app itself was
+checked live: IAP on, an anonymous request is redirected to Google sign-in, one allowed account,
+max 1 instance, `COACH_AUTH_MODE=iap` set in the image.

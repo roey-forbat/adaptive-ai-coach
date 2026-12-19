@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
+import { Activity, Bike, CloudOff, Dumbbell, Footprints, RefreshCw, Timer } from 'lucide-react'
 import { goSignIn, loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
 import { dayLabel, km, latest, num, syncAge } from '../lib/format'
 import type { RecentWorkout, Session, Today } from '../lib/types'
@@ -177,7 +177,7 @@ function Header({
 }
 
 function familyIcon(s: Session) {
-  return s.family === 'strength' ? Dumbbell : Footprints
+  return s.family === 'strength' ? Dumbbell : s.family === 'other' ? Bike : Footprints
 }
 
 /** 05:30: what, how fast, am I OK — the first thing on the screen (UX audit HIER-01). */
@@ -195,7 +195,7 @@ function BeforeRun({ t }: { t: Today }) {
                 return (
                   <Icon
                     aria-hidden
-                    className={`size-6 ${s.family === 'strength' ? 'text-strength' : 'text-run'}`}
+                    className={`size-6 ${s.family === 'strength' ? 'text-strength' : s.family === 'other' ? 'text-ink' : 'text-run'}`}
                   />
                 )
               })()}

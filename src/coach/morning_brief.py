@@ -112,6 +112,8 @@ def _plan_lines(program: Program, s: DaySession) -> list[str]:
             out.append("Test: start controlled, finish strong; the result sets your next paces.")
         else:
             out.append("Hit the target on every rep; even reps beat one fast one.")
+    elif s.kind == "cross":
+        out.append("Easy effort and pain-free; stop if anything hurts.")
     elif s.kind == "race":
         out.append(f"Goal: {program.race.goal_time} ({program.race.goal_pace}).")
         out += [f"{r.segment}: {r.pace}, {r.guidance}" for r in program.race_strategy]

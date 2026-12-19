@@ -7,8 +7,8 @@ export type Level = 'green' | 'amber' | 'red'
 export type Insight = { tone: Tone; text: string }
 
 export type Session = {
-  kind: 'quality' | 'easy' | 'long' | 'test' | 'race' | 'strength' | 'rest'
-  family: 'run' | 'strength' | null
+  kind: 'quality' | 'easy' | 'long' | 'test' | 'race' | 'strength' | 'rest' | 'cross'
+  family: 'run' | 'strength' | 'other' | null // other: cross-training (v3-6)
   done: boolean | null
   title: string
   short: string

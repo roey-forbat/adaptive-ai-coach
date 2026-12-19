@@ -63,9 +63,12 @@ def _gym_title(title: str) -> str:
 
 
 def session_family(kind: str | None) -> str | None:
-    """The workout family a planned session needs: "strength", "run", or None (rest/none)."""
+    """The workout family a planned session needs: "strength", "run", "other" (cross-training),
+    or None (rest/none)."""
     if kind == "strength":
         return "strength"
+    if kind == "cross":
+        return "other"
     return "run" if kind in RUN_KINDS else None
 
 

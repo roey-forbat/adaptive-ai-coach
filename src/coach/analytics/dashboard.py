@@ -291,10 +291,16 @@ def plan_status(
     Status: completed | missed (past, not done) | today | upcoming | unplanned (done, not planned).
     """
     plans = _in_range(planned, start, end).copy()
-    plans["family"] = np.where(plans["workout_type"].str.startswith("strength"), "strength", "run")
+    plans["family"] = np.where(
+        plans["workout_type"].str.startswith("strength"),
+        "strength",
+        np.where(plans["sport"].isin(RUN_SPORTS), "run", "other"),  # v3-6: cross-training
+    )
     plans["rank"] = plans.sort_values("id").groupby(["date", "family"]).cumcount()
 
-    acts = _in_range(activities[activities["family"].isin(["run", "strength"])], start, end).copy()
+    acts = _in_range(
+        activities[activities["family"].isin(["run", "strength", "other"])], start, end
+    ).copy()
     acts = acts.sort_values("start_utc")
     acts["rank"] = acts.groupby(["date", "family"]).cumcount()
     acts = acts.rename(
@@ -309,6 +315,9 @@ def plan_status(
         on=["date", "family", "rank"],
         how="outer",
     )
+    # Cross-training activities (bike, swim, walks...) count only against a cross-training plan;
+    # on their own they are not listed as unplanned workouts, as before v3-6.
+    merged = merged[~((merged["family"] == "other") & merged["workout_type"].isna())]
     today = pd.Timestamp(as_of)
     planned_mask = merged["workout_type"].notna()
     done_mask = merged["activity_id"].notna()

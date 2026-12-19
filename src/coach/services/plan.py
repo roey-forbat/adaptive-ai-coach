@@ -24,6 +24,7 @@ KIND_LABEL = {
     "strength": "Gym",
     "race": "Race",
     "rest": "Rest",
+    "cross": "Cross",
     "none": "",
 }
 

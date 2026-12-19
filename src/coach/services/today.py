@@ -61,6 +61,8 @@ def pace_hint(program: Program | None, s: DaySession) -> str:
         return "Warm up fully, then run the test evenly: start controlled, finish strong."
     if s.kind == "strength":
         return "Follow your gym program; keep 1-2 reps in reserve on the big lifts."
+    if s.kind == "cross":
+        return "Easy and pain-free: you can talk in full sentences. Stop if anything hurts."
     if s.kind == "race":
         return "Race day: start calm (5:18-5:20 for km 1-3) and settle at goal pace."
     return ""

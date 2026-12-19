@@ -60,7 +60,31 @@ _RULES: tuple[tuple[re.Pattern[str], Sport, WorkoutType], ...] = (
     (re.compile(r"\blong run\b|ריצה ארוכה|ארוכה", re.I), Sport.RUN, WorkoutType.LONG),
     (re.compile(r"\brecovery run\b|ריצת התאוששות", re.I), Sport.RUN, WorkoutType.RECOVERY),
     (re.compile(r"\b(run|running|jog|jogging|easy run)\b|ריצה", re.I), Sport.RUN, WorkoutType.EASY),
+    # Cross-training (v3-6), e.g. "אופניים 40 דק' קל", "Swim 30 min". Last, so a title with a
+    # run or gym word stays a run or gym session, and only with a number (minutes, km), so
+    # "fix the bike" stays a normal event. Easy effort: stored as a recovery session.
+    (
+        re.compile(r"(?=.*\d)(?:\b(bike|cycling|spin|spinning)\b|אופניים|ספינינג)", re.I),
+        Sport.BIKE,
+        WorkoutType.RECOVERY,
+    ),
+    (
+        re.compile(
+            r"(?=.*\d)(?:\b(swim|swimming|elliptical|rowing|cross[- ]training)\b"
+            r"|שחייה|אליפטיקל|חתירה|אימון חלופי)",
+            re.I,
+        ),
+        Sport.OTHER,
+        WorkoutType.RECOVERY,
+    ),
 )
+
+CROSS_SPORTS = frozenset({Sport.BIKE, Sport.WALK, Sport.OTHER})
+
+
+def is_cross(sport: Sport | str | None) -> bool:
+    """A planned session that is neither a run nor gym: cross-training (bike, swim, ...)."""
+    return sport is not None and str(sport) in {s.value for s in CROSS_SPORTS}
 
 
 def classify(title: str | None) -> tuple[Sport, WorkoutType] | None:

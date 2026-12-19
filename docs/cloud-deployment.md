@@ -24,6 +24,8 @@
 
 **v3 (2026-12-10, revision coach-00015, image tag `v3-app`):** plan versions, plan updates, New plan and Change my days. Migration 0009 (`programs`, `plan_updates`) is applied by the app on first use. The previous image (coach-00014, `v2-app`) is kept for rollback; the older one was deleted before the build.
 
+**v3-5 coach chat (2026-12-19, revision coach-00016, image tag `v3-5-app`):** the service gets `COACH_CHAT_URL` (the chat artifact link, an env var) and the Coach screen shows **Open the coach chat**. The 3 jobs use the same digest. Image `v2-app` was deleted before the build; `v3-app` (coach-00015) is kept for rollback.
+
 **Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1` (and point the 3 jobs back at its image), using the previous revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
 
 **Image storage (the user pays nothing, ever):** keep **at most 2 images**, the current build and the previous one for rollback. That is about 465 MB, inside the 0.5 GB free tier. **Before building a new image, delete the oldest**, so there are never 3. There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, the unused images and the Streamlit image were deleted.

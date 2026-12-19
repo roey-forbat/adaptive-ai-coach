@@ -22,7 +22,7 @@ from coach.analytics.workout import pace_str, run_kind_hint
 from coach.domain.labels import workout_label
 from coach.engine.safety import SafetyAssessment
 from coach.insights import Insight, Tone
-from coach.integrations.gcal.classify import classify
+from coach.integrations.gcal.classify import classify, is_cross
 from coach.integrations.gcal.translate import distance_km, translate_title
 from coach.program import DaySession, Program, ProgramWeek, SessionKind, session_for, week_sessions
 
@@ -101,13 +101,16 @@ def calendar_sessions(
     ]
     if cal.empty:
         return None
+    classes = [classify(n if isinstance(n, str) else None) for n in cal["notes"]]
+    stored_sport = cal["sport"] if "sport" in cal else pd.Series([None] * len(cal), index=cal.index)
     cal = cal.assign(
         workout_type=[
-            (c[1].value if (c := classify(n if isinstance(n, str) else None)) else t)
-            for n, t in zip(cal["notes"], cal["workout_type"], strict=True)
-        ]
+            (c[1].value if c else t) for c, t in zip(classes, cal["workout_type"], strict=True)
+        ],
+        sport=[(c[0].value if c else s) for c, s in zip(classes, stored_sport, strict=True)],
     )
-    runs = cal[~cal["workout_type"].str.startswith("strength")]
+    cross = cal["sport"].map(is_cross).astype(bool)
+    runs = cal[~cal["workout_type"].str.startswith("strength") & ~cross]
     easy_runs = runs[~runs["workout_type"].isin(["intervals", "tempo"])]
     km_by_id = {int(r.id): _event_km(r.notes, r.target_distance_m) for r in easy_runs.itertuples()}
     long_ids = {int(r.id) for r in easy_runs.itertuples() if r.workout_type == "long"}
@@ -129,6 +132,7 @@ def calendar_sessions(
         notes = r["notes"] if isinstance(r["notes"], str) else None
         classified = classify(notes)  # re-read the title so rule updates apply without a re-sync
         wtype = classified[1].value if classified else str(r["workout_type"])
+        sport = r["sport"] if isinstance(r["sport"], str) else None
         stored = r.get("detail")
         detail = (
             stored
@@ -142,6 +146,8 @@ def calendar_sessions(
                 notes.replace(" – ", ": ", 1) if notes and notes.lower().startswith("gym") else None
             )
             kind, title, km = "strength", own or f"Gym: {detail}", None
+        elif is_cross(sport):  # v3-6: bike, swim, elliptical... at easy effort
+            kind, title, km = "cross", "Cross-training", None
         else:
             if wtype in ("intervals", "tempo"):
                 kind = "test" if "test" in f"{detail} {notes or ''}".lower() else "quality"
@@ -182,7 +188,7 @@ def _statuses(sessions: list[DaySession], acts: pd.DataFrame, today: date) -> li
     for s in sessions:
         day_acts = _day_acts(acts, s.date)
         actual = _describe(day_acts)
-        family_needed = "strength" if s.kind == "strength" else "run"
+        family_needed = {"strength": "strength", "cross": "other"}.get(s.kind, "run")
         did = not day_acts[day_acts["family"] == family_needed].empty
         status: DayStatus
         if s.kind == "rest":

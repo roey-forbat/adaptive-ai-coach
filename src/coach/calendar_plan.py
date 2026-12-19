@@ -22,7 +22,7 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from coach.domain.models import Sport
-from coach.integrations.gcal.classify import classify
+from coach.integrations.gcal.classify import classify, is_cross
 from coach.program import DaySession, GymRole, Program, session_for
 
 Category = Literal["run", "strength"]
@@ -93,7 +93,7 @@ class ExistingEvent:
     @property
     def category(self) -> Category | None:
         kind = classify(self.title)
-        if kind is None:
+        if kind is None or is_cross(kind[0]):  # cross-training is never matched or rewritten
             return None
         return "strength" if kind[0] is Sport.STRENGTH else "run"
 

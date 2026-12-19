@@ -19,7 +19,9 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 log = logging.getLogger(__name__)
 
-SessionKind = Literal["strength", "quality", "easy", "test", "long", "rest", "race", "none"]
+SessionKind = Literal[
+    "strength", "quality", "easy", "test", "long", "rest", "race", "none", "cross"
+]
 GymRole = Literal["upper", "legs", "full"]
 DayMark = Literal["run", "gym", "off"]
 
