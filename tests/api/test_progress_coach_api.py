@@ -96,3 +96,33 @@ def test_endpoints_need_the_same_login(db: Path, program_file: Path, tmp_path: P
     )
     assert outsider.get("/api/progress").status_code == 403
     assert outsider.get("/api/coach").status_code == 403
+
+
+CHAT = "https://claude.ai/artifact/example-coach-chat"
+
+
+def test_coach_links_the_chat_only_when_configured(
+    db: Path, program_file: Path, tmp_path: Path
+) -> None:
+    plain = TestClient(api.create_app(_settings(db, program_file, tmp_path)), **LOCAL)
+    assert plain.get("/api/coach").json()["chat_url"] is None
+    linked = TestClient(
+        api.create_app(_settings(db, program_file, tmp_path, chat_url=CHAT)), **LOCAL
+    )
+    assert linked.get("/api/coach").json()["chat_url"] == CHAT
+
+
+def test_chat_url_must_be_a_claude_link() -> None:
+    from pydantic import ValidationError
+
+    from coach.config import Settings
+
+    assert Settings(_env_file=None, chat_url=f" {CHAT} ").chat_url == CHAT
+    assert Settings(_env_file=None, chat_url="").chat_url is None
+    for bad in (
+        "http://claude.ai/artifact/x",
+        "https://evil.example/claude.ai/",
+        "javascript:alert(1)",
+    ):
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None, chat_url=bad)

@@ -192,6 +192,7 @@ async def coach(request: Request) -> Response:
     out = await run_in_threadpool(
         build_coach, settings.db_target, settings.tz, _program(settings), _today(settings)
     )
+    out["chat_url"] = settings.chat_url  # the coach chat artifact (docs/coach-chat.md), or None
     return JSONResponse(out)
 
 

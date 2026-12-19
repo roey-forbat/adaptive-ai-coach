@@ -66,6 +66,9 @@ class Settings(BaseSettings):
     # the app's operator, a mailto: or https: URI (e.g. the app's own URL). Not a secret, but
     # personal: set it in the cloud env, never in the repo.
     push_contact: str | None = None  # COACH_PUSH_CONTACT
+    # The coach chat (a Claude artifact on claude.ai, see docs/coach-chat.md): the Coach screen
+    # shows a button to it when set. Not a secret, but personal: set it in the env, not the repo.
+    chat_url: str | None = None  # COACH_CHAT_URL
     garmin_base_url: str = Field(
         default="https://personal.connectapi.garmin.com",
         validation_alias=AliasChoices("GARMIN_PERSONAL_API_BASE_URL", "COACH_GARMIN_BASE_URL"),
@@ -79,6 +82,16 @@ class Settings(BaseSettings):
         value = value.strip()
         if not value.startswith(("mailto:", "https://")):
             raise ValueError("COACH_PUSH_CONTACT must start with mailto: or https://")
+        return value
+
+    @field_validator("chat_url")
+    @classmethod
+    def _valid_chat_url(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        value = value.strip()
+        if not value.startswith("https://claude.ai/"):
+            raise ValueError("COACH_CHAT_URL must be a https://claude.ai/ link")
         return value
 
     @field_validator("timezone")

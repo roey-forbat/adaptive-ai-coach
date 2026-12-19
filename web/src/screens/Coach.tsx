@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarCheck2, ClipboardCopy } from 'lucide-react'
+import { CalendarCheck2, ClipboardCopy, MessageCircle } from 'lucide-react'
 import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel } from '../lib/format'
 import type { CoachData, Review } from '../lib/types'
@@ -67,6 +67,7 @@ export default function CoachScreen() {
           {state.offline ? ' Offline copy.' : ''}
         </p>
       </header>
+      {d.chat_url ? <ChatCard url={d.chat_url} /> : null}
       {!d.available ? (
         <Card>
           <p className="text-muted">No training program is loaded, so there's no weekly review yet.</p>
@@ -83,6 +84,28 @@ export default function CoachScreen() {
       <SummaryCard summary={d.summary} />
       <NotificationsCard />
     </div>
+  )
+}
+
+function ChatCard({ url }: { url: string }) {
+  return (
+    <Card>
+      <Kicker>Talk to your coach</Kicker>
+      <p className="mt-2">
+        Injured, tired, or the plan feels too easy? Talk it through. The coach suggests changes to the training in your
+        calendar, and only your click applies them. It runs on your own Claude plan, so it costs nothing extra.
+      </p>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-sunrise font-semibold text-on-sunrise"
+      >
+        <MessageCircle aria-hidden className="size-5" />
+        Open the coach chat
+      </a>
+      <p className="mt-2 text-muted">Opens claude.ai. Copy your training summary below and paste it in the chat so the coach sees your numbers.</p>
+    </Card>
   )
 }
 

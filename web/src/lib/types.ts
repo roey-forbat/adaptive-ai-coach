@@ -331,6 +331,7 @@ export type CoachData = {
   last_week: Review | null
   posted: string | null
   summary: string
+  chat_url: string | null // added by the API from COACH_CHAT_URL (not by build_coach)
 }
 
 export type CheckInBody = {
