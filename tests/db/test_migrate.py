@@ -121,3 +121,82 @@ def test_0007_keeps_proposals_and_allows_the_effort_rule(tmp_path: Path) -> None
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index'")}
     assert "idx_proposals_status_day" in names and "proposals_new" not in _tables(conn)
     conn.close()
+
+
+class _FakePg:
+    """Records statements like a Postgres connection would receive them."""
+
+    def __init__(self, fail_on: str | None = None) -> None:
+        self.log: list[str] = []
+        self.fail_on = fail_on
+        self.in_transaction = False
+
+    def execute(self, sql: str, params: object = None) -> _FakePg:
+        self.log.append(sql.split("(")[0].strip() if "advisory" not in sql else sql)
+        self.in_transaction = True
+        return self
+
+    def executescript(self, sql: str) -> None:
+        if self.fail_on and self.fail_on in sql:
+            self.in_transaction = True  # a failed statement leaves the transaction open
+            raise sqlite3.OperationalError("boom")
+        self.log.append("DDL")
+        self.in_transaction = True
+
+    def fetchall(self) -> list[object]:
+        return []
+
+    def __iter__(self) -> object:
+        return iter([])
+
+    def commit(self) -> None:
+        self.in_transaction = False
+
+    def rollback(self) -> None:
+        self.log.append("ROLLBACK")
+        self.in_transaction = False
+
+
+def test_postgres_migrations_run_under_one_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib
+
+    m = importlib.import_module("coach.db.migrate")
+
+    monkeypatch.setattr(m, "dialect", lambda conn: "postgres")
+    fake = _FakePg()
+    assert m.migrate(fake) == [v.version for v in discover()]  # type: ignore[arg-type]
+    lock, unlock = (
+        f"SELECT pg_advisory_lock({m.LOCK_KEY})",
+        f"SELECT pg_advisory_unlock({m.LOCK_KEY})",
+    )
+    assert fake.log[0] == lock and fake.log[-1] == unlock
+    assert fake.log[1] == "CREATE TABLE IF NOT EXISTS schema_migrations"  # read after the lock
+
+
+def test_the_postgres_lock_is_released_after_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib
+
+    m = importlib.import_module("coach.db.migrate")
+
+    monkeypatch.setattr(m, "dialect", lambda conn: "postgres")
+    fake = _FakePg(fail_on="injury_periods")
+    with pytest.raises(MigrationError, match="0010_injury_periods"):
+        m.migrate(fake)  # type: ignore[arg-type]
+    assert fake.log[-1] == f"SELECT pg_advisory_unlock({m.LOCK_KEY})"
+    assert "ROLLBACK" in fake.log
+
+
+@pytest.mark.postgres
+def test_concurrent_postgres_migrations_do_not_clash(pg_url: str) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run() -> list[int]:
+        conn = connect(pg_url)
+        try:
+            return migrate(conn)
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: run(), range(2)))
+    assert sorted(results, key=len) == [[], [v.version for v in discover()]]

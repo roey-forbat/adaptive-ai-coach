@@ -22,6 +22,10 @@ from coach.timeutil import to_db, utc_now
 log = logging.getLogger(__name__)
 
 _NAME = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
+# Postgres: one session-level advisory lock around the whole run, so two processes (the app's
+# request and its background sync, or a job) never apply the same migration at once. Seen in
+# the cloud on 2026-12-19: both read "not applied", the second failed on CREATE TABLE.
+LOCK_KEY = 0x636F616368  # "coach"
 
 
 class MigrationError(RuntimeError):
@@ -69,9 +73,24 @@ def migrate(conn: Connection, source: Traversable | Path | None = None) -> list[
     """Apply pending migrations in order. Returns the versions applied by this call.
 
     On Postgres the SQLite DDL is translated first (`coach.db.pg.translate_ddl`); there,
-    DDL is transactional too, so each migration still applies atomically.
+    DDL is transactional too, so each migration still applies atomically. Concurrent runs on
+    Postgres wait for each other (`LOCK_KEY`); on SQLite the file lock decides.
     """
     postgres = dialect(conn) == "postgres"
+    if not postgres:
+        return _apply(conn, source, postgres=False)
+    conn.execute(f"SELECT pg_advisory_lock({LOCK_KEY})")  # waits while another run holds it
+    conn.commit()
+    try:
+        return _apply(conn, source, postgres=True)  # reads what is applied only after the lock
+    finally:
+        if conn.in_transaction:
+            conn.rollback()
+        conn.execute(f"SELECT pg_advisory_unlock({LOCK_KEY})")
+        conn.commit()
+
+
+def _apply(conn: Connection, source: Traversable | Path | None, *, postgres: bool) -> list[int]:
     done = applied_versions(conn)
     applied: list[int] = []
     for migration in discover(source):
