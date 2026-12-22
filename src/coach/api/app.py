@@ -55,7 +55,14 @@ from coach.config import Settings, get_settings
 from coach.engine.plan_generator import PlanError, PlanRequest
 from coach.logging import redact
 from coach.program import Program, TrainingDays
-from coach.services import calendar_write, plan_days, plan_setup, program_store, workout_export
+from coach.services import (
+    calendar_write,
+    garmin_key,
+    plan_days,
+    plan_setup,
+    program_store,
+    workout_export,
+)
 from coach.services import checkin as checkin_service
 from coach.services import injury as injury_service
 from coach.services import plan_updates as plan_updates_service
@@ -165,12 +172,15 @@ async def health(_: Request) -> Response:
     return JSONResponse({"ok": True})
 
 
+def _today_view(settings: Settings, day: date) -> dict[str, Any]:
+    out = build_today(settings.db_target, settings.tz, _program(settings), day)
+    note = None if out["demo"] else garmin_key.notice(settings.db_target, settings, day)
+    return {**out, "garmin_key": note.view() if note else None}
+
+
 async def today(request: Request) -> Response:
     settings: Settings = request.app.state.settings
-    out = await run_in_threadpool(
-        build_today, settings.db_target, settings.tz, _program(settings), _today(settings)
-    )
-    return JSONResponse(out)
+    return JSONResponse(await run_in_threadpool(_today_view, settings, _today(settings)))
 
 
 async def progress(request: Request) -> Response:
@@ -318,7 +328,7 @@ async def checkin(request: Request) -> Response:
     except Exception as exc:  # database trouble: log it (redacted), tell the app only "failed"
         log.error("check-in save failed: %s", redact(f"{type(exc).__name__}: {exc}"))
         return JSONResponse({"error": "save_failed"}, status_code=500)
-    return JSONResponse(build_today(settings.db_target, settings.tz, _program(settings), day))
+    return JSONResponse(_today_view(settings, day))
 
 
 # --- plan -> Google Calendar: preview, then one approving click --------------------------

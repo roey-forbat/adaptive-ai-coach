@@ -81,7 +81,15 @@ The official client can read the key from `--api-key`, a plaintext key file (`~/
 - The key is stored in **Windows Credential Manager** via `keyring` (service `adaptive-ai-coach`, item `garmin-personal-api-key`), entered by the user through a local prompt (`python -m coach.integrations.garmin.set_key`, using `getpass`, so nothing is echoed). It is **never** pasted into chat, `.env`, shell history, or files.
 - The 24 h bearer token is held **in memory only** (re-exchanged per sync run) and is never written to disk.
 - `Authorization: ApiKey …` and `Bearer …` values are masked by `coach.logging.redact` (tested).
-- On 401: no retry loop; mark `sync_state` as failed with "key expired or revoked" and show the user how to create a new key. The dashboard warns 7 days before the user-entered key expiry date.
+- On 401: no retry loop; mark `sync_state` as failed with "key expired or revoked" and show the user how to create a new key. The phone app warns before the key expires (next section).
+
+## Replacing the key (2026-12-22)
+
+A key lasts at most 365 days and can't be extended. The API doesn't give the expiry date, so the athlete enters the lifetime when storing the key.
+- **Replace:** open `scripts/replace_garmin_key.cmd` (= `set_key --cloud`). It asks for the key (hidden) and its lifetime, checks the key with one sign-in request, stores it in Credential Manager, adds a version to the secret `coach-garmin-key` (on stdin), and sets `COACH_GARMIN_KEY_EXPIRES` on the service `coach` and the evening job. Updating the service also restarts it, which is what makes it read the new key. A key Garmin refuses replaces nothing. `--retry-cloud` repeats the cloud part.
+- **Record the date of the current key:** `set_key --expires YYYY-MM-DD --cloud`.
+- **Warnings** (`services/garmin_key.py`): a card on Today from 14 days before, and a notification from the evening job 14 days before, 3 days before, and once it no longer works. "Refused" needs two 401/403 failures in a row. Without a recorded date only the refusal is reported.
+- Delete the old key on Garmin Connect only after the new one works. Whether two keys can exist at once is not verified.
 
 ## Implementation (own minimal client, approved 2026-11-17)
 `client.py` is a small `httpx` client for the two documented calls (key to token, GET). It only allows `https://personal.connectapi.garmin.com` (or `.cn`), never follows redirects (they could leak the Authorization header), and treats 401/403 as fatal with guidance to create a new key. `mapping.py` validates payloads into domain models. `sync.py` fetches first, then writes, and records `sync_state` plus an audit entry.

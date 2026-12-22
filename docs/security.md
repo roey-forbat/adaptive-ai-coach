@@ -122,7 +122,7 @@ Threats: a calendar invite from anyone, an activity title, a Garmin payload, a f
 
 ## Known risks
 1. **Garmin response schemas are unverified.** The Swagger spec could not be retrieved automatically, and rate limits and historical depth are undocumented. Mitigation: the user saves the spec locally, mappers are validated against it, there is one approved test call per endpoint, and requests use conservative pacing (`garmin-api.md`).
-2. **Garmin key lifecycle.** The key expires (30–365 days) and access tokens last 24 h with no refresh. Mitigation: re-exchange per run, handle 401 cleanly, show an expiry warning in the UI. A leaked key is revoked by deleting it on Connect web.
+2. **Garmin key lifecycle.** The key expires (30–365 days) and access tokens last 24 h with no refresh. Mitigation: re-exchange per run, handle 401 cleanly, show an expiry warning in the UI. A leaked key is revoked by deleting it on Connect web. The expiry date (not secret) is recorded by `set_key`; the app warns 14 and 3 days before, and `set_key --cloud` replaces the key everywhere (see `garmin-api.md`).
 3. **Prompt injection via calendar invites.** Mitigated by minimization, delimiting, and no mutating tools.
 4. **LLM errors in coaching.** Mitigated by deterministic guardrails, schema validation, and fallback text.
 5. **Token theft from the local machine.** Mitigated by keyring storage, separate read/write tokens, and revocation instructions in the README.

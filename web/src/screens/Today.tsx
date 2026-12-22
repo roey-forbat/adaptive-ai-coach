@@ -5,6 +5,7 @@ import { dayLabel, km, latest, num, syncAge } from '../lib/format'
 import type { Intervals, RecentWorkout, Session, Today } from '../lib/types'
 import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
 import CheckInSheet from '../components/CheckInSheet'
+import GarminKeyNotice from '../components/GarminKeyNotice'
 import PlanUpdates from '../components/PlanUpdates'
 import Suggestions from '../components/Suggestions'
 
@@ -48,7 +49,7 @@ export default function TodayScreen() {
       const failed = r.value.sources.filter((s) => s.status === 'failed')
       const names = failed.map((s) => (s.source === 'garmin' ? 'Garmin' : 'Calendar')).join(' and ')
       setSyncNote(failed.length ? `${names} didn't sync. Showing the last data.` : null)
-      if (r.value.changed || force) await refresh()
+      if (r.value.changed || force || failed.length) await refresh()
     },
     [refresh],
   )
@@ -113,6 +114,8 @@ export default function TodayScreen() {
           Demo data: synthetic, not your real training.
         </p>
       ) : null}
+
+      {t.garmin_key ? <GarminKeyNotice n={t.garmin_key} /> : null}
 
       {t.phase === 'before' ? <BeforeRun t={t} /> : <AfterRun t={t} />}
 

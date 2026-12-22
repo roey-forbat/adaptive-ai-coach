@@ -157,6 +157,10 @@ class GarminClient:
         )
         return token
 
+    def check_key(self) -> None:
+        """Exchange the key for a token (one request). Raises GarminAuthError if refused."""
+        self._bearer()
+
     # --- transport --------------------------------------------------------------------
 
     def _pace(self) -> None:

@@ -130,7 +130,8 @@ def sync_garmin(
             report,
         )
     except GarminError as exc:
-        SyncStateRepository(conn).record_failure(SOURCE, str(exc))
+        # The type name leads: services.garmin_key looks for GarminAuthError (a refused key).
+        SyncStateRepository(conn).record_failure(SOURCE, f"{type(exc).__name__}: {exc}")
         raise
 
     result = SyncResult(

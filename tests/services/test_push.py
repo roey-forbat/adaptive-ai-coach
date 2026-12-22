@@ -333,6 +333,7 @@ def test_evening_job_sends_the_checkin_then_the_review(
         "notify_checkin_if_due",
         lambda *a, **kw: order.append("push") or push_service.Outcome(True, "sent"),
     )
+    monkeypatch.setattr(push_service, "notify_garmin_key_if_due", lambda *a, **kw: None)
     monkeypatch.setattr(review, "main", lambda argv: order.append(" ".join(argv)) or 0)
     assert jobs.main(["evening"]) == 0
     assert order == ["push", "--publish --if-due"]

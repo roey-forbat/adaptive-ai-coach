@@ -1,7 +1,8 @@
 """Scheduled jobs for the cloud (Cloud Run jobs started by Cloud Scheduler).
 
     python -m coach.jobs morning-brief   # daily 05:25: sync, post today's brief + notify
-    python -m coach.jobs evening         # daily 17:30: check-in notification; Saturdays the
+    python -m coach.jobs evening         # daily 17:30: check-in notification, a warning
+                                         # before the Garmin key expires; Saturdays the
                                          # weekly review too
     python -m coach.jobs weekly-review   # the weekly review only (the old Saturday command)
     python -m coach.jobs nightly         # nightly: sync, check-in reminder event, backup
@@ -48,8 +49,11 @@ def evening() -> int:
     settings = get_settings()
     out = push.notify_checkin_if_due(settings.db_target, settings)
     print(f"push: {out.message if out else 'check-in reminder not due'}")
+    key = push.notify_garmin_key_if_due(settings.db_target, settings)
+    if key is not None:
+        print(f"garmin key: {key.message}")
     code = review.main(["--publish", "--if-due"])
-    return code or (0 if out is None or out.ok else 1)
+    return code or (0 if all(o is None or o.ok for o in (out, key)) else 1)
 
 
 def weekly_review() -> int:

@@ -62,7 +62,7 @@ Decided 2026-11-18. The user chose Google Cloud over a no-card setup and wants i
 | Secret Manager name | Becomes | Content |
 |---|---|---|
 | `coach-database-url` | `COACH_DATABASE_URL` | Neon connection URL (TLS) |
-| `coach-garmin-key` | `COACH_SECRET_GARMIN_PERSONAL_API_KEY` | Garmin Personal API key |
+| `coach-garmin-key` | `COACH_SECRET_GARMIN_PERSONAL_API_KEY` | Garmin Personal API key. Replaced with `scripts/replace_garmin_key.cmd`, which also sets `COACH_GARMIN_KEY_EXPIRES` on the service and `coach-weekly-review` |
 | `coach-gcal-read` | `COACH_SECRET_GOOGLE_CALENDAR_READONLY_TOKEN` | Google refresh token, read-only |
 | `coach-gcal-write` | `COACH_SECRET_GOOGLE_CALENDAR_WRITE_TOKEN` | Google refresh token, calendar.events |
 | `coach-oauth-client` | file `/secrets/oauth/client_secret.json` (`GOOGLE_OAUTH_CLIENT_FILE`) | Desktop OAuth client |

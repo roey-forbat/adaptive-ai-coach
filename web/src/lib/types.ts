@@ -33,6 +33,7 @@ export type Today = {
   date: string
   demo: boolean
   phase: 'before' | 'after'
+  garmin_key?: { state: 'soon' | 'expired'; title: string; text: string; url: string } | null
   session: Session | null
   readiness: { level: Level; label: string; intensity_allowed: boolean; reasons: Insight[] }
   brief: {

@@ -14,24 +14,15 @@ Replacing the key means every phone has to turn notifications on again.
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
-from collections.abc import Callable
-from typing import Any
 
 from coach import secrets
+from coach.gcloud import Runner
+from coach.gcloud import run as _gcloud
 from coach.integrations.webpush import keys
 
 CLOUD_SECRET = "coach-push-key"  # noqa: S105 - the secret's name, not a value
-Runner = Callable[..., Any]
-
-
-def _gcloud(args: list[str], runner: Runner, stdin: str | None = None) -> Any:
-    exe = shutil.which("gcloud") or "gcloud"
-    return runner(
-        [exe, *args], input=stdin, capture_output=True, text=True, check=False, timeout=120
-    )
 
 
 def to_cloud(runner: Runner = subprocess.run) -> int:
@@ -39,11 +30,11 @@ def to_cloud(runner: Runner = subprocess.run) -> int:
         print("No key stored. Run --create first.")
         return 2
     exists = _gcloud(["secrets", "describe", CLOUD_SECRET, "--format=value(name)"], runner)
-    if exists.returncode != 0:
+    if not exists:
         made = _gcloud(
             ["secrets", "create", CLOUD_SECRET, "--replication-policy=automatic"], runner
         )
-        if made.returncode != 0:
+        if not made:
             print("Could not create the secret (are you signed in to gcloud?). Nothing stored.")
             return 1
     added = _gcloud(
@@ -51,7 +42,7 @@ def to_cloud(runner: Runner = subprocess.run) -> int:
         runner,
         stdin=secrets.get_secret(keys.ITEM),
     )
-    if added.returncode != 0:
+    if not added:
         print("Could not add the key to Secret Manager. Nothing stored.")
         return 1
     print(

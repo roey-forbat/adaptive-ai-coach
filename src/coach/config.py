@@ -6,6 +6,7 @@ from the OS keyring. Never log a Settings object's secret fields.
 
 from __future__ import annotations
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -69,6 +70,8 @@ class Settings(BaseSettings):
     # The coach chat (a Claude artifact on claude.ai, see docs/coach-chat.md): the Coach screen
     # shows a button to it when set. Not a secret, but personal: set it in the env, not the repo.
     chat_url: str | None = None  # COACH_CHAT_URL
+    # When the Garmin key stops working (set by `garmin.set_key --cloud`; not a secret).
+    garmin_key_expires: date | None = None  # COACH_GARMIN_KEY_EXPIRES, YYYY-MM-DD
     garmin_base_url: str = Field(
         default="https://personal.connectapi.garmin.com",
         validation_alias=AliasChoices("GARMIN_PERSONAL_API_BASE_URL", "COACH_GARMIN_BASE_URL"),

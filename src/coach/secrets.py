@@ -19,6 +19,7 @@ from keyring.errors import KeyringError, PasswordDeleteError
 SERVICE = "adaptive-ai-coach"
 
 GARMIN_API_KEY = "garmin-personal-api-key"
+GARMIN_KEY_EXPIRES = "garmin-key-expires"  # its expiry date; not a secret, kept beside the key
 GOOGLE_CALENDAR_READONLY_TOKEN = "google-calendar-readonly-token"  # noqa: S105 - item name
 GOOGLE_CALENDAR_WRITE_TOKEN = "google-calendar-write-token"  # noqa: S105 - item name
 ANTHROPIC_API_KEY = "anthropic-api-key"

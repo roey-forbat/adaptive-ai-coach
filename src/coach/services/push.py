@@ -7,6 +7,8 @@
 - Two scheduled messages, each at most once a day (recorded in sync_state):
   the morning brief (05:25 job, 04:30-09:00, training days only) and the check-in reminder
   (evening job, 17:00-22:00, skipped when today's check-in is already in).
+- The Garmin key's expiry (evening job): once 14 days before, once 3 days before, and once when
+  Garmin no longer accepts it (`services.garmin_key`).
 - Lock-screen text stays short: the session's name, never health numbers. The details are
   one tap away in the app (behind Google sign-in).
 
@@ -35,11 +37,13 @@ from coach.db.repositories import (
 from coach.integrations.webpush import keys, sender
 from coach.logging import redact
 from coach.program import Program
+from coach.services import garmin_key
 
 MAX_SUBSCRIPTIONS = 10
 MAX_FAILURES = 5
 BRIEF_SOURCE = "push_brief"
 CHECKIN_SOURCE = "push_checkin"
+GARMIN_KEY_SOURCE = "push_garmin_key"
 BRIEF_WINDOW = (time(4, 30), time(9, 0))
 CHECKIN_WINDOW = (time(17, 0), time(22, 0))
 
@@ -286,4 +290,25 @@ def notify_checkin_if_due(
     out = send_all(db_path, settings, checkin_message(), topic="checkin", post=post)
     if out.ok:
         _mark_sent(db_path, CHECKIN_SOURCE, day)
+    return out
+
+
+def notify_garmin_key_if_due(
+    db_path: DbTarget,
+    settings: Settings,
+    now: datetime | None = None,
+    *,
+    post: Post | None = None,
+) -> Outcome | None:
+    """One notification per step (14 days, 3 days, expired), 17:00-22:00. None: not due."""
+    now = now or datetime.now(settings.tz)
+    if not CHECKIN_WINDOW[0] <= now.time() < CHECKIN_WINDOW[1] or _demo(db_path):
+        return None
+    note = garmin_key.notice(db_path, settings, now.date())
+    if note is None or _sent_for(db_path, GARMIN_KEY_SOURCE) == note.step:
+        return None
+    message = Message(f"🔑 {note.title}", note.text, "/", "garmin-key")
+    out = send_all(db_path, settings, message, topic="garmin-key", post=post)
+    if out.ok:
+        _mark_sent(db_path, GARMIN_KEY_SOURCE, note.step)
     return out

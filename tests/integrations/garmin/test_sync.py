@@ -109,7 +109,12 @@ def test_set_key_stores_without_printing(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
-    assert set_key.main([], prompt=lambda _msg: f"  {FAKE_KEY}  ") == 0
+    assert (
+        set_key.main(
+            [], prompt=lambda _msg: f"  {FAKE_KEY}  ", ask=lambda _m: "", check=lambda _k: None
+        )
+        == 0
+    )
     assert memory_keyring.store[(secrets.SERVICE, secrets.GARMIN_API_KEY)] == FAKE_KEY
     out = capsys.readouterr().out
     assert FAKE_KEY not in out and "Credential Manager" in out
