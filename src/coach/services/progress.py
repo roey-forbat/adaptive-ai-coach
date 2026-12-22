@@ -16,6 +16,9 @@ import pandas as pd
 from coach.analytics import fitness as fit
 from coach.analytics.forecast import forecast, rates
 from coach.analytics.load import daily_loads, load_series, summarize
+from coach.analytics.strength_progress import from_sets
+from coach.analytics.strength_progress import progress as strength_progress
+from coach.analytics.year import year_view
 from coach.db.connection import DbTarget
 from coach.insights import goal_progress
 from coach.program import Program
@@ -175,6 +178,13 @@ def build_progress(
         {"week": _day(r.week_start), "sessions": int(r.sessions), "sets": int(r.working_sets)}
         for r in view.strength_weekly.itertuples()
     ]
+    # v3-8b: up to today, so this morning's gym session is there. Logged sets are demo data.
+    lifted = [f for f in (data.exercises, from_sets(data.sets)) if not f.empty]
+    exercises = (
+        strength_progress(pd.concat(lifted, ignore_index=True), view.start, data.as_of)
+        if lifted
+        else []
+    )
     recovery = [
         {
             "date": _day(r.date),
@@ -274,6 +284,8 @@ def build_progress(
         "pace": pace,
         "training": training,
         "strength": strength,
+        "exercises": exercises,
+        "year": year_view(data.activities, data.data_start, data.as_of),
         "recovery": recovery,
         "load": load_out,
         "fitness": fitness_out,

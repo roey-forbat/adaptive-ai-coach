@@ -4,6 +4,8 @@ import TodayScreen from './screens/Today'
 import PlanScreen from './screens/Plan'
 import ProgressScreen from './screens/Progress'
 import CoachScreen from './screens/Coach'
+import RunScreen from './screens/Run'
+import { runFromHash } from './lib/run'
 
 type Tab = 'today' | 'plan' | 'progress' | 'coach'
 
@@ -21,10 +23,14 @@ function fromHash(): Tab {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(fromHash)
+  const [run, setRun] = useState<number | null>(() => runFromHash(window.location.hash))
 
   // The tab lives in the URL hash, so Android's back gesture moves between tabs.
   useEffect(() => {
-    const onNav = () => setTab(fromHash())
+    const onNav = () => {
+      setTab(fromHash())
+      setRun(runFromHash(window.location.hash)) // v3-8a: #run-12 opens one run in detail
+    }
     window.addEventListener('popstate', onNav)
     window.addEventListener('hashchange', onNav)
     return () => {
@@ -34,19 +40,21 @@ export default function App() {
   }, [])
 
   const go = (id: Tab) => {
-    if (id === tab) {
+    if (id === tab && run == null) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
     window.history.pushState(null, '', id === 'today' ? window.location.pathname : `#${id}`)
     setTab(id)
+    setRun(null)
     window.scrollTo({ top: 0 })
   }
 
   return (
     <div className="mx-auto min-h-dvh max-w-[640px]">
       <main className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(88px+env(safe-area-inset-bottom))]">
-        {tab === 'today' ? <TodayScreen /> : null}
+        {run != null ? <RunScreen key={run} id={run} /> : null}
+        {tab === 'today' && run == null ? <TodayScreen /> : null}
         {tab === 'plan' ? <PlanScreen /> : null}
         {tab === 'progress' ? <ProgressScreen /> : null}
         {tab === 'coach' ? <CoachScreen /> : null}

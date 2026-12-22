@@ -206,7 +206,15 @@ week_plan · workout_analysis · morning_brief · engine.safety · checkins · s
   `services/changes.py` → `/api/coach` `changes` → `ChangesCard` (Coach).
 - **Interval reps:** `GarminClient.activity_file` → `integrations/garmin/fit_file.py` (ZIP + FIT,
   Garmin's SDK) → `analytics/intervals.py` → `IntervalRepository` (`activity_intervals`) in
-  `sync.fetch_intervals` → `DashboardData.intervals` → `today._take` `intervals` → `RepsTable`.
+  `sync.fetch_files` → `DashboardData.intervals` → `today._take` `intervals` → `RepsTable`.
+- **One run in detail (v3-8a):** the same file → `fit_file.read_fit` (laps + track) →
+  `analytics/run_detail.py` → `DetailRepository` (`activity_details`) in `sync.fetch_files` →
+  `services/run_detail.py` → `GET /api/run/{id}` → `web/src/screens/Run.tsx` (`#run-{id}`).
+- **Strength by exercise (v3-8b):** `mapping.map_exercises` → `StrengthRepository`
+  (`strength_exercises`) → `DashboardData.exercises` → `analytics/strength_progress.py` →
+  `/api/progress` `exercises` → `web/src/components/ExerciseProgress.tsx`.
+- **Last 12 months (v3-8c):** `analytics/year.py` → `/api/progress` `year` →
+  `web/src/components/YearMap.tsx` (layout in `web/src/lib/year.ts`).
 - **Workout file:** `coach/workout_file.py` (parse the session text, encode FIT) ←
   `services/workout_export.py` (the same data and safety as Today) → `GET /api/workout/{day}.fit`
   → `WatchFile` (Today and Tomorrow cards, `watch_file` flag).

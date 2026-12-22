@@ -35,6 +35,7 @@ def test_progress_has_every_series_and_no_nan(db: Path, program_file: Path) -> N
     assert {"run_h", "strength_h", "other_h"} <= set(out["training"][0])
     assert out["recovery"] and "hrv_low" in out["recovery"][0]
     assert "NaN" not in text
+    assert out["year"]["days"] and out["year"]["data_from"] > out["year"]["start"]
 
 
 def test_progress_includes_descriptive_training_load(db: Path, program_file: Path) -> None:
@@ -126,3 +127,16 @@ def test_chat_url_must_be_a_claude_link() -> None:
     ):
         with pytest.raises(ValidationError):
             Settings(_env_file=None, chat_url=bad)
+
+
+def test_run_detail_endpoint(c: TestClient, db: Path) -> None:
+    today = c.get("/api/today").json()
+    ids = [w["id"] for w in today["recent"] if w["detail"]]
+    assert ids and today["take"]["run_id"] in {None, *ids}
+    r = c.get(f"/api/run/{ids[0]}")
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    out = r.json()
+    assert out["id"] == ids[0] and out["splits"] and out["series"]
+    assert {"zones", "drift", "drift_reason", "drift_read", "drift_history"} <= set(out)
+    assert c.get("/api/run/99999999").status_code == 404
+    assert c.get("/api/run/1x").status_code == 422

@@ -330,12 +330,22 @@ function TakeCard({ take, compact = false }: { take: NonNullable<Today['take']>;
       ) : null}
       <Points items={compact ? take.points.slice(0, 2) : take.points} />
       {!compact && take.intervals ? <RepsTable iv={take.intervals} /> : null}
+      {take.run_id != null ? <RunLink id={take.run_id} label="See the run in detail" /> : null}
       {take.next ? (
         <p className="mt-3 border-l-2 border-hairline pl-3 text-muted">
           <span className="label text-ink">Next</span> {take.next.text}
         </p>
       ) : null}
     </Card>
+  )
+}
+
+/** v3-8a: opens one run (splits, zones, heart-rate drift). A link, so Android's back works. */
+function RunLink({ id, label }: { id: number; label: string }) {
+  return (
+    <a href={`#run-${id}`} className="mt-1 inline-flex min-h-12 items-center text-ink underline underline-offset-4">
+      {label}
+    </a>
   )
 }
 
@@ -488,6 +498,7 @@ function Recent({ items }: { items: RecentWorkout[] }) {
                     <span className="font-semibold">{w.name ?? f.label}</span>
                   </p>
                   <p className="text-muted num">{facts.join(' · ')}</p>
+                  {w.detail ? <RunLink id={w.id} label="Run in detail" /> : null}
                 </div>
               </li>
             )

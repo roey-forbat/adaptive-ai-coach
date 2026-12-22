@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -171,3 +172,46 @@ def test_postgres_dashboard_loads_real_shaped_data(pg_url: str, tmp_path: Path) 
     assert len(data.feedback) >= 1 and data.is_demo
     view = build_view(data, 4)
     assert view.overview.run_km.last_7d is not None
+
+
+@pytest.mark.postgres
+def test_postgres_keeps_v3_8_details_and_exercises(pg_url: str) -> None:
+    from coach.db.read_models import strength_exercises_frame
+    from coach.db.repositories import ActivityRepository, DetailRepository, StrengthRepository
+    from coach.integrations.garmin.mapping import map_activity, map_exercises, strength_session_for
+    from tests.integrations.garmin.fakes import activity
+
+    day = date(2026, 12, 1)
+    raw = activity(
+        77,
+        day,
+        "strength_training",
+        summarizedExerciseSets=[
+            {
+                "category": "ROW",
+                "subCategory": "SEATED_CABLE_ROW",
+                "sets": 3,
+                "reps": 24,
+                "volume": 1_320_000,
+                "maxWeight": 55_000,
+                "duration": 120_000,
+            }
+        ],
+    )
+    pg = connect(pg_url)
+    migrate(pg)
+    mapped = map_activity(raw)
+    assert mapped is not None
+    activity_id = ActivityRepository(pg).upsert(mapped)
+    session = strength_session_for(mapped, day, map_exercises(raw))
+    assert session is not None
+    for _ in range(2):  # a second sync replaces, never doubles
+        StrengthRepository(pg).upsert_session(session)
+    frame = strength_exercises_frame(pg)
+    assert frame["max_kg"].tolist() == [55.0] and frame["volume_kg"].tolist() == [1320.0]
+
+    details = DetailRepository(pg)
+    details.save(activity_id, "error", None)
+    details.save(activity_id, "ok", {"splits": []})
+    assert details.ids() == {activity_id}
+    pg.close()

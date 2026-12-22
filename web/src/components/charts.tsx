@@ -99,7 +99,7 @@ function Frame({
   legend: LegendItem[]
   count: number
   readout: (i: number) => Readout
-  table: { headers: string[]; rows: (string | number)[][] }
+  table: { headers: string[]; rows: (string | number)[][] } | null
   summary: string
   children: (args: {
     width: number
@@ -170,7 +170,7 @@ function Frame({
           {r ? `${r.title}: ${r.rows.map((x) => `${x.label} ${x.value}`).join(', ')}` : ''}
         </p>
       </div>
-      <TableView headers={table.headers} rows={table.rows} />
+      {table ? <TableView headers={table.headers} rows={table.rows} /> : null}
     </figure>
   )
 }
@@ -313,6 +313,7 @@ export function LineChart({
   format,
   axisFormat = format,
   endLabel,
+  along,
 }: {
   title: string
   subtitle?: string
@@ -326,6 +327,15 @@ export function LineChart({
   format: (v: number) => string
   axisFormat?: (v: number) => string // shorter labels for the y-axis (defaults to `format`)
   endLabel?: string // series key whose last value is labelled at the right end
+  // A position axis instead of dates (v3-8a: km along a run). `also` adds the other measures
+  // at that point to the tooltip; the page must show the numbers in a table of its own.
+  along?: {
+    values: number[]
+    ticks: number[]
+    format: (v: number) => string
+    title: (v: number) => string
+    also: (i: number) => { label: string; value: string }[]
+  }
 }) {
   const all = [...series.flatMap((s) => s.values), ...(band ? [...band.low, ...band.high] : [])]
   const raw = extent(all) ?? [0, 1]
@@ -333,7 +343,8 @@ export function LineChart({
   const ticks = ticksFor ? ticksFor(ex[0], ex[1]) : niceTicks(ex[0], ex[1], 4, minStep)
   const lo = Math.min(ticks[0] ?? ex[0], ex[0])
   const hi = Math.max(ticks[ticks.length - 1] ?? ex[1], ex[1])
-  const days = dates.map(dayNumber)
+  const days = along ? along.values : dates.map(dayNumber)
+  const count = days.length
   const legend: LegendItem[] = [
     ...series.map((s) => ({ label: s.label, color: s.color, kind: s.kind === 'dots' ? ('dot' as const) : ('line' as const) })),
     ...(band ? [{ label: band.label, color: '', kind: 'band' as const }] : []),
@@ -350,10 +361,10 @@ export function LineChart({
       title={title}
       subtitle={subtitle}
       legend={legend}
-      count={dates.length}
+      count={count}
       summary={`${title}.`}
       readout={(i) => ({
-        title: shortDate(dates[i] ?? ''),
+        title: along ? along.title(days[i] ?? 0) : shortDate(dates[i] ?? ''),
         rows: [
           ...series
             .filter((s) => s.values[i] != null)
@@ -361,9 +372,10 @@ export function LineChart({
           ...(band && band.low[i] != null && band.high[i] != null
             ? [{ label: band.label, color: TEXT, value: `${format(band.low[i]!)}–${format(band.high[i]!)}`, kind: 'line' as const }]
             : []),
+          ...(along ? along.also(i).map((o) => ({ ...o, color: 'transparent', kind: 'line' as const })) : []),
         ],
       })}
-      table={{
+      table={along ? null : {
         headers: ['Date', ...series.map((s) => s.label), ...(band ? [band.label] : [])],
         rows: dates.map((d, i) => [
           shortDate(d),
@@ -431,6 +443,11 @@ export function LineChart({
             {active != null && xs[active] != null ? (
               <line x1={xs[active]} x2={xs[active]} y1={M.top} y2={H - M.bottom} stroke="var(--color-ink)" strokeOpacity="0.4" strokeWidth="1" />
             ) : null}
+            {along?.ticks.map((t) => (
+              <text key={t} x={x(t)} y={H - 6} textAnchor="middle" fill={TEXT} fontSize="12">
+                {along.format(t)}
+              </text>
+            ))}
             {tickIdx.map((i) => (
               <text key={i} x={xs[i]} y={H - 6} textAnchor="middle" fill={TEXT} fontSize="12">
                 {shortDate(dates[i] ?? '')}

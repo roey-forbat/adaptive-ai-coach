@@ -206,6 +206,7 @@ def _take(
         "points": _insights(a.points),
         "next": _insight(a.next_step),
         "intervals": _intervals(data.intervals.get(int(latest["id"]))),
+        "run_id": int(latest["id"]) if int(latest["id"]) in data.details else None,
     }
 
 
@@ -311,6 +312,7 @@ def _recent(data: DashboardData, tz: ZoneInfo, today: date) -> list[dict[str, An
                 if secs and dist and r.family == "run"
                 else None,
                 "avg_hr": int(r.avg_hr) if pd.notna(r.avg_hr) else None,
+                "detail": int(r.id) in data.details,  # GET /api/run/{id} has it
             }
         )
     return out

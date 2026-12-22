@@ -17,7 +17,14 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from coach.domain.models import Activity, DailyWellness, Source, Sport, StrengthSession
+from coach.domain.models import (
+    Activity,
+    DailyWellness,
+    Source,
+    Sport,
+    StrengthExercise,
+    StrengthSession,
+)
 
 log = logging.getLogger(__name__)
 
@@ -94,6 +101,9 @@ def _parse_date(value: object) -> date | None:
         return None
 
 
+MAX_EXERCISES = 60
+
+
 @dataclass
 class MappingReport:
     mapped: int = 0
@@ -156,12 +166,46 @@ def map_activity(raw: dict[str, Any], report: MappingReport | None = None) -> Ac
     return activity
 
 
-def strength_session_for(activity: Activity, local_date: date) -> StrengthSession | None:
-    """A strength activity becomes a session (sets are not mapped yet: Garmin only provides
-    category-level `summarizedExerciseSets`; mapping categories to muscle groups comes later)."""
+def map_exercises(raw: dict[str, Any]) -> tuple[StrengthExercise, ...]:
+    """v3-8b: `summarizedExerciseSets` (weights in grams, time in ms; seen live 2026-12-22).
+    An odd entry is skipped, never repaired."""
+    items = raw.get("summarizedExerciseSets")
+    out: list[StrengthExercise] = []
+    for item in (items if isinstance(items, list) else [])[:MAX_EXERCISES]:
+        if not isinstance(item, dict):
+            continue
+        weight = _num(item.get("maxWeight"), 0, 1_000_000)
+        volume = _num(item.get("volume"), 0, 1_000_000_000)
+        millis = _num(item.get("duration"), 0, 86_400_000)
+        try:
+            out.append(
+                StrengthExercise(
+                    category=item.get("category") or "UNKNOWN",
+                    exercise=item.get("subCategory") or None,
+                    sets=item.get("sets"),
+                    reps=item.get("reps") or 0,
+                    max_kg=weight / 1000 if weight else None,
+                    volume_kg=(volume or 0) / 1000,
+                    duration_s=round(millis / 1000, 1) if millis is not None else None,
+                )
+            )
+        except ValidationError:
+            continue
+    return tuple(out)
+
+
+def strength_session_for(
+    activity: Activity, local_date: date, exercises: tuple[StrengthExercise, ...] = ()
+) -> StrengthSession | None:
+    """A strength activity becomes a session, with Garmin's summary of each exercise."""
     if activity.sport is not Sport.STRENGTH:
         return None
-    return StrengthSession(source=Source.GARMIN, source_id=activity.source_id, date=local_date)
+    return StrengthSession(
+        source=Source.GARMIN,
+        source_id=activity.source_id,
+        date=local_date,
+        exercises=exercises,
+    )
 
 
 def map_wellness(

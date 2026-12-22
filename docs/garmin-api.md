@@ -55,21 +55,25 @@ Personal data in payloads (owner names, GPS coordinates, comments, notes) is **n
 ### Activity files (verified in the spec on 2026-12-19, v3-7)
 | Endpoint | Response | Use |
 |---|---|---|
-| `GET /download-service/files/activity/{activityId}` | 200 `application/x-zip-compressed`: the activity file "in its original format" (FIT for watch activities) | lap time, distance, average/max HR and the intensity mark, for interval reps |
+| `GET /download-service/files/activity/{activityId}` | 200 `application/x-zip-compressed`: the activity file "in its original format" (FIT for watch activities) | lap time, distance, average/max HR and the intensity mark, for interval reps; since v3-8a also each record's time, distance, heart rate and altitude, the timer's stops, and the session's heart-rate zone table |
 
 - The ZIP and the FIT inside are untrusted: at most 25 MB downloaded, exactly one `.fit`
   member of at most 40 MB, the FIT file's CRC checked, then decoded with Garmin's official
   **FIT SDK** (`garmin-fit-sdk==21.223.0`, pure Python, no dependencies; Garmin's FIT
-  Protocol License). Laps are validated by `domain.Lap`; GPS, names and everything else in
+  Protocol License). Laps are validated by `domain.Lap`, records by `domain.TrackPoint`; GPS, names and everything else in
   the file are never read.
 - Rate limits are undocumented, so at most 3 files per sync, only runs from the last 14
-  days, and each activity at most once (`activity_intervals` keeps the outcome, also
-  `error`). A failed file never fails the sync; a 401/403 still stops it.
+  days, and each activity at most once (`activity_intervals` and
+  `activity_details` keep the outcome, also `error`; runs read before v3-8a are read once more).
+- **Seen in a real file (2026-12-22, one run):** `time_in_zone` has 6 zone tops (below zone 1,
+  zones 1-5) and 7 times (the last one above zone 5). The totals fit when a heart rate equal
+  to a boundary counts in the zone above (inferred from the totals, not documented). Any
+  other layout shows no zones, never wrong ones. A failed file never fails the sync; a 401/403 still stops it.
 - The Personal API has no write endpoints: workouts reach the watch as a FIT file the
   athlete copies (`coach/workout_file.py`), never through the API.
 
 ## Still open
-1. Strength sets: the API only exposes category-level `summarizedExerciseSets` (category, reps, sets, max weight in grams). Mapping Garmin categories to muscle groups is pending, so strength sessions currently have no sets.
+1. Strength sets (seen live 2026-12-22, 24 gym sessions, all with sets): the list gives `summarizedExerciseSets` per exercise (`category`, `subCategory`, `sets`, `reps`, `volume`, `maxWeight` in grams, `duration` in ms). The FIT file has every set (`set_mesgs`: `set_type`, `category`, `category_subtype`, `repetitions`, `weight` in kg, `duration`). Many sets have no reps or last about a second (skipped on the watch) but still carry a weight, so a weight without reps is not a lifted set. The app stores the list's summary (`strength_exercises`), not the file: a file keeps the watch's original values, while the summary should follow edits made in Garmin Connect (**not verified yet**). The app's sync covers 7 days and the nightly job 3, so later edits need a longer sync. Mapping Garmin categories to muscle groups is still pending.
 2. Terms on sending Garmin data to third parties (Anthropic): review the Personal API T&C before the AI-coach phase.
 
 ## Credential handling (stricter than the client's defaults)

@@ -4,6 +4,8 @@ import { paceLabel, paceTicks } from '../lib/chart'
 import { dateRange, dayLabel, num, pct } from '../lib/format'
 import type { Progress, RaceForecast } from '../lib/types'
 import { Card, Kicker, Points, Stat } from '../components/ui'
+import ExerciseProgress from '../components/ExerciseProgress'
+import YearMap from '../components/YearMap'
 import { ColumnChart, LineChart } from '../components/charts'
 
 const RUN = 'var(--color-run)'
@@ -169,6 +171,9 @@ export default function ProgressScreen() {
           format={(v) => `${Math.round(v)} sets`}
           axisFormat={(v) => `${v}`}
         />
+        {p.exercises?.length ? <ExerciseProgress items={p.exercises} /> : null}
+
+        {p.year ? <YearMap y={p.year} /> : null}
 
         <p className="label px-1 pt-2 text-muted">Recovery · against your own baseline</p>
         <LineChart

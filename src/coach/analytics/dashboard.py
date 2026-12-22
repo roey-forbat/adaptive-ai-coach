@@ -17,6 +17,8 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from coach.analytics.strength_progress import done
+
 RUN_SPORTS = frozenset({"run", "trail_run", "treadmill"})
 STATUS_ORDER = ("completed", "missed", "today", "upcoming", "unplanned")
 
@@ -154,14 +156,24 @@ def weekly_training_time(activities: pd.DataFrame, start: date, end: date) -> pd
 
 
 def strength_weekly(
-    sessions: pd.DataFrame, sets: pd.DataFrame, start: date, end: date
+    sessions: pd.DataFrame,
+    sets: pd.DataFrame,
+    start: date,
+    end: date,
+    exercises: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Per week: sessions and working sets (non-warm-up sets)."""
+    """Per week: sessions and working sets (non-warm-up sets), logged one by one or from
+    Garmin's per-exercise summaries (v3-8b; a session has one or the other)."""
     sess = _in_range(sessions, start, end).copy()
     sess["week_start"] = week_start(sess["date"])
     work = _in_range(sets[~sets["is_warmup"]], start, end).copy()
     work["week_start"] = week_start(work["date"])
     index = _week_index(start, end)
+    working = work.groupby("week_start").size().reindex(index, fill_value=0)
+    if exercises is not None and not exercises.empty:
+        summed = _in_range(done(exercises), start, end).copy()
+        summed["week_start"] = week_start(summed["date"])
+        working = working + summed.groupby("week_start")["sets"].sum().reindex(index, fill_value=0)
     return pd.DataFrame(
         {
             "week_start": index,
@@ -169,10 +181,7 @@ def strength_weekly(
             .nunique()
             .reindex(index, fill_value=0)
             .to_numpy(),
-            "working_sets": work.groupby("week_start")
-            .size()
-            .reindex(index, fill_value=0)
-            .to_numpy(),
+            "working_sets": working.to_numpy(),
         }
     )
 

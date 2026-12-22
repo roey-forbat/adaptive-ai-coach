@@ -61,6 +61,29 @@ def strength_sets_frame(conn: Connection) -> pd.DataFrame:
     return df
 
 
+def strength_exercises_frame(conn: Connection) -> pd.DataFrame:
+    """Garmin's per-exercise summaries (v3-8b); empty before migration 0013."""
+    if not has_column(conn, "strength_exercises", "sets"):
+        return empty_exercises()
+    df = query_frame(
+        conn,
+        "SELECT x.session_id, s.date, x.category, x.exercise, x.sets, x.reps, x.max_kg, "
+        "x.volume_kg, x.duration_s FROM strength_exercises x "
+        "JOIN strength_sessions s ON s.id = x.session_id ORDER BY s.date, x.session_id, x.position",
+    )
+    df["date"] = pd.to_datetime(df["date"])
+    return df
+
+
+def empty_exercises() -> pd.DataFrame:
+    df = pd.DataFrame(
+        columns=["session_id", "date", "category", "exercise", "sets", "reps", "max_kg",
+                 "volume_kg", "duration_s"]
+    )  # fmt: skip
+    df["date"] = pd.to_datetime(df["date"])
+    return df
+
+
 def planned_frame(conn: Connection) -> pd.DataFrame:
     # `detail` arrives with migration 0005; a read-only connection may predate it.
     detail = "detail" if has_column(conn, "planned_workouts", "detail") else "NULL AS detail"

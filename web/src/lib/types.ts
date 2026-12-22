@@ -55,6 +55,7 @@ export type Today = {
     points: Insight[]
     next: Insight | null
     intervals?: Intervals | null // v3-7: the reps, from the activity's FIT file
+    run_id?: number | null // v3-8a: GET /api/run/{id} has this run in detail
   } | null
   checkin: { done: boolean; trained: boolean; values: CheckInValues | null; pain_areas: string[] }
   tomorrow: Session | null
@@ -90,6 +91,7 @@ export type RecentWorkout = {
   minutes: number | null
   pace: string | null
   avg_hr: number | null
+  detail?: boolean // v3-8a
 }
 
 // POST /api/sync (services.sync.refresh)
@@ -256,6 +258,8 @@ export type Progress = {
   pace: { date: string; pace_s: number | null; median_s: number | null; km: number | null }[]
   training: { week: string; run_h: number; strength_h: number; other_h: number }[]
   strength: { week: string; sessions: number; sets: number }[]
+  exercises?: ExerciseTrend[] // v3-8b
+  year?: YearView // v3-8c, always 12 months
   recovery: {
     date: string
     hrv: number | null
@@ -487,4 +491,51 @@ export type Intervals = {
   source: 'workout' | 'laps'
   reps: { n: number; distance_m: number; time_s: number; pace_s: number; avg_hr: number | null }[]
   rest_s: number | null
+}
+
+// GET /api/run/{id} (src/coach/services/run_detail.py, analytics/run_detail.py)
+export type RunHalf = { pace_s: number; avg_hr: number }
+
+export type RunDetail = {
+  id: number
+  date: string
+  time: string
+  name: string | null
+  distance_m: number
+  time_s: number
+  avg_hr: number | null
+  climb_m: number | null
+  splits: { n: number; distance_m: number; time_s: number; pace_s: number; avg_hr: number | null; climb_m: number | null }[]
+  zones: { zone: number; low: number | null; high: number | null; seconds: number }[] | null
+  drift: { pct: number; first: RunHalf; second: RunHalf } | null
+  drift_reason: string | null
+  drift_read: Insight | null
+  drift_history: { date: string; km: number; pct: number }[]
+  series: { km: number; pace_s: number | null; hr: number | null; alt_m: number | null }[]
+}
+
+// v3-8c: the last 12 months, day by day (src/coach/analytics/year.py); only trained days listed
+export type YearView = {
+  start: string // a Monday
+  end: string
+  data_from: string | null
+  training_days: number
+  hours: number
+  days: { date: string; minutes: number; run_min: number; strength_min: number; other_min: number; run_km: number | null }[]
+  months: { month: string; days: number; minutes: number }[]
+}
+
+// v3-8b: one gym exercise over time (src/coach/analytics/strength_progress.py)
+export type ExerciseTrend = {
+  name: string
+  weighted: boolean
+  points: {
+    date: string
+    sets: number
+    reps: number | null
+    weight_kg: number | null
+    volume_kg: number | null
+    one_rm_kg: number | null
+  }[]
+  same_weight_sessions: number | null
 }

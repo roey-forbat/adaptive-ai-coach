@@ -408,6 +408,36 @@ are read: time, distance, heart rate and the watch's intensity mark.
   average pace and range, the recoveries, and the **fade** (last rep against the first,
   mentioned from 3 s/km).
 
+## One run in detail (v3-8a, `analytics/run_detail.py`; "See the run in detail")
+
+From the records of the run's FIT file (time, distance, heart rate, altitude). Pauses are
+left out using the watch's timer events. Missing values stay missing.
+- **Splits:** each km, and the last part from 200 m; the height is end minus start.
+- **Zones:** the zones set on the watch, never invented ones. Shown only when our count of the
+  seconds agrees with the watch's own totals (within 5% of the run); otherwise left out.
+- **Heart-rate drift:** speed per heartbeat in the first against the second half, after a 10
+  minute warm-up. Positive means the heart rate rose against the pace. Only for a fair
+  comparison: at least 50 minutes, not an interval session (reps with recoveries between them), heart rate for 90% of the time,
+  an even pace (5-minute speeds vary by at most 8%) and at most 15 m of climb per km. When one
+  fails, the app says why and shows **no number**.
+- **Reading it:** under 5% is a common rule of thumb for "held steady", not a limit. Heat,
+  water, tiredness and a quick start all raise it, so it is shown next to the athlete's own
+  earlier runs. It changes no session and no safety rule, and is never an injury signal.
+
+## Strength by exercise (v3-8b, `analytics/strength_progress.py`; Progress → "Strength by exercise")
+
+From Garmin's summary of each gym session: sets, reps, top weight and volume per exercise.
+- **Done or skipped:** a set skipped on the watch keeps its planned weight. An exercise counts
+  only with reps, or with at least 10 seconds a set (a plank); warm-ups are left out. When only
+  some sets of an exercise were skipped, the summary can't tell, so its set count may be high.
+- **1RM estimate, on the low side:** only when every rep was at the same weight. Then at least
+  one set had the average number of reps (rounded up), and Epley's formula
+  (weight x (1 + reps / 30)) is used on it. Over 10 reps a set: no estimate.
+- **Bodyweight exercises:** total reps per session.
+- **Same weight 4 sessions in a row:** the app says so and asks to correct it in Garmin
+  Connect if it was different. It never suggests lifting more.
+- Descriptive only: it changes no session and no safety rule.
+
 ## Workout file for the watch (v3-7, `coach/workout_file.py`; Today → "Workout for your watch")
 
 A planned run as a FIT workout (Garmin's SDK encoder), for today or tomorrow (the API

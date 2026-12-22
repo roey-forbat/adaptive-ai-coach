@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 from coach.db.repositories import (
     ActivityRepository,
+    DetailRepository,
     FeedbackRepository,
     PlannedWorkoutRepository,
     StrengthRepository,
@@ -34,6 +35,7 @@ from coach.domain.models import (
     StrengthSet,
     WorkoutType,
 )
+from coach.synthetic.track import demo_detail
 
 SYN = Source.SYNTHETIC
 
@@ -72,6 +74,8 @@ _STRENGTH: dict[str, list[tuple[str, int, int, float | None, bool]]] = {
         ("Bulgarian Split Squat", 2, 8, 20.0, True),
     ],
 }
+
+DETAIL_RUNS = 15
 
 
 @dataclass(frozen=True)
@@ -321,6 +325,13 @@ def seed_database(conn: sqlite3.Connection, dataset: SyntheticDataset) -> SeedRe
     """Upsert a dataset. Idempotent: seeding the same dataset twice changes nothing."""
     activities = ActivityRepository(conn)
     ids = {a.source_id: activities.upsert(a) for a in dataset.activities}
+
+    # v3-8a: a run detail for the last weeks' runs, like the real sync leaves behind.
+    details = DetailRepository(conn)
+    runs = [a for a in dataset.activities if a.sport is Sport.RUN]
+    for a in runs[-DETAIL_RUNS:]:
+        detail = demo_detail(a)
+        details.save(ids[a.source_id], "ok" if detail else "no_track", detail)
 
     wellness = WellnessRepository(conn)
     for w in dataset.wellness:

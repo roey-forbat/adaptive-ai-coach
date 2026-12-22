@@ -22,6 +22,7 @@ from coach.domain.models import (
     PlannedWorkout,
     PlanSource,
     Source,
+    StrengthExercise,
     StrengthSession,
     StrengthSet,
 )
@@ -490,17 +491,19 @@ class IntervalRepository:
     def __init__(self, conn: Connection) -> None:
         self._conn = conn
 
-    def missing_runs(self, since: str, limit: int) -> list[tuple[int, str]]:
-        """(id, Garmin activity id) of recent Garmin runs with no row yet, newest first."""
+    def missing_runs(self, since: str, limit: int) -> list[tuple[int, str, bool]]:
+        """(id, Garmin activity id, laps already read) of recent Garmin runs whose file still
+        has something to give: the laps (v3-7) or the detail (v3-8a). Newest first."""
         rows = self._conn.execute(
-            "SELECT a.id, a.source_id FROM activities a "
+            "SELECT a.id, a.source_id, i.activity_id AS has_laps FROM activities a "
             "LEFT JOIN activity_intervals i ON i.activity_id = a.id "
+            "LEFT JOIN activity_details d ON d.activity_id = a.id "
             "WHERE a.source = 'garmin' AND a.sport IN ('run', 'trail_run', 'treadmill') "
-            "AND a.start_utc >= ? AND i.activity_id IS NULL "
+            "AND a.start_utc >= ? AND (i.activity_id IS NULL OR d.activity_id IS NULL) "
             "ORDER BY a.start_utc DESC LIMIT ?",
             (since, limit),
         ).fetchall()
-        return [(int(r["id"]), str(r["source_id"])) for r in rows]
+        return [(int(r["id"]), str(r["source_id"]), r["has_laps"] is not None) for r in rows]
 
     def save(self, activity_id: int, status: str, reps: dict[str, Any] | None) -> None:
         with self._conn:
@@ -517,6 +520,57 @@ class IntervalRepository:
             "SELECT activity_id, reps_json FROM activity_intervals WHERE status = 'ok'"
         ).fetchall()
         return {int(r["activity_id"]): json.loads(r["reps_json"]) for r in rows}
+
+
+class DetailRepository:
+    """One run in detail, computed from its FIT file (v3-8a), one row per activity."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+
+    def save(self, activity_id: int, status: str, detail: dict[str, Any] | None) -> None:
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO activity_details (activity_id, status, detail_json, fetched_utc) "
+                "VALUES (?, ?, ?, ?) ON CONFLICT (activity_id) DO UPDATE SET "
+                "status = excluded.status, detail_json = excluded.detail_json, "
+                "fetched_utc = excluded.fetched_utc",
+                (activity_id, status, json.dumps(detail), to_db(utc_now())),
+            )
+
+    def ids(self) -> frozenset[int]:
+        """The activities that have a detail to show."""
+        rows = self._conn.execute(
+            "SELECT activity_id FROM activity_details WHERE status = 'ok'"
+        ).fetchall()
+        return frozenset(int(r["activity_id"]) for r in rows)
+
+    def get(self, activity_id: int) -> dict[str, Any] | None:
+        """The detail with its activity's `start_utc`, `sport` and `name`."""
+        row = self._conn.execute(
+            "SELECT d.detail_json, a.start_utc, a.sport, a.name FROM activity_details d "
+            "JOIN activities a ON a.id = d.activity_id "
+            "WHERE d.status = 'ok' AND d.activity_id = ?",
+            (activity_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "detail": json.loads(row["detail_json"]),
+            "start_utc": from_db(row["start_utc"]),
+            "sport": str(row["sport"]),
+            "name": row["name"],
+        }
+
+    def before(self, start_utc: str, limit: int) -> list[tuple[str, dict[str, Any]]]:
+        """(start, detail) of the runs before a moment, newest first."""
+        rows = self._conn.execute(
+            "SELECT a.start_utc, d.detail_json FROM activity_details d "
+            "JOIN activities a ON a.id = d.activity_id "
+            "WHERE d.status = 'ok' AND a.start_utc < ? ORDER BY a.start_utc DESC LIMIT ?",
+            (start_utc, limit),
+        ).fetchall()
+        return [(str(r["start_utc"]), json.loads(r["detail_json"])) for r in rows]
 
 
 class PlanUpdateRepository:
@@ -758,6 +812,25 @@ class StrengthRepository:
                     for s in session.sets
                 ],
             )
+            self._conn.execute("DELETE FROM strength_exercises WHERE session_id = ?", (session_id,))
+            self._conn.executemany(
+                "INSERT INTO strength_exercises (session_id, position, category, exercise, sets, "
+                "reps, max_kg, volume_kg, duration_s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (
+                        session_id,
+                        i,
+                        e.category,
+                        e.exercise,
+                        e.sets,
+                        e.reps,
+                        e.max_kg,
+                        e.volume_kg,
+                        e.duration_s,
+                    )
+                    for i, e in enumerate(session.exercises)
+                ],
+            )
         return session_id
 
     def get_session(self, source: Source, source_id: str) -> StrengthSession | None:
@@ -794,6 +867,12 @@ class StrengthRepository:
         ).fetchall()
         data = _row_dict(row, "created_utc", "updated_utc")
         data["sets"] = tuple(StrengthSet.model_validate(dict(r)) for r in set_rows)
+        lifted = self._conn.execute(
+            "SELECT category, exercise, sets, reps, max_kg, volume_kg, duration_s "
+            "FROM strength_exercises WHERE session_id = ? ORDER BY position",
+            (row["id"],),
+        ).fetchall()
+        data["exercises"] = tuple(StrengthExercise.model_validate(dict(r)) for r in lifted)
         return StrengthSession.model_validate(data)
 
 

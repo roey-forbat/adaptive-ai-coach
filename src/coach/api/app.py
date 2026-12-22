@@ -67,6 +67,7 @@ from coach.services.dashboard import load_dashboard_data
 from coach.services.plan import build_plan
 from coach.services.progress import RANGES as PROGRESS_RANGES
 from coach.services.progress import build_progress
+from coach.services.run_detail import build_run
 from coach.services.today import build_today
 
 MAX_BODY_BYTES = 2048
@@ -185,6 +186,18 @@ async def progress(request: Request) -> Response:
         _today(settings),
         int(raw),
     )
+    return JSONResponse(out)
+
+
+async def run(request: Request) -> Response:
+    """v3-8a: one run in detail (splits, zones, heart-rate drift)."""
+    settings: Settings = request.app.state.settings
+    raw = str(request.path_params["id"])
+    if not (raw.isascii() and raw.isdigit() and len(raw) <= 12):
+        return JSONResponse({"error": "invalid", "fields": ["id"]}, status_code=422)
+    out = await run_in_threadpool(build_run, settings.db_target, settings.tz, int(raw))
+    if out is None:
+        return JSONResponse({"error": "No detail for that run."}, status_code=404)
     return JSONResponse(out)
 
 
@@ -1001,6 +1014,7 @@ def create_app(settings: Settings | None = None) -> Starlette:
         Route("/api/plan", plan),
         Route("/api/workout/{day}.fit", workout_file),
         Route("/api/progress", progress),
+        Route("/api/run/{id}", run),
         Route("/api/coach", coach),
         Route("/api/sync", sync, methods=["POST"]),
         Route("/api/signin", signin),

@@ -19,13 +19,15 @@ from coach.db.connection import DbTarget, db_exists, has_column
 from coach.db.read_models import (
     activities_frame,
     data_sources,
+    empty_exercises,
     feedback_frame,
     planned_frame,
+    strength_exercises_frame,
     strength_sessions_frame,
     strength_sets_frame,
     wellness_frame,
 )
-from coach.db.repositories import IntervalRepository
+from coach.db.repositories import DetailRepository, IntervalRepository
 from coach.engine.injury import InjuryPeriod
 from coach.services import injury as injury_service
 
@@ -65,6 +67,8 @@ class DashboardData:
     as_of: date
     injury: InjuryPeriod | None = None  # v3-7: the active injury period, while it matters
     intervals: dict[int, dict[str, Any]] = field(default_factory=dict)  # v3-7: reps by activity
+    details: frozenset[int] = frozenset()  # v3-8a: activities with a run detail
+    exercises: pd.DataFrame = field(default_factory=empty_exercises)  # v3-8b, from Garmin
 
     @property
     def is_demo(self) -> bool:
@@ -84,6 +88,7 @@ def load_dashboard_data(db_path: DbTarget, tz: ZoneInfo, today: date) -> Dashboa
         wellness = wellness_frame(conn)
         sessions = strength_sessions_frame(conn)
         sets = strength_sets_frame(conn)
+        exercises = strength_exercises_frame(conn)
         planned = planned_frame(conn)
         feedback = feedback_frame(conn)
         injury = injury_service.from_conn(conn)
@@ -91,6 +96,11 @@ def load_dashboard_data(db_path: DbTarget, tz: ZoneInfo, today: date) -> Dashboa
             IntervalRepository(conn).ok()
             if has_column(conn, "activity_intervals", "status")
             else {}
+        )
+        details = (
+            DetailRepository(conn).ids()
+            if has_column(conn, "activity_details", "status")
+            else frozenset()
         )
     finally:
         conn.close()
@@ -119,6 +129,8 @@ def load_dashboard_data(db_path: DbTarget, tz: ZoneInfo, today: date) -> Dashboa
         as_of=as_of,
         injury=injury if injury is not None and injury.relevant(today) else None,
         intervals=intervals,
+        details=details,
+        exercises=exercises,
     )
 
 
@@ -171,7 +183,7 @@ def build_view(data: DashboardData, weeks: int | None, plan_days_ahead: int = 14
         run_history=an.run_history(data.activities, start, end),
         pace_trend=an.pace_trend(data.activities, start, end),
         training_time=an.weekly_training_time(data.activities, start, end),
-        strength_weekly=an.strength_weekly(data.sessions, data.sets, start, end),
+        strength_weekly=an.strength_weekly(data.sessions, data.sets, start, end, data.exercises),
         muscle_weekly=an.muscle_group_weekly(data.sets, start, end),
         muscle_average=an.muscle_group_average(data.sets, end, weeks=4),
         recovery=recovery_all[recovery_all["date"] >= pd.Timestamp(start)].reset_index(drop=True),

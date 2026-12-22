@@ -162,6 +162,21 @@ class StrengthSet(DomainModel):
     is_warmup: bool = False
 
 
+GarminCode = Annotated[str, Field(pattern=r"^[A-Z0-9_]{1,80}$")]
+
+
+class StrengthExercise(DomainModel):
+    """One exercise of a gym session as Garmin sums it up (v3-8b)."""
+
+    category: GarminCode
+    exercise: GarminCode | None = None
+    sets: int = Field(ge=1, le=200)
+    reps: int = Field(ge=0, le=5_000)
+    max_kg: float | None = Field(default=None, gt=0, le=1_000)
+    volume_kg: float = Field(ge=0, le=1_000_000)
+    duration_s: float | None = Field(default=None, ge=0, le=86_400)
+
+
 class StrengthSession(DomainModel):
     id: int | None = None
     source: Source
@@ -170,6 +185,7 @@ class StrengthSession(DomainModel):
     activity_id: int | None = Field(default=None, gt=0)
     notes: LongText = None
     sets: tuple[StrengthSet, ...] = ()
+    exercises: tuple[StrengthExercise, ...] = ()  # Garmin's summary (v3-8b)
 
     @model_validator(mode="after")
     def _unique_set_index(self) -> Self:
@@ -275,3 +291,15 @@ class Lap(BaseModel):
     avg_hr: HeartRate | None = None
     max_hr: HeartRate | None = None
     intensity: str | None = None
+
+
+class TrackPoint(BaseModel):
+    """One record of a run (v3-8a): timer time (pauses left out), distance, heart rate and
+    altitude. Never a GPS position."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    t_s: float = Field(ge=0, le=86_400)
+    distance_m: float = Field(ge=0, le=300_000)
+    hr: HeartRate | None = None
+    altitude_m: float | None = Field(default=None, ge=-500, le=9_000)

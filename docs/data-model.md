@@ -31,6 +31,12 @@ Migration `0002_planned_workouts.sql` (Phase 2) adds `planned_workouts`. Migrati
 `id, source, source_id, sport (run|trail_run|treadmill|strength|bike|walk|other), start_utc, duration_s, distance_m, elevation_gain_m, avg_hr, max_hr, training_load, aerobic_te, anaerobic_te, name, created_utc, updated_utc`
 UNIQUE(source, source_id). Index on `start_utc`. Pace is derived (duration/distance), not stored. RPE lives in `feedback`.
 
+**strength_exercises** (implemented, migration 0013; v3-8b, Garmin's summary per exercise of a gym session)
+`session_id FK, position, PK (session_id, position), category, exercise (Garmin codes), sets, reps, max_kg, volume_kg, duration_s`; replaced with every upsert of the session.
+
+**activity_details** (implemented, migration 0012; v3-8a, one run in detail from its FIT file)
+`activity_id PK FK, status (ok|no_track|not_fit|error), detail_json (analytics.run_detail: distance_m, time_s, avg_hr, climb_m, splits, zones, drift, drift_reason, series of at most 160 points; never GPS; JSON null unless ok), fetched_utc`
+
 **activity_intervals** (implemented, migration 0011; v3-7, the reps read from the activity's FIT file)
 `activity_id PK FK, status (ok|no_structure|not_fit|error), reps_json (analytics.intervals: source workout|laps, structure, reps with n/distance_m/time_s/pace_s/avg_hr/max_hr, rest_s, fade_s, spread_s; JSON null unless ok), fetched_utc`
 One row per activity, also when there was nothing to read, so a file is downloaded at most once. Lap numbers only. Replaces the planned `activity_laps` table.
