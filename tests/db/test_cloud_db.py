@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from coach.db import connect, migrate
+from coach.db import copy as copy_tool
 from coach.db.connection import as_target, changed_marker, db_exists, describe, has_column
-from coach.db.copy import CopyError, read_export, read_sqlite, write
+from coach.db.copy import NOT_COPIED, ORDER, CopyError, Tables, read_export, read_sqlite, write
 from coach.db.migrate import discover
 from coach.db.pg import Row, is_url, translate_ddl, translate_sql
-from coach.db.repositories import AuditLogRepository, GoalRepository
+from coach.db.repositories import AuditLogRepository, GoalRepository, ProgramRepository
 from coach.domain.models import Goal, GoalKind
 
 URL = "postgresql://user:s3cret@ep-x.eu-central-1.aws.neon.tech/coach?sslmode=require"
@@ -67,6 +70,166 @@ def test_target_helpers(tmp_path: Path) -> None:
     assert changed_marker(db) > 0
 
 
+T = "2026-12-01T06:00:00Z"
+PUSH_ENDPOINT = "https://fcm.googleapis.com/fcm/send/synthetic-phone"
+# One synthetic row (or more) for every table the copy tool knows, except the seeded
+# `exercises`. Ids are not 1, so a renumbered row or a wrong id counter shows.
+ROWS: dict[str, dict[str, Any]] = {
+    "athlete_profile": {"id": 1, "updated_utc": T},
+    "goals": {"id": 5, "kind": "race", "description": "Half", "priority": 1, "created_utc": T},
+    "activities": {
+        "id": 7,
+        "source": "synthetic",
+        "source_id": "a7",
+        "sport": "run",
+        "start_utc": T,
+        "duration_s": 1800,
+        "created_utc": T,
+        "updated_utc": T,
+    },
+    "strength_sessions": {
+        "id": 9,
+        "activity_id": 7,
+        "source": "synthetic",
+        "source_id": "s9",
+        "date": "2026-12-01",
+        "created_utc": T,
+        "updated_utc": T,
+    },
+    "strength_sets": {"id": 11, "session_id": 9, "exercise_id": 1, "set_index": 1, "reps": 8},
+    "strength_exercises": {
+        "session_id": 9,
+        "position": 0,
+        "category": "ROW",
+        "sets": 3,
+        "reps": 24,
+        "max_kg": 55.0,
+        "volume_kg": 1320.0,
+    },
+    "activity_intervals": {
+        "activity_id": 7,
+        "status": "ok",
+        "reps_json": '{"reps": []}',
+        "fetched_utc": T,
+    },
+    "activity_details": {
+        "activity_id": 7,
+        "status": "ok",
+        "detail_json": '{"splits": []}',
+        "fetched_utc": T,
+    },
+    "daily_wellness": {"id": 13, "source": "synthetic", "date": "2026-12-01", "updated_utc": T},
+    "feedback": {"id": 15, "date": "2026-12-01", "source": "synthetic", "created_utc": T},
+    "planned_workouts": {
+        "id": 17,
+        "source": "synthetic",
+        "source_id": "p17",
+        "date": "2026-12-02",
+        "sport": "run",
+        "workout_type": "easy",
+        "detail": "8 km easy",
+        "created_utc": T,
+        "updated_utc": T,
+    },
+    "calendar_events": {
+        "id": 19,
+        "calendar_id": "c",
+        "event_id": "e",
+        "start_utc": T,
+        "end_utc": T,
+        "all_day": 0,
+        "busy": 1,
+        "is_training": 0,
+        "last_synced_utc": T,
+    },
+    "programs": {
+        "id": 21,
+        "source": "generated",
+        "note": "n",
+        "program_json": "{}",
+        "created_utc": T,
+    },
+    "plan_updates": {
+        "id": 23,
+        "key": "k",
+        "base_hash": "h",
+        "from_week": 2,
+        "status": "dismissed",
+        "summary_json": "{}",
+        "program_json": "null",
+        "created_utc": T,
+    },
+    "proposals": {
+        "id": 25,
+        "key": "k",
+        "rule": "ease_after_effort",
+        "day": "2026-12-02",
+        "status": "applied",
+        "title": "t",
+        "reason": "r",
+        "change_json": "{}",
+        "created_utc": T,
+    },
+    "injury_periods": {
+        "id": 27,
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-09",
+        "created_utc": T,
+        "updated_utc": T,
+    },
+    "coach_outputs": {
+        "id": 29,
+        "kind": "daily",
+        "ref": "2026-12-01",
+        "model": "rules",
+        "prompt_version": "1",
+        "output_json": "{}",
+        "created_utc": T,
+    },
+    "chat_messages": {
+        "id": 31,
+        "conversation_id": "c",
+        "role": "user",
+        "content": "x",
+        "created_utc": T,
+    },
+    "push_subscriptions": {
+        "id": 33,
+        "endpoint": PUSH_ENDPOINT,
+        "p256dh": "p",
+        "auth": "a",
+        "created_utc": T,
+    },
+    "sync_state": {"source": "garmin", "cursor": "2026-12-01"},
+    "audit_log": {"id": 35, "ts_utc": T, "actor": "user", "action": "test", "entity": "x"},
+}
+
+
+def _every_table(tmp_path: Path) -> Tables:
+    """A synthetic database with a row in every copied table, as the copy tool reads it."""
+    conn = connect(tmp_path / "every.sqlite")
+    migrate(conn)
+    with conn:
+        for table, row in ROWS.items():
+            cols, marks = ", ".join(row), ", ".join("?" for _ in row)
+            sql = f"INSERT INTO {table} ({cols}) VALUES ({marks})"  # noqa: S608 - fixed names
+            conn.execute(sql, list(row.values()))
+    tables = read_sqlite(conn)
+    conn.close()
+    return tables
+
+
+def _export(path: Path, tables: Tables) -> Path:
+    """The shape `coach.backup` writes in the cloud."""
+    body = {t: {"columns": c, "rows": rows} for t, (c, rows) in tables.items()}
+    body["schema_migrations"] = {
+        "columns": ["version", "name", "applied_utc"],
+        "rows": [[1, "0001_initial.sql", T]],
+    }
+    path.write_text(json.dumps({"format": 1, "tables": body}), encoding="utf-8")
+    return path
+
+
 def _filled(tmp_path: Path) -> Path:
     db = tmp_path / "src.sqlite"
     conn = connect(db)
@@ -96,19 +259,137 @@ def test_copy_from_a_backup_export(tmp_path: Path) -> None:
     src = connect(_filled(tmp_path), read_only=True)
     tables = read_sqlite(src)
     src.close()
-    export = tmp_path / "coach-export.json"
-    export.write_text(
-        json.dumps(
-            {"format": 1, "tables": {t: {"columns": c, "rows": r} for t, (c, r) in tables.items()}}
-        ),
-        encoding="utf-8",
-    )
+    export = _export(tmp_path / "coach-export.json", tables)
     target = connect(tmp_path / "restored.sqlite")
     assert write(target, read_export(export))["goals"] == 1
     target.close()
     export.write_text('{"format": 9}', encoding="utf-8")
     with pytest.raises(CopyError, match="unknown export format"):
         read_export(export)
+
+
+def test_copy_knows_every_table_the_migrations_create(conn: sqlite3.Connection) -> None:
+    """Fails when a migration adds a table: put it in copy.ORDER (parents first) and ROWS."""
+    created = {
+        r[0]
+        for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*'"
+        )
+    }
+    assert len(set(ORDER)) == len(ORDER) and not set(ORDER) & set(NOT_COPIED)
+    assert set(ORDER) | set(NOT_COPIED) == created
+    for i, table in enumerate(ORDER):
+        parents = {r["table"] for r in conn.execute(f"PRAGMA foreign_key_list({table})")}
+        assert parents <= set(ORDER[:i]), f"{table} must come after {parents}"
+
+
+def test_restore_keeps_a_row_of_every_table(tmp_path: Path) -> None:
+    tables = _every_table(tmp_path)
+    assert [t for t in ORDER if not tables[t][1]] == []  # nothing untested
+    target = connect(tmp_path / "restored.sqlite")
+    counts = write(target, read_export(_export(tmp_path / "coach-export.json", tables)))
+    assert read_sqlite(target) == tables
+    assert counts == {t: len(rows) for t, (_, rows) in tables.items()}
+    target.close()
+
+
+def test_restore_from_before_the_newer_tables(tmp_path: Path) -> None:
+    newer = {"programs", "plan_updates", "proposals", "injury_periods", "push_subscriptions"}
+    newer |= {"activity_intervals", "activity_details", "strength_exercises"}
+    old = {t: v for t, v in _every_table(tmp_path).items() if t not in newer}
+    target = connect(tmp_path / "from_export.sqlite")
+    counts = write(target, read_export(_export(tmp_path / "old.json", old)))
+    assert counts["activities"] == 1 and all(counts[t] == 0 for t in newer)
+    target.close()
+
+    # The same for an old SQLite file: only the migrations of that time have run.
+    folder = tmp_path / "migrations"
+    folder.mkdir()
+    for m in discover()[:5]:
+        (folder / m.name).write_text(m.sql, encoding="utf-8")
+    source = connect(tmp_path / "old.sqlite")
+    migrate(source, folder)
+    AuditLogRepository(source).record("user", "test", "x")
+    source.close()
+    new = tmp_path / "from_sqlite.sqlite"
+    assert copy_tool.main(["--from", str(tmp_path / "old.sqlite"), "--to", str(new)]) == 0
+
+
+def test_an_unknown_table_is_never_dropped_silently(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tables = _every_table(tmp_path)
+    tables["shoes"] = (["id"], [[1]])
+    export = _export(tmp_path / "newer.json", tables)
+    new = tmp_path / "restored.sqlite"
+    args = ["--from-export", str(export), "--to", str(new)]
+    assert copy_tool.main(args) == 1
+    out = capsys.readouterr().out
+    assert "does not know: shoes" in out and "--skip-unknown" in out
+    assert not new.exists()  # refused before the target was touched
+    assert copy_tool.main([*args, "--skip-unknown"]) == 0
+    out = capsys.readouterr().out
+    assert "NOT copied" in out and "shoes" in out and "push_subscriptions 1" in out
+
+    source = tmp_path / "every.sqlite"
+    conn = connect(source)
+    conn.execute("CREATE TABLE shoes (id INTEGER PRIMARY KEY)")
+    conn.close()
+    assert copy_tool.main(["--from", str(source), "--to", str(tmp_path / "x.sqlite")]) == 1
+    assert "shoes" in capsys.readouterr().out
+
+
+def test_column_names_from_a_file_never_reach_the_sql(tmp_path: Path) -> None:
+    tables = _every_table(tmp_path)
+    columns, rows = tables["goals"]
+    tables["goals"] = ([*columns[:-1], "x) VALUES (1); DROP TABLE goals; --"], rows)
+    target = connect(tmp_path / "restored.sqlite")
+    with pytest.raises(CopyError, match="goals: the source has columns"):
+        write(target, tables)
+    assert target.execute("SELECT COUNT(*) FROM activities").fetchone()[0] == 0
+    target.close()
+
+
+def test_a_target_with_only_a_plan_is_not_empty(tmp_path: Path) -> None:
+    target = connect(tmp_path / "used.sqlite")
+    migrate(target)
+    ProgramRepository(target).add("generated", "n", {})
+    with pytest.raises(CopyError, match="already has data in programs"):
+        write(target, _every_table(tmp_path))
+    target.close()
+
+
+def test_a_rejected_row_copies_nothing_and_is_not_quoted(tmp_path: Path) -> None:
+    tables = _every_table(tmp_path)
+    columns, rows = tables["push_subscriptions"]
+    tables["push_subscriptions"] = (columns, [*rows, [34, *rows[0][1:]]])  # same endpoint twice
+    target = connect(tmp_path / "restored.sqlite")
+    with pytest.raises(CopyError, match="push_subscriptions: the target rejected") as err:
+        write(target, tables)
+    assert PUSH_ENDPOINT not in str(err.value)
+    assert target.execute("SELECT COUNT(*) FROM activities").fetchone()[0] == 0
+    target.close()
+
+
+def test_postgres_id_counters_only_for_tables_with_an_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Postgres-only step, run on SQLite with stand-ins for its two functions."""
+    tables = _every_table(tmp_path)
+    target = connect(tmp_path / "restored.sqlite")
+    moved: dict[str, int] = {}
+
+    def setval(table: str, value: int, _called: int) -> None:
+        moved[table] = value
+
+    target.create_function("pg_get_serial_sequence", 2, lambda table, _column: table)
+    target.create_function("setval", 3, setval)
+    monkeypatch.setattr(copy_tool, "dialect", lambda _conn: "postgres")
+    write(target, tables)
+    target.close()
+    keyed_by_parent = {"strength_exercises", "activity_intervals", "activity_details"}
+    assert set(moved) == set(ORDER) - keyed_by_parent - {"sync_state"}
+    assert moved["programs"] == 22 and moved["proposals"] == 26  # past the copied ids
 
 
 def test_copy_cli_needs_a_postgres_url_from_the_environment(tmp_path: Path) -> None:
@@ -150,6 +431,22 @@ def test_postgres_schema_repositories_and_copy(pg_url: str, tmp_path: Path) -> N
     ro.close()
     counts = _export_postgres(pg_url, tmp_path / "export.json")
     assert counts["goals"] == 2 and counts["audit_log"] == 1
+
+
+@pytest.mark.postgres
+def test_postgres_restore_keeps_every_table(pg_url: str, tmp_path: Path) -> None:
+    from coach.backup import _export_postgres
+
+    tables = _every_table(tmp_path)
+    pg = connect(pg_url)
+    write(pg, tables)
+    assert ProgramRepository(pg).add("restore", "n", {}) == 22  # the counter moved
+    pg.close()
+    _export_postgres(pg_url, tmp_path / "export.json")
+    back = read_export(tmp_path / "export.json")
+    assert set(back) == set(ORDER)
+    assert len(back["programs"][1]) == 2
+    assert back["activity_details"] == tables["activity_details"]
 
 
 @pytest.mark.postgres

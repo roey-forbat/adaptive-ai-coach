@@ -11,6 +11,7 @@ Single SQLite file (default `data/coach.sqlite`, git-ignored). `PRAGMA foreign_k
 - **Untrusted text:** free-text columns from external sources (activity names, event titles) are stored as-is but flagged `untrusted` by convention: never rendered as HTML (`unsafe_allow_html` is banned) and wrapped when sent to the LLM.
 - **No raw payload storage by default.** Optional `raw_json` debug capture is off unless `COACH_STORE_RAW=true`.
 - Migrations: `src/coach/db/migrations/NNNN_description.sql`, tracked in `schema_migrations`.
+- A migration that adds a table must also add it to `ORDER` in `coach/db/copy.py` (parents before children), or a restore would lose it; a test compares the two.
 
 ## Implementation status
 Migration `0001_initial.sql` (Phase 1) creates: `athlete_profile`, `goals`, `activities`, `exercises` (seeded with 14 common lifts), `strength_sessions`, `strength_sets`, `daily_wellness`, `feedback`, `sync_state`, `audit_log`, `schema_migrations`. All tables are `STRICT` with `CHECK` constraints mirroring the Pydantic models (defence in depth). `audit_log` is append-only via triggers. The derived, calendar, and coaching tables below are added by later phases' migrations.

@@ -87,6 +87,23 @@ The values are copied from the local keyring and files by the user's own termina
 - **Cost guard:** max 1 instance, $1 budget alert, an Artifact Registry cleanup policy keeping 1 image.
 - Calendar writes keep their existing limits: read-only sync; writes only of the app's tagged events or after an explicit click.
 
+## Restoring a backup
+
+The nightly backup (`coach-YYYY-MM-DD_HHMM/coach-export.json` in the bucket) holds **every** table. Restore it into a **new, empty** database:
+
+- To check a backup, into a new local file: `python -m coach.db.copy --from-export coach-export.json --to restored.sqlite`.
+- For real, into a new Postgres database: the same with `--to-env` (`COACH_DATABASE_URL`) or `--to-keyring`.
+
+What to expect:
+
+- All tables come back with their original ids: training data, the plan versions and plan updates, "Coach suggests" proposals, injury periods, interval reps, run details, strength by exercise, and the phones' notification subscriptions. Only `schema_migrations` is left out, because the new database's own migrations fill it.
+- A target that already holds any data is refused, and a failed copy leaves no rows behind.
+- An older backup, from before some of the tables existed, restores normally.
+- A backup with a table this version of the code does not know is refused, naming the table. Use the code version that made the backup, or add `--skip-unknown` to restore the rest.
+- Credentials are not in a backup. `program.json` is a separate file in the same folder.
+
+Fixed on 2026-12-22: until then the copy tool silently skipped the tables added since migration 0006 (the backups themselves were complete).
+
 ## Phase 1: code (done, local)
 
 Postgres support behind the same API (`coach/db/pg.py`, `connection.py`; SQLite stays for local runs and tests). Secrets from the environment (`coach/secrets.py`). IAP login check (`coach/access.py`). Jobs (`coach/jobs.py`). Cloud backups as a JSON export (`coach/backup.py`). Copy tool (`python -m coach.db.copy`). `Dockerfile`, `.dockerignore`.

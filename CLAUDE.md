@@ -57,7 +57,7 @@ cd web && npm run dev | npm run build | npm run lint | npm test                #
 .venv/Scripts/python.exe -m coach.brief [--date D] [--publish] [--reminder]     # morning brief / 17:30 check-in event
 .venv/Scripts/python.exe -m coach.push_key --status                          # phone-notification key (user creates it)
 .venv/Scripts/python.exe -m coach.jobs nightly                                 # cloud jobs (also morning-brief, evening, weekly-review)
-.venv/Scripts/python.exe -m coach.db.copy --from data/coach.sqlite --to-env    # copy data into COACH_DATABASE_URL (refuses non-empty)
+.venv/Scripts/python.exe -m coach.db.copy --from data/coach.sqlite --to-env    # copy data into COACH_DATABASE_URL (refuses non-empty); --from-export coach-export.json restores a backup
 powershell -ExecutionPolicy Bypass -File scripts/install_tasks.ps1             # (re)register the 2 Windows tasks (user approved)
 powershell -ExecutionPolicy Bypass -File scripts/uninstall_tasks.ps1           # remove them
 ```
@@ -71,7 +71,7 @@ The dashboard reads `COACH_DB_PATH` (default `data/coach.sqlite`) and falls back
 - `src/coach/` layers, which depend downward only: `ui` → `services`/`jobs` → `coach` (LLM) / `proposals` → `engine` → `analytics` → `db` → `domain`. `analytics` and `engine` are pure (no I/O). `ui` never imports `db` or integrations.
 - **`domain/models.py` is the validation boundary**: frozen Pydantic models with `extra="forbid"`, UTC-normalized aware datetimes, range checks, and cleaning/truncation of untrusted text. Models carry an optional `id` that is set only when read from the DB.
 - **`db/`**: all SQL lives here. Repositories upsert on `(source, source_id)` (wellness: `(source, date)`) with `INSERT … ON CONFLICT … RETURNING id`; each write method commits its own transaction. Tables are `STRICT` with `CHECK` constraints that mirror the models.
-- **Migrations**: forward-only `src/coach/db/migrations/NNNN_description.sql`, applied atomically by `coach.db.migrate`. Never edit an applied migration; add a new one.
+- **Migrations**: forward-only `src/coach/db/migrations/NNNN_description.sql`, applied atomically by `coach.db.migrate`. Never edit an applied migration; add a new one. A new table also goes into `ORDER` in `db/copy.py` (the restore tool; a test checks).
 - Storage conventions: SI units; `*_utc` = ISO-8601 UTC ending in `Z` (use `coach.timeutil.to_db/from_db`); `date` = athlete-local date.
 - `source='synthetic'` marks fake data. The synthetic CLI refuses to seed a DB that contains real rows.
 - LLM model and all thresholds come from config/`athlete_profile.settings_json`, never hard-coded.
