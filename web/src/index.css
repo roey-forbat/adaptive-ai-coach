@@ -4,7 +4,7 @@
 @import '@fontsource/barlow/600.css';
 @import '@fontsource/barlow-condensed/600.css';
 
-/* "Pre-dawn" — every value comes from DESIGN.md (contrast-checked there). */
+/* "Pre-dawn" and "Horizon": every value comes from DESIGN.md (contrast-checked there). */
 @theme {
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
@@ -16,6 +16,8 @@
   --color-field-edge: #6b7794;
   --color-ink: #f1f5f9;
   --color-muted: #94a3b8;
+  --color-soft: #a9b6ce; /* secondary text on night (Horizon) */
+  --color-haze: #dbe2f0; /* secondary text on the sky */
   --color-sunrise: #f97316;
   --color-on-sunrise: #0b1020;
   --color-done: #34d399;

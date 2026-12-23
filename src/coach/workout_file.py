@@ -67,6 +67,7 @@ def _pace(text: str, program: Program) -> tuple[float, float] | Literal[False] |
         if rng is not None:
             return rng
         text = zone.pace
+    text = re.sub(r"\s*\([A-Za-z0-9]+\)$", "", text)  # "4:50-4:55 (10KP)": the zone's name
     m = _PACE.match(text.strip())
     if not m:
         return False

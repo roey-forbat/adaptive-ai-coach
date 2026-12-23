@@ -12,6 +12,7 @@ calendar from here, and the engine never gets a write path.
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -22,9 +23,10 @@ from coach.db import connect, migrate
 from coach.db.connection import DbTarget
 from coach.db.repositories import AuditLogRepository, ProposalRepository
 from coach.engine.proposals import Proposal, propose
-from coach.program import Program
+from coach.program import DaySession, Program
 from coach.services import calendar_write
 from coach.services.today import load_state
+from coach.session_face import hills
 from coach.week_plan import build_week_plan
 
 __all__ = ["ProposalError", "dismiss", "find", "mark_applied", "preview", "refresh"]
@@ -44,15 +46,24 @@ def find(db_path: DbTarget, tz: ZoneInfo, program: Program, today: date) -> list
     return propose(program, view, state.safety, data.feedback, data.activities, today)
 
 
-def _public(row: dict[str, Any]) -> dict[str, Any]:
+def _drawn(day: date, change: dict[str, Any], program: Program | None) -> dict[str, Any]:
+    """A proposal's session with its hills, for the small before/after drawing (Horizon)."""
+    # "13 km easy (capped from 15 km)": the words after the session are for the reader.
+    detail = re.sub(r"\s*\(.*$", "", change["detail"] or "")
+    s = DaySession(day, change["kind"], change["title"], detail, change["km"])
+    return {**change, "hills": hills(s, program) if program is not None else None}
+
+
+def _public(row: dict[str, Any], program: Program | None) -> dict[str, Any]:
+    day = date.fromisoformat(str(row["day"]))
     return {
         "id": int(row["id"]),
         "rule": row["rule"],
         "date": row["day"],
         "title": row["title"],
         "reason": row["reason"],
-        "current": row["change"]["current"],
-        "proposed": row["change"]["proposed"],
+        "current": _drawn(day, row["change"]["current"], program),
+        "proposed": _drawn(day, row["change"]["proposed"], program),
     }
 
 
@@ -68,7 +79,7 @@ def refresh(
         for p in found:
             repo.add_if_new(p.key, p.rule, p.day, p.title, p.reason, p.change())
         repo.expire_except({p.key for p in found}, today)
-        return [_public(r) for r in repo.pending()]
+        return [_public(r, program) for r in repo.pending()]
     finally:
         conn.close()
 

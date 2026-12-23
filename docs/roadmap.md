@@ -47,6 +47,15 @@ The goal is a phone-first app that looks good and a coach that *adapts* the plan
 | v2-5 | 🔒 Optional AI voice (weekly review in prose, chat), with a hard monthly cost cap. Only with explicit approval. | 💡 |
 | v2-6 | Multi-user product | 💡 |
 
+## v4: Horizon, a more striking app (direction chosen 2026-12-23)
+
+Three directions were designed on demo data; the user chose **Horizon** plus the coloured week strip of another one. Rules: [`DESIGN.md`](../DESIGN.md) → "Horizon". Each screen stops for review.
+
+| # | Phase | Status |
+|---|---|---|
+| v4-1 | **Today:** the workout as a skyline (`session_face.py` → `/api/today` `hero` → `Horizon.tsx`), the week strip (`week.days`), before/after drawing on coach suggestions, plain sections instead of cards. Also: Saturday shows a rest day once the long run was done on Friday, and "4:50-4:55 (10KP)" is now read, so those sessions get a watch file | ⏳ built and deployed 2026-12-23 (coach-00021, image `v4-1-app`); waiting for the user's check on the phone |
+| v4-2 | Plan, Progress, Coach and Run in the same language | 💡 next |
+
 ## v3: the coach makes the plan (plan agreed 2026-12-10)
 
 The goal: someone connects Garmin and Google Calendar, sets a goal, and the coach builds the

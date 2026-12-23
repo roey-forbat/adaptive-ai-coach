@@ -36,8 +36,9 @@ from coach.services.dashboard import (
     load_dashboard_data,
 )
 from coach.services.sync import GARMIN, GCAL, last_success
+from coach.session_face import done_face, face
 from coach.timeutil import to_db
-from coach.week_plan import build_week_plan, scheduled_session
+from coach.week_plan import DayPlan, WeekPlanView, build_week_plan, scheduled_session
 from coach.workout_analysis import analyze_workout, session_family, session_short
 
 ANALYSIS_DAYS = 3  # the Coach's take looks at the latest workout of the last 3 days
@@ -207,7 +208,33 @@ def _take(
         "next": _insight(a.next_step),
         "intervals": _intervals(data.intervals.get(int(latest["id"]))),
         "run_id": int(latest["id"]) if int(latest["id"]) in data.details else None,
+        "face": done_face(facts, data.intervals.get(int(latest["id"])), session)
+        if day == today
+        else None,
     }
+
+
+def _hero(
+    session: DaySession | None,
+    program: Program | None,
+    safety: SafetyAssessment,
+    take: dict[str, Any] | None,
+    trained: bool,
+) -> dict[str, Any]:
+    """Horizon: the top of the screen. After a workout, what was done; before, what is planned."""
+    if trained and take is not None and take["face"] is not None:
+        return dict(take["face"])
+    if session is None or program is None or session.kind == "none":
+        return {
+            "title": "No plan today",
+            **dict.fromkeys(
+                ("sub", "note", "cue", "hills", "planned_hills", "lifts", "reps"), None
+            ),
+            "eased": False,
+        }
+    return face(
+        session, program, ease=not safety.intensity_allowed, cue=pace_hint(program, session)
+    )
 
 
 def _intervals(iv: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -256,12 +283,39 @@ def _goal(
     }
 
 
-def _week(
-    data: DashboardData, program: Program | None, safety: SafetyAssessment, today: date
-) -> dict[str, Any] | None:
+def _week_days(days: list[DayPlan]) -> list[dict[str, Any]]:
+    """The week strip. The long run "Friday or Saturday" is one session, so it is drawn once:
+    where it was done, else today, else on the first of the two days."""
+    either = [d for d in days if d.session.flexible and d.status != "rest"]
+    chosen = next(
+        (d for d in either if d.status in ("done", "today")), either[0] if either else None
+    )
+    out = []
+    for d in days:
+        rest = d.session.flexible and d is not chosen
+        out.append(
+            {
+                "date": d.session.date.isoformat(),
+                "family": None if rest else session_family(d.session.kind),
+                "km": None if rest else d.session.km,
+                "status": "rest" if rest else d.status,
+            }
+        )
+    return out
+
+
+def _or_rest(s: DaySession | None, view: WeekPlanView | None) -> DaySession | None:
+    """A Friday/Saturday long run already done on the other day: today is the rest day."""
+    if s is None or not s.flexible or view is None:
+        return s
+    if any(d.session.date == s.date and d.status == "rest" for d in view.days):
+        return DaySession(s.date, "rest", "Rest day", "", None)
+    return s
+
+
+def _week(program: Program | None, view: WeekPlanView | None, today: date) -> dict[str, Any] | None:
     if program is None or (week := program.week_for(today)) is None:
         return None
-    view = build_week_plan(program, data.activities, safety, today, data.planned, data.injury)
     return {
         "number": week.week,
         "of": max(w.week for w in program.weeks),
@@ -269,6 +323,7 @@ def _week(
         "done_km": view.done_km if view is not None else None,
         "target_km": view.target_km if view is not None else None,
         "plan_pct": plan_progress_pct(program, today),
+        "days": _week_days(view.days) if view is not None else [],
     }
 
 
@@ -355,7 +410,13 @@ def build_today(
     todays = data.activities[data.activities["date"] == pd.Timestamp(today)]
     trained = not todays.empty
     done_families = {str(f) for f in todays["family"]}
+    week = (
+        build_week_plan(program, data.activities, safety, today, data.planned, data.injury)
+        if program
+        else None
+    )
     session = scheduled_session(program, data.planned, today, data.injury) if program else None
+    session = _or_rest(session, week)
 
     brief = None
     if program is not None and session is not None and not trained:
@@ -375,19 +436,22 @@ def build_today(
         if program
         else None
     )
+    tomorrow = _or_rest(tomorrow, week)
+    take = _take(data, view, program, safety, today)
     return {
         "date": today.isoformat(),
         "demo": "synthetic" in data.sources,
         "phase": "after" if trained else "before",
+        "hero": _hero(session, program, safety, take, trained),
         "session": _session(session, program, safety, done_families),
         "readiness": _readiness(safety),
         "brief": brief,
-        "take": _take(data, view, program, safety, today),
+        "take": take,
         "checkin": _checkin(data, today, trained),
         "tomorrow": _session(tomorrow, program, safety),
         "recovery": _recovery(context),
         "goal": _goal(data, goals, program, today),
-        "week": _week(data, program, safety, today),
+        "week": _week(program, week, today),
         "recent": _recent(data, tz, today),
         "sync": {
             "garmin": _iso(last_success(db_path, GARMIN)),

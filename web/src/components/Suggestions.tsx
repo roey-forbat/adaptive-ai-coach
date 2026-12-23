@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, CheckCircle2, Lightbulb } from 'lucide-react'
+import { CheckCircle2, Lightbulb } from 'lucide-react'
 import { applyCalendar, dismissProposal, loadProposals, previewProposal } from '../lib/api'
 import { dayLabel, km } from '../lib/format'
 import type { CalendarPreview, Proposal, ProposedSession } from '../lib/types'
-import { Card, Kicker } from './ui'
+import { compare, filled } from '../lib/horizon'
+import { Card } from './ui'
 import PreviewList from './PreviewList'
 
 /**
@@ -52,7 +53,33 @@ export default function Suggestions({ stamp, onApplied }: { stamp: unknown; onAp
 
 function label(s: ProposedSession): string {
   const dist = km(s.km)
-  return dist ? `${s.title} · ${dist}` : s.title
+  return dist ? `${s.title}, ${dist}` : s.title
+}
+
+/** The two sessions on one scale: dotted is the plan, solid is the suggestion. */
+function Compare({ p }: { p: Proposal }) {
+  const { current: a, proposed: b } = p
+  if (!a.hills?.length || !b.hills?.length) return null
+  const [planned, suggested] = compare({ hills: a.hills, km: a.km }, { hills: b.hills, km: b.km }, 326, 64)
+  return (
+    <svg
+      role="img"
+      aria-label="The planned session as a dotted line, the suggested one solid."
+      viewBox="0 0 326 66"
+      preserveAspectRatio="none"
+      className="mt-3 block h-[66px] w-full border-b-2 border-[#2b3658]"
+    >
+      <path d={filled(suggested, 64)} fill="var(--color-run)" />
+      <path
+        d={planned}
+        fill="none"
+        stroke="#dbe2f0"
+        strokeWidth="2"
+        strokeDasharray="3 6"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  )
 }
 
 function SuggestionCard({
@@ -102,26 +129,21 @@ function SuggestionCard({
   }
 
   return (
-    <Card className="border border-sunrise/40">
-      <div className="flex items-center gap-2">
-        <Lightbulb aria-hidden className="size-5 text-sunrise" />
-        <Kicker>Coach suggests · {dayLabel(p.date)}</Kicker>
-      </div>
-      <h2 className="mt-2 text-[1.125rem] font-semibold leading-snug">{p.title}</h2>
-      <p className="mt-1 text-muted">{p.reason}</p>
-
-      <div className="mt-3 rounded-[14px] bg-raised px-3 py-2.5">
-        <p>
-          <span className="label mr-2 inline-block w-20 text-muted">Planned</span>
-          <span className="text-muted line-through decoration-muted/60">{label(p.current)}</span>
-        </p>
-        <ArrowDown aria-hidden className="my-1 ml-1 size-4 text-muted" />
-        <p>
-          <span className="label mr-2 inline-block w-20 text-ink">Suggested</span>
-          <span className="font-semibold">{label(p.proposed)}</span>
-        </p>
-        {p.proposed.detail ? <p className="mt-1 text-muted">{p.proposed.detail}</p> : null}
-      </div>
+    <Card>
+      <p className="flex items-center gap-2 text-soft">
+        <Lightbulb aria-hidden className="size-5 shrink-0 text-sunrise" />
+        Coach suggests for {dayLabel(p.date)}
+      </p>
+      <h2 className="mt-2 text-[1.375rem] leading-tight font-semibold">{p.title}</h2>
+      <Compare p={p} />
+      <dl className="mt-3 grid grid-cols-[6rem_minmax(0,1fr)] gap-y-1">
+        <dt className="text-soft">Planned</dt>
+        <dd className="text-soft">{label(p.current)}</dd>
+        <dt>Suggested</dt>
+        <dd className="font-semibold">{label(p.proposed)}</dd>
+      </dl>
+      {p.proposed.detail ? <p className="mt-1 text-soft">{p.proposed.detail}</p> : null}
+      <p className="mt-3">{p.reason}</p>
 
       {error ? (
         <p role="alert" className="mt-3 text-caution">

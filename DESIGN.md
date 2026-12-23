@@ -9,6 +9,8 @@ colors:
   field-edge: "#6B7794"
   ink: "#F1F5F9"
   ink-muted: "#94A3B8"
+  ink-soft: "#A9B6CE"
+  ink-haze: "#DBE2F0"
   sunrise: "#F97316"
   on-sunrise: "#0B1020"
   done: "#34D399"
@@ -17,6 +19,13 @@ colors:
   run: "#3D9BE9"
   strength: "#D0649F"
 typography:
+  hero:
+    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
+    fontSize: "2.75rem to 5.75rem, sized to fit one line"
+    fontWeight: 600
+    lineHeight: 0.95
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum"
   display:
     fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
     fontSize: "3.5rem"
@@ -111,6 +120,33 @@ The app is calm by default. Most mornings are routine, so the screen is quiet, a
 - SVG line icons (Lucide), never emoji.
 - Status is always an icon plus a label, never color alone.
 
+## Horizon (Today, chosen by the user 2026-12-23)
+
+The top of Today is a flat, layered sky with a skyline in front of it, edge to edge, and **the skyline is the workout**. Today uses Horizon; Plan, Progress, Coach and Run still use the card layout below until each gets its own pass.
+
+**What the hills mean** (`src/coach/session_face.py` decides, `web/src/lib/horizon.ts` draws):
+
+| Session | Skyline |
+|---|---|
+| Intervals | one hill per rep, valleys for the recoveries |
+| Easy run | low rolling ground; strides are small bumps at the end |
+| Long run | low ground that climbs for a faster finish |
+| Gym | one flat-topped rock per exercise, one layer per set |
+| Rest | a flat horizon |
+| Eased by the safety rules | low ground; the planned session stays only as a dotted line |
+| A text that can't be read exactly | plain ground and the plan's full words |
+| After intervals | the recorded reps: the faster the rep, the taller its hill, its time below it |
+
+**What the sky means:** dawn (a run ahead), rose (gym), a low sun (rest), cloud (low recovery), full morning (trained). It never carries a meaning alone: the title, the line under it and the verdict say the same in words.
+
+**Rules**
+- **The Honest Skyline Rule.** Order, number and effort come from the plan or the recording. Widths are approximate, so there is never a scale or a distance on the skyline. If it can't be read, it isn't drawn.
+- **One bold thing.** The sky is the only illustration on the screen. Below it: plain headings on the night ground, no boxes. A card is only for something that asks for a decision (a coach suggestion, a plan update, the Garmin key).
+- **Today's words.** Sentence case, no all-caps labels, no "A · B · C" strings built in the app; short sentences.
+- **The week strip** uses the same language: a hill per run (by distance), a block per gym day; solid is done or today, faded is ahead, a dashed outline was missed (also said in words).
+- Text on the sky is Ink, or Haze (#DBE2F0) for the date line: at least 5:1 on every ring it can reach. Secondary text on night is Soft (#A9B6CE, 9.3:1).
+- The sky doesn't move. The phone's status bar takes the sky's top color while Today is open.
+
 ## Colors
 
 The palette is a dark indigo night with one warm sunrise accent. Status colors are reserved, and two fixed entity colors are used for charts.
@@ -139,7 +175,7 @@ The palette is a dark indigo night with one warm sunrise accent. Status colors a
 These two passed the dataviz validator on Surface: the lightness band, the chroma floor, colorblind (deutan) ΔE 11.8, and the normal-vision ΔE 23. They follow the entity, never its rank.
 
 ### Named Rules
-**The One Sunrise Rule.** At most one sunrise-orange element per screen, and it is the next thing to do. If two things look urgent, one of them isn't.
+**The One Sunrise Rule.** At most one sunrise-orange *control* per screen (the sky on Today is scenery, and the active tab icon doesn't count), and it is the next thing to do. If two things look urgent, one of them isn't.
 
 **The Earned Color Rule.** Green, amber and red appear only when the state is real. A normal day is mostly ink on night.
 

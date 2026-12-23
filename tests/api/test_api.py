@@ -81,11 +81,20 @@ def test_build_today_is_json_ready_and_follows_the_plan(db: Path, program_file: 
     assert out["week"]["number"] == 2 and out["week"]["of"] == 3
     assert out["goal"] is None  # no goals in this database
     assert set(out["checkin"]) == {"done", "trained", "values", "pain_areas"}
+    assert set(out["hero"]) == {
+        "title", "sub", "note", "cue", "hills", "planned_hills", "lifts", "reps", "eased"
+    }  # fmt: skip
+    days = out["week"]["days"]
+    assert len(days) == 7 and set(days[0]) == {"date", "family", "km", "status"}
+    assert [d["date"] for d in days] == sorted(d["date"] for d in days)
+    if out["phase"] == "before":
+        assert out["hero"]["title"] == "6 km easy"
 
 
 def test_build_today_without_a_program(db: Path) -> None:
     out = build_today(db, TZ, None, datetime.now(TZ).date())
     assert out["session"] is None and out["brief"] is None and out["week"] is None
+    assert out["hero"]["title"] and out["hero"]["lifts"] is None
 
 
 # --- who may call --------------------------------------------------------------------------

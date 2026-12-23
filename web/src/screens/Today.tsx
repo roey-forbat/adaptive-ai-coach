@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, BatteryLow, Bike, CloudOff, Dumbbell, Footprints, RefreshCw, Timer, Watch } from 'lucide-react'
+import { Activity, Bike, CloudOff, Download, Dumbbell, Footprints, RefreshCw, Watch } from 'lucide-react'
 import { goSignIn, loadToday, SignInExpired, syncNow, type Loaded } from '../lib/api'
-import { dayLabel, km, latest, num, syncAge } from '../lib/format'
-import type { Intervals, RecentWorkout, Session, Today } from '../lib/types'
-import { Card, Kicker, LevelPill, PointRow, Points, Stat, TagPill } from '../components/ui'
+import { dayLabel, km, latest, longDay, num, syncAge } from '../lib/format'
+import type { Hero, Intervals, RecentWorkout, Session, Today } from '../lib/types'
+import { Card, PointRow, Points, Section, Verdict } from '../components/ui'
 import CheckInSheet from '../components/CheckInSheet'
+import Horizon, { RepLabels, type SkyName } from '../components/Horizon'
 import GarminKeyNotice from '../components/GarminKeyNotice'
 import PlanUpdates from '../components/PlanUpdates'
 import Suggestions from '../components/Suggestions'
+import WeekHills from '../components/WeekHills'
 
 type State =
   | { kind: 'loading' }
@@ -101,44 +103,77 @@ export default function TodayScreen() {
     setSheet(false)
   }
 
+  const hero = t.hero ?? plainHero(t)
+  const checkIn = () => setSheet(true)
+
   return (
-    <div className="space-y-4 pt-2">
-      <Header t={t} offline={offline} syncing={syncing} onSync={() => void sync(true)} />
-      {syncNote ? (
-        <p role="status" className="text-caution">
-          {syncNote}
-        </p>
-      ) : null}
-      {t.demo ? (
-        <p className="rounded-[14px] border border-caution/40 px-3 py-2 text-caution">
-          Demo data: synthetic, not your real training.
-        </p>
-      ) : null}
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <Horizon
+          hero={hero}
+          sky={skyFor(t, hero)}
+          top={<Header t={t} offline={offline} syncing={syncing} onSync={() => void sync(true)} />}
+        />
+        {t.phase === 'after' ? <RepLabels hero={hero} /> : null}
+        {syncNote ? (
+          <p role="status" className="text-caution">
+            {syncNote}
+          </p>
+        ) : null}
+        {t.demo ? <p className="text-caution">Demo data: synthetic, not your real training.</p> : null}
+        {t.garmin_key ? <GarminKeyNotice n={t.garmin_key} /> : null}
+        {t.phase === 'before' ? (
+          <BeforeRun t={t} hero={hero} onCheckIn={checkIn} />
+        ) : (
+          <AfterRun t={t} hero={hero} onCheckIn={checkIn} />
+        )}
+      </div>
 
-      {t.garmin_key ? <GarminKeyNotice n={t.garmin_key} /> : null}
+      {t.week ? <WeekHills week={t.week} today={t.date} /> : null}
 
-      {t.phase === 'before' ? <BeforeRun t={t} /> : <AfterRun t={t} />}
+      <div className="space-y-4 empty:hidden">
+        <Suggestions stamp={t} onApplied={() => void refresh()} />
+        <PlanUpdates stamp={t} onChanged={() => void refresh()} />
+      </div>
 
-      <Suggestions stamp={t} onApplied={() => void refresh()} />
-      <PlanUpdates stamp={t} onChanged={() => void refresh()} />
-
-      <CheckInEntry t={t} primary={t.phase === 'after'} onOpen={() => setSheet(true)} />
-
-      {t.phase === 'before' && t.take ? <TakeCard take={t.take} compact /> : null}
+      {t.phase === 'before' && t.brief ? <Brief t={t} brief={t.brief} hero={hero} /> : null}
+      {t.phase === 'before' && t.take ? <LastWorkout take={t.take} /> : null}
       <Tomorrow s={t.tomorrow} today={t.date} />
       <Recovery t={t} />
       <Recent items={t.recent} />
       {t.goal ? (
-        <p className="px-1 text-muted">
-          <span className="font-display text-[1.75rem] text-ink num">{t.goal.days_to_go}</span> days to{' '}
-          {t.goal.name}
-          {t.goal.goal_time ? ` · goal ${t.goal.goal_time}` : ''}
+        <p className="text-soft">
+          <span className="font-display text-[1.75rem] text-ink num">{t.goal.days_to_go}</span> days to {t.goal.name}
+          {t.goal.goal_time ? `, goal ${t.goal.goal_time}` : ''}
         </p>
       ) : null}
 
       {sheet ? <CheckInSheet t={t} onClose={() => setSheet(false)} onSaved={onSaved} /> : null}
     </div>
   )
+}
+
+/** An offline copy saved before Horizon has no hero: show its session on plain ground. */
+function plainHero(t: Today): Hero {
+  const after = t.phase === 'after' && t.take
+  return {
+    title: after ? 'Done' : (t.session?.title ?? 'No plan today'),
+    sub: after ? after.headline : km(t.session?.km),
+    note: after ? null : (t.session?.detail ?? null),
+    cue: after ? null : (t.session?.hint ?? null),
+    hills: null,
+    planned_hills: null,
+    lifts: null,
+    reps: null,
+  }
+}
+
+function skyFor(t: Today, hero: Hero): SkyName {
+  if (t.phase === 'after') return 'day'
+  if (hero.planned_hills || t.readiness.level === 'red') return 'cloud'
+  if (t.session?.family === 'strength') return 'rose'
+  if (!t.session || t.session.kind === 'rest') return 'rest'
+  return 'dawn'
 }
 
 function Header({
@@ -153,20 +188,23 @@ function Header({
   onSync: () => void
 }) {
   const synced = syncAge(latest(t.sync.garmin, t.sync.calendar))
-  const week = t.week ? ` · Week ${t.week.number}/${t.week.of} · ${t.week.phase}` : ''
   const label = offline ? 'Offline' : syncing ? 'Syncing…' : synced ? `Synced ${synced}` : 'Not synced'
   return (
-    <header className="flex items-center justify-between gap-3">
-      <Kicker>
-        {dayLabel(t.date)}
-        {week}
-      </Kicker>
+    <header className="flex items-start justify-between gap-3">
+      <p className="leading-snug">
+        <span className="block font-semibold">{longDay(t.date)}</span>
+        {t.week ? (
+          <span className="block text-haze">
+            Week {t.week.number} of {t.week.of}, {t.week.phase.toLowerCase()}
+          </span>
+        ) : null}
+      </p>
       <button
         type="button"
         onClick={onSync}
         disabled={offline || syncing}
         aria-label={`Sync now. ${label}`}
-        className="-mr-2 flex h-12 shrink-0 items-center gap-1.5 rounded-full px-2 text-muted disabled:opacity-70"
+        className="-my-0.5 -mr-2 flex h-12 shrink-0 items-center gap-1.5 rounded-full px-2 text-haze"
       >
         {offline ? (
           <CloudOff aria-hidden className="size-5" />
@@ -180,173 +218,228 @@ function Header({
 }
 
 /** v3-7: the session as a workout file; the watch then shows each step and its pace. */
-function WatchFile({ day }: { day: string }) {
-  const [open, setOpen] = useState(false)
+function WatchSteps({ day, id }: { day: string; id: string }) {
   return (
-    <div className="mt-3">
-      <div className="flex items-center gap-3">
-        <a
-          href={`/api/workout/${day}.fit`}
-          download
-          className="flex h-12 items-center gap-2 rounded-[14px] bg-raised px-4 font-semibold"
-        >
-          <Watch aria-hidden className="size-5" />
-          Workout for your watch
-        </a>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="h-12 px-2 text-muted underline">
-          How?
-        </button>
-      </div>
-      {open ? (
-        <ol className="mt-2 list-decimal pl-5 text-muted">
-          <li>Download the file (on a computer).</li>
-          <li>Connect the watch by USB and open its GARMIN → NewFiles folder.</li>
-          <li>Copy the file there, then eject the watch.</li>
-          <li>On the watch: Training → Workouts.</li>
-        </ol>
-      ) : null}
+    <div id={id} className="rounded-[14px] bg-surface p-4">
+      <ol className="list-decimal space-y-1 pl-5 text-soft">
+        <li>On a computer, download the file.</li>
+        <li>Connect the watch by USB and open GARMIN, then NewFiles.</li>
+        <li>Copy the file there and eject the watch.</li>
+        <li>On the watch, open Training, then Workouts.</li>
+      </ol>
+      <a
+        href={`/api/workout/${day}.fit`}
+        download
+        className="mt-3 flex h-12 items-center justify-center gap-2 rounded-[14px] bg-raised font-semibold"
+      >
+        <Download aria-hidden className="size-5" />
+        Download the workout
+      </a>
     </div>
   )
 }
 
-function familyIcon(s: Session) {
-  return s.family === 'strength' ? Dumbbell : s.family === 'other' ? Bike : Footprints
+const QUIET = 'flex h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-raised px-3 font-semibold'
+
+function WatchButton({ open, onToggle, controls }: { open: boolean; onToggle: () => void; controls: string }) {
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={controls} className={QUIET}>
+      <Watch aria-hidden className="size-5" />
+      Watch file
+    </button>
+  )
 }
 
-/** 05:30: what, how fast, am I OK — the first thing on the screen (UX audit HIER-01). */
-function BeforeRun({ t }: { t: Today }) {
+function cueOnTop(t: Today, hero: Hero): boolean {
+  return !t.brief || hero.eased === true || !['quality', 'test', 'strength'].includes(t.session?.kind ?? '')
+}
+
+/** Said once, in the words of the rule: "If you're tired: ..." (src/coach/if_tired.py). */
+function hrvLine(t: Today): string | null {
+  const s = t.recovery.status
+  return s === 'within normal range' || s === 'above normal range' ? `HRV is ${s.replace('normal', 'your normal')}.` : null
+}
+
+/** 05:30: what, how fast, am I OK. The first thing on the screen (UX audit HIER-01). */
+function BeforeRun({ t, hero, onCheckIn }: { t: Today; hero: Hero; onCheckIn: () => void }) {
   const s = t.session
+  const [watch, setWatch] = useState(false)
+  const reasons = t.readiness.reasons.map((r) => r.text)
+  // Running by feel is the point of an easy day; other advice waits in "Before you go".
+  const cue = cueOnTop(t, hero) ? hero.cue : null
+  const why = reasons.length ? reasons : [hrvLine(t)].filter((x): x is string => !!x)
   return (
     <>
-      <Card>
-        <Kicker>Today</Kicker>
-        {s && s.kind !== 'rest' ? (
-          <>
-            <div className="mt-2 flex items-center gap-2">
-              {(() => {
-                const Icon = familyIcon(s)
-                return (
-                  <Icon
-                    aria-hidden
-                    className={`size-6 ${s.family === 'strength' ? 'text-strength' : s.family === 'other' ? 'text-ink' : 'text-run'}`}
-                  />
-                )
-              })()}
-              <h1 className="font-display text-[1.75rem] leading-tight">{s.title}</h1>
-            </div>
-            {s.km ? <p className="font-display text-[3.5rem] leading-none num">{km(s.km)}</p> : null}
-            {s.detail ? <p className="mt-2">{s.detail}</p> : null}
-            {s.hint ? (
-              <p className="mt-3 flex gap-2 text-muted">
-                <Timer aria-hidden className="mt-0.5 size-5 shrink-0" />
-                {s.hint}
-              </p>
-            ) : null}
-            {s.if_tired ? (
-              <p className="mt-2 flex gap-2 text-muted">
-                <BatteryLow aria-hidden className="mt-0.5 size-5 shrink-0" />
-                {s.if_tired}
-              </p>
-            ) : null}
-            {s.watch_file ? <WatchFile day={t.date} /> : null}
-          </>
-        ) : (
-          <h1 className="mt-2 font-display text-[1.75rem] leading-tight">
-            {s?.kind === 'rest' ? 'Rest day' : 'Nothing planned'}
-          </h1>
-        )}
-        <div className="mt-4">
-          <LevelPill level={t.readiness.level} label={t.readiness.label} />
+      {hero.note || cue ? (
+        <div className="space-y-1">
+          {hero.note ? <p>{hero.note}</p> : null}
+          {cue ? <p className="text-soft">{cue}</p> : null}
         </div>
-        <Points items={[...(s?.notes ?? []), ...t.readiness.reasons]} />
-      </Card>
-      {t.brief ? <BriefCard brief={t.brief} /> : null}
+      ) : null}
+      <div className="space-y-1">
+        <Verdict level={t.readiness.level}>{t.readiness.label}</Verdict>
+        {why.map((x) => (
+          <p key={x}>{x}</p>
+        ))}
+        {s?.if_tired ? <p className="pt-1 text-soft">{s.if_tired}</p> : null}
+      </div>
+      {hero.lifts ? <Lifts lifts={hero.lifts} /> : null}
+      <CheckedIn t={t} onOpen={onCheckIn} />
+      {s?.watch_file || !t.checkin.done ? (
+        <div className="grid auto-cols-fr grid-flow-col gap-3">
+          {s?.watch_file ? <WatchButton open={watch} onToggle={() => setWatch(!watch)} controls="watch-today" /> : null}
+          {!t.checkin.done ? (
+            <button type="button" onClick={onCheckIn} className={QUIET}>
+              Check in
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {watch ? <WatchSteps id="watch-today" day={t.date} /> : null}
     </>
   )
 }
 
-function BriefCard({ brief }: { brief: NonNullable<Today['brief']> }) {
-  // The card above already shows the session and its distance: don't say them twice.
-  const plan = brief.plan.filter((line) => line && !/^(Session|Distance|If you're tired|If it hurts)/.test(line))
+function Lifts({ lifts }: { lifts: NonNullable<Hero['lifts']> }) {
   return (
-    <Card>
-      <Kicker>Before you go</Kicker>
+    <ul className="divide-y divide-hairline">
+      {lifts.map((l) => (
+        <li key={l.name} className="flex items-baseline justify-between gap-4 py-2">
+          <span>
+            {l.name}
+            {l.focus ? <span className="block text-soft">{l.focus}</span> : null}
+          </span>
+          <span className="shrink-0 font-semibold num">{l.sets}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Brief({ t, brief, hero }: { t: Today; brief: NonNullable<Today['brief']>; hero: Hero }) {
+  // The top of the screen already says the session, its distance and the exercises.
+  const said = new Set((hero.lifts ?? []).map((l) => l.name))
+  // On an eased day the paces and rep targets don't apply: showing them would contradict the top.
+  const plan = (hero.eased ? [] : brief.plan).filter(
+    (line) =>
+      line &&
+      line !== t.session?.detail &&
+      !/^(Session|Distance|If you're tired|If it hurts)/.test(line) &&
+      !(said.size && (/^Workout /.test(line) || said.has(line.split(': ')[0] ?? ''))),
+  )
+  // The brief already tells how to run the reps; for the gym only the cue does.
+  if (hero.cue && t.session?.kind === 'strength') plan.unshift(hero.cue)
+  return (
+    <Section title="Before you go">
       {plan.length ? (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="space-y-1.5">
           {plan.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
         </ul>
       ) : null}
       {brief.readiness.length ? (
-        <ul className="mt-3 space-y-1 text-muted">
+        <ul className="mt-3 space-y-1 text-soft">
           {brief.readiness.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
         </ul>
       ) : null}
-      <Points items={brief.adjustments} />
-      {brief.focus ? (
+      <Points items={hero.eased ? brief.adjustments.filter((a) => !a.text.startsWith('Swap the quality')) : brief.adjustments} />
+      {brief.focus && !hero.eased ? (
         <ul className="mt-2">
           <PointRow tone={brief.focus.tone} text={brief.focus.text} />
         </ul>
       ) : null}
-    </Card>
+    </Section>
   )
 }
 
-/** After the workout: the Coach's take first, then the check-in. */
-function AfterRun({ t }: { t: Today }) {
+/** After the workout: how it went, then the one thing left to do, the check-in. */
+function AfterRun({ t, hero, onCheckIn }: { t: Today; hero: Hero; onCheckIn: () => void }) {
   const s = t.session
+  const take = t.take
+  // Don't repeat a number the title or the headline already says.
+  const stats = take ? take.stats.filter((x) => !`${hero.title} ${hero.sub} ${take.headline}`.includes(x.value)) : []
   return (
     <>
-      {t.take ? <TakeCard take={t.take} /> : null}
-      {s && s.done === false ? (
-        <Card>
-          <Kicker>Planned today</Kicker>
-          <p className="mt-2 font-semibold">{s.short}: not done yet.</p>
-          <p className="mt-1 text-muted">You trained, just not this session. The week plan shows what's left.</p>
-        </Card>
+      {take ? (
+        <div className="space-y-1">
+          <Verdict tone={take.tone}>{take.tag}</Verdict>
+          <p>{take.headline}</p>
+          {take.planned ? <p className="text-soft">Planned: {take.planned}</p> : null}
+        </div>
       ) : null}
+      {stats.length ? (
+        <dl className="grid grid-cols-3 gap-x-3 gap-y-4">
+          {stats.map((x) => (
+            <div key={x.label} className="flex flex-col-reverse justify-end">
+              <dt className="text-soft">
+                {x.label}
+                {x.sub ? <span className="block">{x.sub}</span> : null}
+              </dt>
+              <dd className="font-display text-[1.75rem] leading-tight num">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {t.checkin.done ? (
+        <CheckedIn t={t} onOpen={onCheckIn} />
+      ) : (
+        <button
+          type="button"
+          onClick={onCheckIn}
+          className="h-14 w-full rounded-[14px] bg-sunrise text-[1.125rem] font-semibold text-on-sunrise"
+        >
+          Check in, 10 seconds
+        </button>
+      )}
+      {s && s.done === false ? (
+        <p>
+          <span className="font-semibold">Still planned today: {s.title}</span>
+          {s.km ? `, ${km(s.km)}` : ''}. You trained, just not this session.
+        </p>
+      ) : null}
+      {take ? <TakeDetails take={take} /> : null}
     </>
   )
 }
 
-function TakeCard({ take, compact = false }: { take: NonNullable<Today['take']>; compact?: boolean }) {
-  const when = take.when === 'today' ? "Today's workout" : take.when === 'yesterday' ? "Yesterday's workout" : 'Last workout'
-  // Don't repeat a number the headline already says ("Gym · 47 min" + "Time 47 min").
-  const stats = take.stats.filter((s) => !take.headline.includes(s.value))
+type Take = NonNullable<Today['take']>
+
+function TakeDetails({ take, brief = false }: { take: Take; brief?: boolean }) {
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-2">
-        <Kicker>Coach's take · {when}</Kicker>
-        <TagPill tone={take.tone}>{take.tag}</TagPill>
-      </div>
-      <h2 className="mt-2 text-[1.125rem] font-semibold leading-snug">{take.headline}</h2>
-      {take.planned ? <p className="mt-1 text-muted">Planned: {take.planned}</p> : null}
-      {!compact && stats.length ? (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {stats.map((s) => (
-            <Stat key={s.label} value={s.value} label={s.label} sub={s.sub} />
-          ))}
-        </div>
-      ) : null}
-      <Points items={compact ? take.points.slice(0, 2) : take.points} />
-      {!compact && take.intervals ? <RepsTable iv={take.intervals} /> : null}
-      {take.run_id != null ? <RunLink id={take.run_id} label="See the run in detail" /> : null}
+    <div>
+      <Points items={brief ? take.points.slice(0, 2) : take.points} />
+      {!brief && take.intervals ? <RepsTable iv={take.intervals} /> : null}
       {take.next ? (
-        <p className="mt-3 border-l-2 border-hairline pl-3 text-muted">
-          <span className="label text-ink">Next</span> {take.next.text}
+        <p className="mt-3 text-soft">
+          <span className="font-semibold text-ink">Next:</span> {take.next.text}
         </p>
       ) : null}
-    </Card>
+      {take.run_id != null ? <RunLink id={take.run_id} label="See the run in detail" /> : null}
+    </div>
+  )
+}
+
+/** Before today's session: how the last one went, in short. */
+function LastWorkout({ take }: { take: Take }) {
+  return (
+    <Section title={take.when === 'yesterday' ? "Yesterday's workout" : 'Last workout'}>
+      <Verdict tone={take.tone} small>
+        {take.tag}
+      </Verdict>
+      <p className="mt-1">{take.headline}</p>
+      {take.planned ? <p className="text-soft">Planned: {take.planned}</p> : null}
+      <TakeDetails take={take} brief />
+    </Section>
   )
 }
 
 /** v3-8a: opens one run (splits, zones, heart-rate drift). A link, so Android's back works. */
 function RunLink({ id, label }: { id: number; label: string }) {
   return (
-    <a href={`#run-${id}`} className="mt-1 inline-flex min-h-12 items-center text-ink underline underline-offset-4">
+    <a href={`#run-${id}`} className="inline-flex min-h-12 items-center text-ink underline underline-offset-4">
       {label}
     </a>
   )
@@ -363,7 +456,7 @@ function RepsTable({ iv }: { iv: Intervals }) {
     <div className="mt-3">
       <p>{iv.summary}</p>
       <table className="mt-2 w-full text-left">
-        <thead className="label text-muted">
+        <thead className="text-soft">
           <tr>
             <th scope="col" className="font-normal">Rep</th>
             <th scope="col" className="font-normal">Distance</th>
@@ -384,48 +477,34 @@ function RepsTable({ iv }: { iv: Intervals }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-1 text-muted">
+      <p className="mt-1 text-soft">
         {iv.source === 'workout' ? 'From the workout steps on your watch' : 'From your lap button presses'}
-        {iv.rest_s ? ` · recoveries about ${mmss(iv.rest_s)}` : ''}
+        {iv.rest_s ? `, with recoveries of about ${mmss(iv.rest_s)}` : ''}
       </p>
     </div>
   )
 }
 
-function CheckInEntry({ t, primary, onOpen }: { t: Today; primary: boolean; onOpen: () => void }) {
+function CheckedIn({ t, onOpen }: { t: Today; onOpen: () => void }) {
   const v = t.checkin.values
-  if (t.checkin.done && v) {
-    const parts = [
-      v.rpe != null ? `effort ${v.rpe}/10` : null,
-      v.soreness != null ? `soreness ${v.soreness}/10` : null,
-      v.fatigue != null ? `tiredness ${v.fatigue}/10` : null,
-      v.pain_location ? `pain: ${v.pain_location}` : null,
-      v.ill ? 'feeling ill' : null,
-    ].filter(Boolean)
-    return (
-      <Card className="flex items-center justify-between gap-3">
-        <div>
-          <Kicker>Checked in</Kicker>
-          <p className="mt-1">{parts.length ? parts.join(' · ') : 'Saved.'}</p>
-        </div>
-        <button type="button" onClick={onOpen} className="h-12 shrink-0 rounded-[14px] bg-raised px-5 font-semibold">
-          Update
-        </button>
-      </Card>
-    )
-  }
-  return primary ? (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="h-14 w-full rounded-[14px] bg-sunrise text-[1.125rem] font-semibold text-on-sunrise"
-    >
-      Check in · 10 seconds
-    </button>
-  ) : (
-    <button type="button" onClick={onOpen} className="h-12 w-full rounded-[14px] bg-raised font-semibold">
-      How do you feel? Check in
-    </button>
+  if (!t.checkin.done || !v) return null
+  const parts = [
+    v.rpe != null ? `effort ${v.rpe}/10` : null,
+    v.soreness != null ? `soreness ${v.soreness}/10` : null,
+    v.fatigue != null ? `tiredness ${v.fatigue}/10` : null,
+    v.pain_location ? `pain: ${v.pain_location}` : null,
+    v.ill ? 'feeling ill' : null,
+  ].filter(Boolean)
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p>
+        <span className="block font-semibold">Checked in</span>
+        <span className="text-soft">{parts.length ? parts.join(', ') : 'Saved.'}</span>
+      </p>
+      <button type="button" onClick={onOpen} className="h-12 shrink-0 rounded-[14px] bg-raised px-5 font-semibold">
+        Update
+      </button>
+    </div>
   )
 }
 
@@ -435,53 +514,103 @@ function nextDay(iso: string): string {
   return d.toISOString().slice(0, 10)
 }
 
+const FAMILY = {
+  run: { icon: Footprints, cls: 'text-run', label: 'Run' },
+  strength: { icon: Dumbbell, cls: 'text-strength', label: 'Gym' },
+  other: { icon: Bike, cls: 'text-soft', label: 'Cross-training' },
+} as const
+
 function Tomorrow({ s, today }: { s: Session | null; today: string }) {
+  const [watch, setWatch] = useState(false)
   if (!s) return null
+  const f = s.family ? FAMILY[s.family] : null
+  const Icon = f?.icon
   return (
-    <Card>
-      <Kicker>Tomorrow</Kicker>
-      <p className="mt-2 text-[1.125rem] font-semibold">{s.short}</p>
-      {s.flexible ? <p className="text-muted">Long run on Friday or Saturday; rest on the other day.</p> : null}
-      {s.hint ? <p className="mt-1 text-muted">{s.hint}</p> : null}
-      {s.watch_file ? <WatchFile day={nextDay(today)} /> : null}
-    </Card>
+    <Section title="Tomorrow">
+      <p className="flex items-center gap-3 text-[1.125rem] font-semibold">
+        {Icon ? <Icon aria-hidden className={`size-6 shrink-0 ${f.cls}`} /> : null}
+        <span>
+          {s.title}
+          {s.km ? `, ${km(s.km)}` : ''}
+        </span>
+      </p>
+      {s.flexible ? <p className="text-soft">Long run on Friday or Saturday; rest on the other day.</p> : null}
+      {s.hint ? <p className="mt-1 text-soft">{s.hint}</p> : null}
+      {s.watch_file ? (
+        <div className="mt-3 space-y-3">
+          <WatchButton open={watch} onToggle={() => setWatch(!watch)} controls="watch-tomorrow" />
+          {watch ? <WatchSteps id="watch-tomorrow" day={nextDay(today)} /> : null}
+        </div>
+      ) : null}
+    </Section>
+  )
+}
+
+/** Where the 7-day HRV sits in the athlete's own range (the only one with a personal range). */
+function HrvRange({ value, range }: { value: number; range: [number, number] }) {
+  const [lo, hi] = range
+  const pad = Math.max(hi - lo, 4) * 0.6
+  const from = Math.min(lo - pad, value)
+  const at = (v: number) => (100 * (v - from)) / (Math.max(hi + pad, value) - from)
+  return (
+    <span className="block">
+      <span aria-hidden className="relative block h-3">
+        <span className="absolute inset-x-0 top-[5px] h-0.5 bg-[#2b3658]" />
+        <span
+          className="absolute top-0.5 h-2 rounded-full bg-[#4a5c92]"
+          style={{ left: `${at(lo)}%`, width: `${at(hi) - at(lo)}%` }}
+        />
+        <span className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-ink" style={{ left: `clamp(6px, ${at(value)}%, 100% - 6px)` }} />
+      </span>
+      <span className="text-soft num">
+        yours: {num(lo)} to {num(hi)}
+      </span>
+    </span>
   )
 }
 
 function Recovery({ t }: { t: Today }) {
   const r = t.recovery
-  const range = r.hrv_range_ms ? `range ${num(r.hrv_range_ms[0])}–${num(r.hrv_range_ms[1])}` : 'range pending'
+  const row = 'grid grid-cols-[7rem_4.5rem_minmax(0,1fr)] items-center py-1.5'
   return (
-    <Card>
-      <Kicker>Recovery</Kicker>
-      <p className="mt-2 text-[1.125rem] font-semibold">{r.title}</p>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <Stat value={num(r.hrv_7d_ms)} label="HRV ms" sub={range} />
-        <Stat
-          value={num(r.resting_hr_7d)}
-          label="Rest HR"
-          sub={r.resting_hr_baseline ? `base ${num(r.resting_hr_baseline)}` : null}
-        />
-        <Stat value={num(r.sleep_7d_h, 1)} label="Sleep h" sub="7-day avg" />
-      </div>
-    </Card>
+    <Section title="Recovery">
+      <p>{r.title}</p>
+      <dl className="mt-1">
+        <div className={row}>
+          <dt className="text-soft">HRV</dt>
+          <dd className="font-semibold num">{r.hrv_7d_ms != null ? `${num(r.hrv_7d_ms)} ms` : 'no data'}</dd>
+          <dd>
+            {r.hrv_7d_ms != null && r.hrv_range_ms ? (
+              <HrvRange value={r.hrv_7d_ms} range={r.hrv_range_ms} />
+            ) : (
+              <span className="text-soft">your range needs more nights</span>
+            )}
+          </dd>
+        </div>
+        <div className={row}>
+          <dt className="text-soft">Resting HR</dt>
+          <dd className="font-semibold num">{num(r.resting_hr_7d) ?? 'no data'}</dd>
+          <dd className="text-soft num">{r.resting_hr_baseline ? `usually ${num(r.resting_hr_baseline)}` : ''}</dd>
+        </div>
+        <div className={row}>
+          <dt className="text-soft">Sleep</dt>
+          <dd className="font-semibold num">{r.sleep_7d_h != null ? `${num(r.sleep_7d_h, 1)} h` : 'no data'}</dd>
+          <dd className="text-soft">a night</dd>
+        </div>
+      </dl>
+      <p className="mt-1 text-soft">Averages of the last 7 days.</p>
+    </Section>
   )
 }
-
-const FAMILY = {
-  run: { icon: Footprints, cls: 'text-run', label: 'Run' },
-  strength: { icon: Dumbbell, cls: 'text-strength', label: 'Gym' },
-} as const
 
 /** The last 7 days of workouts, newest first. */
 function Recent({ items }: { items: RecentWorkout[] }) {
   return (
-    <Card>
-      <Kicker>Last 7 days</Kicker>
+    <Section title="Last 7 days">
       {items.length ? (
-        <ul className="mt-2 divide-y divide-hairline">
+        <ul className="divide-y divide-hairline">
           {items.map((w) => {
-            const f = FAMILY[w.family as keyof typeof FAMILY] ?? { icon: Activity, cls: 'text-muted', label: 'Workout' }
+            const f = FAMILY[w.family as keyof typeof FAMILY] ?? { icon: Activity, cls: 'text-soft', label: 'Workout' }
             const Icon = f.icon
             const facts = [
               w.km != null ? `${w.km} km` : null,
@@ -490,17 +619,17 @@ function Recent({ items }: { items: RecentWorkout[] }) {
               w.avg_hr != null ? `HR ${w.avg_hr}` : null,
             ].filter(Boolean)
             return (
-              <li key={w.id} className="flex gap-3 py-3">
-                <Icon aria-label={f.label} className={`mt-0.5 size-6 shrink-0 ${f.cls}`} />
-                <div className="min-w-0">
-                  <p>
-                    <span className="label mr-2 text-muted">
-                      {dayLabel(w.date).split(' ').slice(0, 2).join(' ')}
-                      {w.time ? ` · ${w.time}` : ''}
+              <li key={w.id} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 py-3">
+                <Icon aria-label={f.label} className={`mt-0.5 size-6 ${f.cls}`} />
+                <div>
+                  <p className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 font-semibold">{w.name ?? f.label}</span>
+                    <span className="shrink-0 text-soft num">
+                      {dayLabel(w.date).slice(0, 3)}
+                      {w.time ? ` ${w.time}` : ''}
                     </span>
-                    <span className="font-semibold">{w.name ?? f.label}</span>
                   </p>
-                  <p className="text-muted num">{facts.join(' · ')}</p>
+                  <p className="text-soft num">{facts.join(', ')}</p>
                   {w.detail ? <RunLink id={w.id} label="Run in detail" /> : null}
                 </div>
               </li>
@@ -508,19 +637,19 @@ function Recent({ items }: { items: RecentWorkout[] }) {
           })}
         </ul>
       ) : (
-        <p className="mt-2 text-muted">No workouts recorded in the last 7 days.</p>
+        <p className="text-soft">No workouts recorded in the last 7 days.</p>
       )}
-    </Card>
+    </Section>
   )
 }
 
 function Skeleton() {
   return (
-    <div className="space-y-4 pt-2" aria-busy="true" aria-label="Loading today">
-      <div className="h-4 w-40 rounded bg-surface" />
-      <div className="h-56 rounded-[20px] bg-surface" />
+    <div className="space-y-4" aria-busy="true" aria-label="Loading today">
+      <div className="-mx-4 -mt-[max(1rem,env(safe-area-inset-top))] h-[25rem] bg-[#121838]" />
+      <div className="h-8 w-48 rounded-lg bg-surface" />
       <div className="h-14 rounded-[14px] bg-surface" />
-      <div className="h-32 rounded-[20px] bg-surface" />
+      <div className="h-20 rounded-[14px] bg-surface" />
     </div>
   )
 }

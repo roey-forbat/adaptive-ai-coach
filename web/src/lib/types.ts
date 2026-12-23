@@ -21,6 +21,30 @@ export type Session = {
   notes: Insight[]
 }
 
+// Horizon (src/coach/session_face.py): the session as a skyline. Widths are approximate.
+export type Hill = { effort: 'easy' | 'steady' | 'hard' | 'rest'; weight: number }
+export type Rep = { label: string; pace_s: number; weight: number }
+export type Lift = { name: string; sets: string; layers: number | null; focus: string | null }
+
+export type Hero = {
+  title: string
+  sub: string | null
+  note: string | null // the plan's own words, when the title doesn't say it all
+  cue: string | null
+  hills: Hill[] | null // null: the text couldn't be read exactly (plain ground)
+  planned_hills: Hill[] | null // set when low recovery turned a quality session easy
+  lifts: Lift[] | null
+  reps: Rep[] | null // after an interval session, from the recording
+  eased?: boolean // the safety rules turned today's quality session into an easy run
+}
+
+export type WeekDay = {
+  date: string
+  family: 'run' | 'strength' | 'other' | null
+  km: number | null
+  status: DayStatus
+}
+
 export type CheckInValues = {
   rpe: number | null
   soreness: number | null
@@ -34,6 +58,7 @@ export type Today = {
   demo: boolean
   phase: 'before' | 'after'
   garmin_key?: { state: 'soon' | 'expired'; title: string; text: string; url: string } | null
+  hero?: Hero // missing only in an offline copy saved by an older version
   session: Session | null
   readiness: { level: Level; label: string; intensity_allowed: boolean; reasons: Insight[] }
   brief: {
@@ -77,6 +102,7 @@ export type Today = {
     done_km: number | null
     target_km: number | null
     plan_pct: number | null
+    days?: WeekDay[]
   } | null
   sync: { garmin: string | null; calendar: string | null }
   recent: RecentWorkout[]
@@ -221,7 +247,13 @@ export type DaysPreview = {
 }
 
 // GET /api/proposals (src/coach/services/proposals.py: refresh)
-export type ProposedSession = { kind: string; title: string; km: number | null; detail: string | null }
+export type ProposedSession = {
+  kind: string
+  title: string
+  km: number | null
+  detail: string | null
+  hills?: Hill[] | null
+}
 
 export type Proposal = {
   id: number

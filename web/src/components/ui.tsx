@@ -23,6 +23,40 @@ export function Kicker({ children }: { children: ReactNode }) {
   return <p className="label text-muted">{children}</p>
 }
 
+/** A block of Today: a plain heading on the night ground, no box (DESIGN.md, "Horizon"). */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-[1.375rem] leading-tight font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+/** The answer to "am I OK" / "how did it go": an icon and words in the status color. */
+export function Verdict({
+  level,
+  tone,
+  small = false,
+  children,
+}: {
+  level?: Level
+  tone?: Tone
+  small?: boolean
+  children: ReactNode
+}) {
+  const v = level ? LEVEL[level] : TONE[tone ?? 'note']
+  const Icon = v.icon
+  // The color only (LEVEL also carries a border for the pill).
+  const ink = v.cls.split(' ')[0]!.replace('text-muted', 'text-ink')
+  return (
+    <p className={`flex items-center gap-2.5 font-semibold ${small ? 'text-[1.125rem]' : 'text-[1.5rem] leading-8'} ${ink}`}>
+      <Icon aria-hidden className={small ? 'size-5 shrink-0' : 'size-[1.625rem] shrink-0'} strokeWidth={2.2} />
+      {children}
+    </p>
+  )
+}
+
 export function Points({ items }: { items: Insight[] }) {
   if (!items.length) return null
   return (
