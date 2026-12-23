@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, BellOff, CheckCircle2 } from 'lucide-react'
 import { pushState, sendTest, turnOff, turnOn, type PushState } from '../lib/push'
-import { Card, Kicker } from './ui'
+import { Fold } from './ui'
 
 /**
  * Notifications on/off for this phone (v2-4). Android's permission prompt appears only after
@@ -37,16 +37,12 @@ export default function NotificationsCard() {
   }
 
   return (
-    <Card>
-      <div className="flex items-center gap-2">
-        {state.kind === 'on' ? (
-          <Bell aria-hidden className="size-5 text-sunrise" />
-        ) : (
-          <BellOff aria-hidden className="size-5 text-muted" />
-        )}
-        <Kicker>Notifications</Kicker>
-      </div>
-      <p className="mt-2 text-muted">
+    <Fold
+      icon={state.kind === 'on' ? Bell : BellOff}
+      title="Notifications"
+      sub={state.kind === 'on' ? 'On for this phone' : state.kind === 'blocked' ? 'Blocked in Android settings' : 'Off'}
+    >
+      <p className="text-soft">
         The 05:30 brief on training days and a 17:30 check-in reminder (skipped once you've checked in). The lock
         screen shows the session's name only.
       </p>
@@ -58,7 +54,7 @@ export default function NotificationsCard() {
         </p>
       ) : null}
       {state.kind === 'unavailable' ? (
-        <p className="mt-3 text-muted">Notifications aren't set up on the server yet.</p>
+        <p className="mt-3 text-soft">Notifications aren't set up on the server yet.</p>
       ) : null}
       {state.kind === 'blocked' ? (
         <p className="mt-3 text-caution">
@@ -72,7 +68,7 @@ export default function NotificationsCard() {
           type="button"
           onClick={() => void act('on')}
           disabled={busy !== null}
-          className="mt-4 h-12 w-full rounded-[14px] bg-raised font-semibold disabled:text-muted"
+          className="mt-4 h-12 w-full rounded-[14px] bg-raised font-semibold disabled:text-soft"
         >
           {busy === 'on' ? 'Turning on…' : 'Turn on notifications'}
         </button>
@@ -89,7 +85,7 @@ export default function NotificationsCard() {
               type="button"
               onClick={() => void act('test')}
               disabled={busy !== null}
-              className="h-12 rounded-[14px] bg-raised font-semibold disabled:text-muted"
+              className="h-12 rounded-[14px] bg-raised font-semibold disabled:text-soft"
             >
               {busy === 'test' ? 'Sending…' : 'Send a test'}
             </button>
@@ -97,7 +93,7 @@ export default function NotificationsCard() {
               type="button"
               onClick={() => void act('off')}
               disabled={busy !== null}
-              className="h-12 rounded-[14px] px-4 font-semibold text-muted"
+              className="h-12 rounded-[14px] px-4 font-semibold text-soft"
             >
               {busy === 'off' ? 'Turning off…' : 'Turn off'}
             </button>
@@ -110,6 +106,6 @@ export default function NotificationsCard() {
           {note.text}
         </p>
       ) : null}
-    </Card>
+    </Fold>
   )
 }

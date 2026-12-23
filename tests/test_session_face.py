@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from coach.program import DaySession, Program
-from coach.services.today import _or_rest, _week_days
+from coach.services.today import _or_rest, week_strip
 from coach.session_face import EASY_CUE, done_face, face, hills, target_text
 from coach.week_plan import DayPlan, WeekPlanView
 from tests.test_program import PROGRAM
@@ -160,7 +160,7 @@ def _long(day: int, status: str) -> DayPlan:
 def test_the_friday_or_saturday_long_run_is_drawn_once(
     friday: str, saturday: str, drawn: int
 ) -> None:
-    out = _week_days([_long(20, friday), _long(21, saturday)])
+    out = week_strip([_long(20, friday), _long(21, saturday)])
     assert [d["family"] for d in out] == (["run", None] if drawn == 0 else [None, "run"])
 
 

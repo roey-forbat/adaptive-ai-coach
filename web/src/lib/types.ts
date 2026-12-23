@@ -373,6 +373,7 @@ export type CoachData = {
   posted: string | null
   summary: string
   chat_url: string | null // added by the API from COACH_CHAT_URL (not by build_coach)
+  days?: WeekDay[] // v4-2: this week, drawn as hills at the top (today.week_strip)
   changes?: ChangeEffect[] // v3-7: services/changes.py build_changes
 }
 

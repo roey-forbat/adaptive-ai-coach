@@ -50,10 +50,9 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "Barlow, system-ui, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "0.08em"
+    fontSize: "0.9375rem"
+    fontWeight: 500
+    lineHeight: 1.3
 rounded:
   sm: "8px"
   md: "14px"
@@ -120,11 +119,21 @@ The app is calm by default. Most mornings are routine, so the screen is quiet, a
 - SVG line icons (Lucide), never emoji.
 - Status is always an icon plus a label, never color alone.
 
-## Horizon (Today, chosen by the user 2026-12-23)
+## Horizon (every screen, chosen by the user 2026-12-23)
 
-The top of Today is a flat, layered sky with a skyline in front of it, edge to edge, and **the skyline is the workout**. Today uses Horizon; Plan, Progress, Coach and Run still use the card layout below until each gets its own pass.
+The top of every screen is a flat, layered sky with a skyline in front of it, edge to edge. **The skyline is always real**: on Today it is the workout, and each other screen has its own.
 
-**What the hills mean** (`src/coach/session_face.py` decides, `web/src/lib/horizon.ts` draws):
+| Screen | Skyline | Sky |
+|---|---|---|
+| Today | the session (table below) | the state of the day (below) |
+| Plan | the weeks as one mountain range, by planned km (it dips on down weeks); the sun stands over the current week | dawn |
+| Progress | the last 12 months of training, by minutes a week; weeks without data are flat | blue hour |
+| Coach | this week: solid hills are done, the dotted line is the plan | morning (on track), dawn (getting there), cloud (something to look at) |
+| One run | the real ground, from the watch's altitude, at least 40 m from bottom to top so a flat run stays flat | morning |
+
+`Scene` in `web/src/components/Horizon.tsx` is the shared frame and `web/src/components/Scenes.tsx` has the four other screens.
+
+**What the hills mean on Today** (`src/coach/session_face.py` decides, `web/src/lib/horizon.ts` draws):
 
 | Session | Skyline |
 |---|---|
@@ -141,11 +150,11 @@ The top of Today is a flat, layered sky with a skyline in front of it, edge to e
 
 **Rules**
 - **The Honest Skyline Rule.** Order, number and effort come from the plan or the recording. Widths are approximate, so there is never a scale or a distance on the skyline. If it can't be read, it isn't drawn.
-- **One bold thing.** The sky is the only illustration on the screen. Below it: plain headings on the night ground, no boxes. A card is only for something that asks for a decision (a coach suggestion, a plan update, the Garmin key).
-- **Today's words.** Sentence case, no all-caps labels, no "A · B · C" strings built in the app; short sentences.
+- **One bold thing.** The sky is the only illustration on the screen. Below it: plain headings on the night ground, no boxes (`Section`); tools and long texts open in place (`Fold`); charts sit straight on the night ground. A card is only for something that asks for a decision (a coach suggestion, a plan update, the Garmin key) or for the New plan form.
+- **The words.** Sentence case, no all-caps labels, no "A · B · C" strings built in the app; short sentences.
 - **The week strip** uses the same language: a hill per run (by distance), a block per gym day; solid is done or today, faded is ahead, a dashed outline was missed (also said in words).
 - Text on the sky is Ink, or Haze (#DBE2F0) for the date line: at least 5:1 on every ring it can reach. Secondary text on night is Soft (#A9B6CE, 9.3:1).
-- The sky doesn't move. The phone's status bar takes the sky's top color while Today is open.
+- The sky doesn't move. The phone's status bar takes the sky's top color while the screen is open.
 
 ## Colors
 
@@ -191,18 +200,18 @@ These two passed the dataviz validator on Surface: the lightness band, the chrom
 - **Headline** (600, 1.75rem, line-height 1.1): the session name ("Intervals"), screen titles.
 - **Title** (600, 1.125rem): card titles, button labels.
 - **Body** (400, 1rem, line-height 1.5, at most 60ch): explanations, the Coach's take, the workout description.
-- **Label** (600, 0.8125rem, +0.08em, uppercase): small headers ("TODAY · TUE 2 DEC"), units, chips.
+- **Label** (500, 0.9375rem, sentence case): table headers, units, chips. Day names under a skyline are 0.8125rem.
 
 ### Named Rules
 **The Number Leads Rule.** When a block exists to show a number, the number is the biggest thing in it, set in the condensed display face with tabular figures. The words explain it underneath.
 
-**The 16px Floor Rule.** Nothing the athlete has to read is smaller than 16px. Labels are the only 13px text, and they are never the only carrier of meaning.
+**The 16px Floor Rule.** Nothing the athlete has to read is smaller than 16px. Labels and day names are the only smaller text, and they are never the only carrier of meaning.
 
 ## Layout
 
 The layout is mobile-first, designed at 360–412px (Android) and tested down to 360px. There is a single column with a 16px side gutter. The bottom navigation bar holds four destinations: **Today · Plan · Progress · Coach**. Primary actions sit in the bottom half, within thumb reach, above the bar.
 
-On a wider screen (≥1024px) the bottom bar becomes a left rail. Today stays one column (max 640px). Progress gets a two-column chart grid.
+On a wider screen the bottom bar stays. Every screen stays one column (max 640px).
 
 Spacing follows a 4px base: 4 / 8 / 16 / 24 / 40. There is 24px between blocks on a screen and 16px inside a card. The safe areas are respected (`env(safe-area-inset-*)`, `100dvh`).
 

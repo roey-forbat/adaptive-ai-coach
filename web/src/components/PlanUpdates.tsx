@@ -16,7 +16,7 @@ import type {
   PlanUpdates as Loaded,
   PlanWeekChange,
 } from '../lib/types'
-import { Card, Kicker } from './ui'
+import { Card } from './ui'
 import PreviewList from './PreviewList'
 
 /**
@@ -107,7 +107,7 @@ function headline(u: PlanUpdate): string {
 function weekKm(c: PlanWeekChange): string {
   const before = km(c.before_km)
   const after = km(c.after_km)
-  return before && after && before !== after ? `${before} → ${after}` : (after ?? '')
+  return before && after && before !== after ? `${before.replace(' km', '')} → ${after}` : (after ?? '')
 }
 
 function UpdateCard({
@@ -141,12 +141,12 @@ function UpdateCard({
   }
 
   return (
-    <Card className="border border-sunrise/40">
+    <Card>
       <div className="flex items-center gap-2">
         <Route aria-hidden className="size-5 text-sunrise" />
-        <Kicker>Coach suggests · plan update</Kicker>
+        <p className="text-soft">Coach suggests a plan update</p>
       </div>
-      <h2 className="mt-2 text-[1.125rem] font-semibold leading-snug">{headline(u)}</h2>
+      <h2 className="mt-1 text-[1.375rem] leading-tight font-semibold">{headline(u)}</h2>
       <ul className="mt-1 space-y-1 text-muted">
         {u.reasons.map((r, i) => (
           <li key={i}>{r}</li>
@@ -170,18 +170,19 @@ function UpdateCard({
       ) : null}
 
       {u.changes.length ? (
-        <>
-          <p className="label mt-4 text-muted">
+        <details className="group/weeks mt-3">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold">
             {u.changes.length} week{u.changes.length === 1 ? '' : 's'} change, from week {u.from_week}
-          </p>
-          <ul className="mt-2 max-h-[45dvh] space-y-1 overflow-y-auto">
+            <ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition group-open/weeks:rotate-180" />
+          </summary>
+          <ul className="mt-1 space-y-1">
             {u.changes.map((c) => (
               <li key={c.week}>
                 <details className="group rounded-[14px] bg-raised px-3 py-2">
-                  <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2">
                     <span className="label w-16 shrink-0">Week {c.week}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="text-muted">{dayLabel(c.start)} · </span>
+                      <span className="text-muted">{dayLabel(c.start)}: </span>
                       <span className="num">{weekKm(c)}</span>
                     </span>
                     <ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition group-open:rotate-180" />
@@ -200,7 +201,7 @@ function UpdateCard({
               </li>
             ))}
           </ul>
-        </>
+        </details>
       ) : null}
 
       {u.goal ? <p className="mt-3 text-muted">Goal check: {u.goal.text}</p> : null}

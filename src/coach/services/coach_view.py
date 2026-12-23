@@ -14,7 +14,8 @@ from coach.db.connection import DbTarget
 from coach.program import Program
 from coach.services import weekly_review as weekly_review_service
 from coach.services.changes import build_changes
-from coach.services.today import State, load_state
+from coach.services.today import State, load_state, week_strip
+from coach.week_plan import build_week_plan
 from coach.weekly_review import WeeklyReview, build_weekly_review, session_text
 
 
@@ -82,9 +83,15 @@ def build_coach(
         "posted": None,
         "summary": summary_for_chat(context),
         "changes": build_changes(db_path, tz, state.data, today),
+        "days": [],
     }
     if program is None:
         return out
+    # The week as hills at the top of the Coach screen (the same strip as Today's).
+    view = build_week_plan(
+        program, state.data.activities, state.safety, today, state.data.planned, state.data.injury
+    )
+    out["days"] = week_strip(view.days) if view is not None else []
     this_saturday = _saturday_on_or_after(today)
     last_saturday = this_saturday - timedelta(days=7)
     out["this_week"] = _review(_build(program, state, this_saturday, min(today, this_saturday)))

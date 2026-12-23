@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { columnPath, dayNumber, extent, linear, linePath, nearestIndex, niceTicks, shortDate, widen } from '../lib/chart'
 
-const SURFACE = 'var(--color-surface)'
+const SURFACE = 'var(--color-night)' // charts sit on the night ground (DESIGN.md, "Horizon")
 const GRID = 'rgb(255 255 255 / 0.08)'
 const TEXT = 'var(--color-muted)'
 const H = 190
@@ -125,10 +125,10 @@ function Frame({
 
   const r = active != null ? readout(active) : null
   return (
-    <figure className="rounded-[20px] bg-surface p-5" aria-labelledby={labelId}>
+    <figure aria-labelledby={labelId}>
       <figcaption id={labelId}>
-        <span className="font-semibold">{title}</span>
-        {subtitle ? <span className="block text-muted">{subtitle}</span> : null}
+        <span className="text-[1.125rem] font-semibold">{title}</span>
+        {subtitle ? <span className="block text-soft">{subtitle}</span> : null}
       </figcaption>
       <Legend items={legend} />
       <div
@@ -151,7 +151,7 @@ function Frame({
           : <div style={{ height: H }} />}
         {r ? (
           <div
-            className="pointer-events-none absolute top-0 z-10 min-w-36 rounded-[14px] border border-hairline bg-night px-3 py-2"
+            className="pointer-events-none absolute top-0 z-10 min-w-36 rounded-[14px] border border-hairline bg-raised px-3 py-2"
             style={{ left: Math.max(0, Math.min(tipX - 72, width - 160)) }}
           >
             <p className="text-muted">{r.title}</p>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { dayLabel } from '../lib/format'
 import type { ExerciseTrend } from '../lib/types'
 import { LineChart } from './charts'
-import { Card, Field, INPUT, Kicker, Points, Stat } from './ui'
+import { Field, INPUT, Points, Section, Stat } from './ui'
 
 const kg = (v: number) => `${Number(v.toFixed(1))} kg`
 
@@ -12,12 +12,11 @@ export default function ExerciseProgress({ items }: { items: ExerciseTrend[] }) 
   const e = items.find((x) => x.name === picked) ?? items[0]
   if (!e) return null
   const last = e.points[e.points.length - 1]!
-  const reps = last.reps != null ? `${last.sets} sets · ${last.reps} reps` : `${last.sets} timed sets`
+  const reps = last.reps != null ? `${last.sets} sets, ${last.reps} reps` : `${last.sets} timed sets`
   return (
     <>
-      <Card>
-        <Kicker>Strength by exercise</Kicker>
-        <div className="mt-3">
+      <Section title="Strength by exercise">
+        <div>
           <Field label="Exercise">
             <select className={INPUT} value={e.name} onChange={(ev) => setPicked(ev.target.value)}>
               {items.map((x) => (
@@ -28,8 +27,8 @@ export default function ExerciseProgress({ items }: { items: ExerciseTrend[] }) 
             </select>
           </Field>
         </div>
-        <p className="mt-4 text-muted">
-          Last time: {dayLabel(last.date)} · {reps}
+        <p className="mt-4 text-soft">
+          Last time: {dayLabel(last.date)}, {reps}
         </p>
         {e.weighted ? (
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -51,8 +50,8 @@ export default function ExerciseProgress({ items }: { items: ExerciseTrend[] }) 
             ]}
           />
         ) : null}
-        {e.points.length < 2 ? <p className="mt-3 text-muted">One session in this range so far: no trend yet.</p> : null}
-      </Card>
+        {e.points.length < 2 ? <p className="mt-3 text-soft">One session in this range so far: no trend yet.</p> : null}
+      </Section>
       {e.points.length > 1 ? (
         e.weighted ? (
           <LineChart
@@ -82,7 +81,7 @@ export default function ExerciseProgress({ items }: { items: ExerciseTrend[] }) 
           />
         ) : null
       ) : null}
-      <p className="px-1 text-muted">
+      <p className="text-soft">
         From Garmin's summary of each session. An exercise with no reps counts as skipped, so add missing reps in Garmin.
       </p>
     </>

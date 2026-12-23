@@ -8,9 +8,9 @@ It runs on **Google Cloud** for free. It works from my phone with the PC switche
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/app-today.png" alt="Today: the Coach's take on today's workout and a Coach suggests card that shortens the long run"><br><sub><b>Today</b>: the Coach's take on today's workout, and a suggested plan change</sub></td>
-    <td width="33%"><img src="docs/screenshots/app-plan.png" alt="Plan: this week's sessions with done, missed and upcoming status and kilometres against the plan"><br><sub><b>Plan</b>: this week, day by day, against what was actually done</sub></td>
-    <td width="33%"><img src="docs/screenshots/app-coach.png" alt="Coach: this week so far, sessions, running, long run, gym and sleep, plus things to watch"><br><sub><b>Coach</b>: the week so far and what to watch</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-today.png" alt="Today: a sunrise over the day's run, 5.7 km, and the coach's note that it was shorter than planned"><br><sub><b>Today</b>: the day's workout as a skyline, and the coach's take on it</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-plan.png" alt="Plan: the plan's weeks as a mountain range with the sun over this week, then the week day by day"><br><sub><b>Plan</b>: every week of the plan, and this one day by day</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-coach.png" alt="Coach: the week as hills, solid for done and dotted for planned, then the week's numbers"><br><sub><b>Coach</b>: the week, done (solid) against planned (dotted)</sub></td>
   </tr>
 </table>
 
@@ -34,11 +34,13 @@ It runs on **Google Cloud** for free. It works from my phone with the PC switche
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/app-progress.png" alt="Progress: race prediction for the demo half marathon and paces from current fitness"><br><sub><b>Race prediction</b> and paces from current fitness</sub></td>
+    <td width="33%"><img src="docs/screenshots/app-progress.png" alt="Progress: a predicted half-marathon time above the last 12 months of training drawn as mountains"><br><sub><b>Race prediction</b>, above the last 12 months of training</sub></td>
     <td width="33%"><img src="docs/screenshots/app-progress-charts.png" alt="Weekly running distance, pace trend with a 28-day median, and weekly training time split into running and gym"><br><sub><b>Training</b>: weekly distance, pace trend, running and gym time</sub></td>
     <td width="33%"><img src="docs/screenshots/app-progress-recovery.png" alt="HRV against your normal range and resting heart rate against your baseline"><br><sub><b>Recovery</b>: HRV and resting HR against your own baseline</sub></td>
   </tr>
 </table>
+
+Each screen opens with a sky and a skyline drawn from its own data ("Horizon", see [DESIGN.md](DESIGN.md)); one run shows the [real ground it was run on](docs/screenshots/app-run.png).
 
 The first version was a Streamlit dashboard. It still runs locally; its screenshots are in [docs/screenshots/v1-streamlit](docs/screenshots/v1-streamlit).
 
@@ -86,7 +88,7 @@ Python 3.12+ · Starlette / uvicorn · React · TypeScript · Vite · Tailwind �
 
 ## Testing
 
-About **540 Python tests** (plus the app's Vitest suite) run on **synthetic data only**. `tests/conftest.py` blocks every non-loopback socket and swaps in an in-memory keyring, so tests can never reach the network or real credentials. The suite covers:
+About **1,100 Python tests** (plus the app's Vitest suite) run on **synthetic data only**. `tests/conftest.py` blocks every non-loopback socket and swaps in an in-memory keyring, so tests can never reach the network or real credentials. The suite covers:
 
 - migrations (fresh, idempotent, rollback);
 - repositories and database constraints;

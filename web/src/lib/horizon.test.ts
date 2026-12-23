@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { compare, filled, mesas, outline, repRidge, ridge, RIDGE_H, titleSize, W, weekHill } from './horizon'
+import {
+  compare,
+  filled,
+  mesas,
+  outline,
+  planRidge,
+  rangeRidge,
+  repRidge,
+  ridge,
+  RIDGE_H,
+  terrain,
+  titleSize,
+  W,
+  weekAt,
+  weekHill,
+} from './horizon'
 import type { Hill } from './types'
 
 const hill = (effort: Hill['effort'], weight: number): Hill => ({ effort, weight })
@@ -95,5 +110,28 @@ describe('sizes', () => {
   it('makes a longer title smaller', () => {
     expect(titleSize('6 × 400 m')).toContain('/ 3.73')
     expect(titleSize('Cross-training')).toContain('/ 5.81')
+  })
+})
+
+describe('the other screens', () => {
+  const tops = (path: string) => path.slice(1).split('L').map((p) => RIDGE_H - Number(p.split(' ')[1]))
+  it('gives the biggest weeks of the plan the tallest hills, and keeps a down week lower', () => {
+    const t = tops(planRidge([50, 25, 50]))
+    const third = Math.floor(t.length / 3)
+    expect(Math.max(...t.slice(0, third))).toBeGreaterThan(Math.max(...t.slice(third + 8, 2 * third - 8)) + 25)
+  })
+  it('leaves weeks without data as flat, bare ground', () => {
+    const t = tops(rangeRidge([null, null, null, null, 300, 300]))
+    expect(Math.max(...t.slice(0, 100))).toBeLessThan(20)
+    expect(Math.max(...t)).toBeGreaterThan(80)
+  })
+  it('does not turn a flat run into a mountain', () => {
+    const flat = Array.from({ length: 20 }, (_, i) => ({ km: i / 2, alt_m: 30 + (i % 3) }))
+    expect(Math.max(...tops(terrain(flat)!))).toBeLessThan(26)
+    expect(terrain([{ km: 0, alt_m: null }])).toBeNull()
+  })
+  it('puts the sun over the middle of the current week', () => {
+    expect(weekAt(0, 10)).toBeCloseTo(0.05)
+    expect(weekAt(9, 10)).toBeCloseTo(0.95)
   })
 })

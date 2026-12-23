@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { LineChart } from '../components/charts'
-import { Card, Kicker, Points, Stat } from '../components/ui'
+import { SceneSkeleton } from '../components/Horizon'
+import { RunScene } from '../components/Scenes'
+import { Card, Points, Section } from '../components/ui'
 import { goSignIn, loadCached, SignInExpired } from '../lib/api'
 import { paceLabel } from '../lib/chart'
 import { dayLabel } from '../lib/format'
@@ -33,20 +35,23 @@ export default function RunScreen({ id }: { id: number }) {
     }
   }, [id])
 
+  const back = (
+    <button
+      type="button"
+      onClick={() => (window.history.length > 1 ? window.history.back() : (window.location.hash = '#today'))}
+      className="-ml-1 inline-flex h-12 items-center gap-2 self-start pr-3 font-semibold"
+    >
+      <ArrowLeft aria-hidden className="size-6" /> Back
+    </button>
+  )
+  if (!run && !error) return <SceneSkeleton label="Loading the run" />
   return (
-    <div className="space-y-4 pt-2">
-      <button
-        type="button"
-        onClick={() => (window.history.length > 1 ? window.history.back() : (window.location.hash = '#today'))}
-        className="inline-flex h-12 items-center gap-2 font-semibold"
-      >
-        <ArrowLeft aria-hidden className="size-6" /> Back
-      </button>
-      {run ? <Detail r={run} /> : null}
+    <div className="space-y-8">
+      {run ? <Detail r={run} back={back} /> : back}
       {!run && error ? (
         <Card>
           <h1 className="font-display text-[1.75rem]">No detail</h1>
-          <p className="mt-2 text-muted">{error.message}</p>
+          <p className="mt-2 text-soft">{error.message}</p>
           {error.signin ? (
             <button type="button" onClick={() => goSignIn()} className="mt-4 h-14 w-full rounded-[14px] bg-sunrise font-semibold text-on-sunrise">
               Sign in again
@@ -54,17 +59,11 @@ export default function RunScreen({ id }: { id: number }) {
           ) : null}
         </Card>
       ) : null}
-      {!run && !error ? (
-        <div className="space-y-4" aria-busy="true" aria-label="Loading the run">
-          <div className="h-40 rounded-[20px] bg-surface" />
-          <div className="h-64 rounded-[20px] bg-surface" />
-        </div>
-      ) : null}
     </div>
   )
 }
 
-function Detail({ r }: { r: RunDetail }) {
+function Detail({ r, back }: { r: RunDetail; back: ReactNode }) {
   const s = r.series
   const at = s.map((p) => p.km)
   const pace = (v: number | null | undefined) => (v != null ? `${paceLabel(v)} /km` : '–')
@@ -85,25 +84,14 @@ function Detail({ r }: { r: RunDetail }) {
   })
   return (
     <>
-      <header>
-        <p className="label text-muted">
-          {dayLabel(r.date)} · {r.time}
-        </p>
-        <h1 className="font-display text-[1.75rem] leading-tight">{r.name ?? 'Run'}</h1>
-      </header>
-      <section aria-label="Summary" className="grid grid-cols-2 gap-2">
-        <Stat value={(r.distance_m / 1000).toFixed(2)} label="km" sub={r.climb_m != null ? `${r.climb_m} m climbed` : null} />
-        <Stat value={clock(r.time_s)} label="Time" sub="without pauses" />
-        <Stat value={paceLabel(r.time_s / (r.distance_m / 1000))} label="Pace /km" />
-        <Stat value={r.avg_hr != null ? String(r.avg_hr) : null} label="Average HR" />
-      </section>
+      <RunScene r={r} back={back} />
 
       <DriftCard r={r} />
 
       {has.hr ? (
         <LineChart
           title="Heart rate"
-          subtitle="bpm along the run"
+          subtitle="Beats per minute, along the run"
           dates={[]}
           along={along('hr')}
           series={[{ key: 'hr', label: 'Heart rate', color: 'var(--color-ink)', values: s.map((p) => p.hr) }]}
@@ -116,7 +104,7 @@ function Detail({ r }: { r: RunDetail }) {
       {has.pace ? (
         <LineChart
           title="Pace"
-          subtitle="min/km · faster is higher"
+          subtitle="Minutes per km. Higher is faster."
           dates={[]}
           along={along('pace')}
           series={[{ key: 'pace', label: 'Pace', color: 'var(--color-run)', values: s.map((p) => p.pace_s) }]}
@@ -130,7 +118,7 @@ function Detail({ r }: { r: RunDetail }) {
       {has.alt ? (
         <LineChart
           title="Altitude"
-          subtitle="metres"
+          subtitle="Metres, along the run"
           dates={[]}
           along={along('alt')}
           series={[{ key: 'alt', label: 'Altitude', color: 'var(--color-muted)', values: s.map((p) => p.alt_m) }]}
@@ -143,7 +131,7 @@ function Detail({ r }: { r: RunDetail }) {
 
       {r.zones ? <ZonesCard zones={r.zones} /> : null}
       <SplitsCard splits={r.splits} />
-      <p className="px-1 text-muted">From your watch's own recording. A description of one run, not medical advice.</p>
+      <p className="text-soft">From your watch's own recording. A description of one run, not medical advice.</p>
     </>
   )
 }
@@ -152,19 +140,17 @@ function DriftCard({ r }: { r: RunDetail }) {
   const d = r.drift
   if (!d) {
     return r.drift_reason ? (
-      <Card>
-        <Kicker>Heart-rate drift</Kicker>
-        <p className="mt-2 text-muted">{r.drift_reason}</p>
-      </Card>
+      <Section title="Heart-rate drift">
+        <p className="text-soft">{r.drift_reason}</p>
+      </Section>
     ) : null
   }
   return (
-    <Card>
-      <Kicker>Heart-rate drift</Kicker>
-      <p className="mt-1 font-display text-[3.5rem] leading-none">{signedPct(d.pct)}</p>
-      <p className="mt-1 text-muted">How much less speed each heartbeat gave in the second half</p>
+    <Section title="Heart-rate drift">
+      <p className="font-display text-[3.5rem] leading-none">{signedPct(d.pct)}</p>
+      <p className="mt-1 text-soft">How much less speed each heartbeat gave in the second half</p>
       <table className="mt-3 w-full">
-        <thead className="label text-muted">
+        <thead className="label text-soft">
           <tr>
             <th scope="col" className="py-1 text-left font-normal">After a 10 min warm-up</th>
             <th scope="col" className="py-1 text-right font-normal">Pace</th>
@@ -184,12 +170,12 @@ function DriftCard({ r }: { r: RunDetail }) {
       {r.drift_read ? <Points items={[r.drift_read]} /> : null}
       {r.drift_history.length ? (
         <>
-          <p className="label mt-4 text-muted">Your earlier runs</p>
+          <p className="label mt-4 text-soft">Your earlier runs</p>
           <ul className="mt-1">
             {r.drift_history.map((h) => (
               <li key={h.date} className="flex justify-between border-t border-hairline py-2">
                 <span>
-                  {dayLabel(h.date)} · {h.km} km
+                  {dayLabel(h.date)}, {h.km} km
                 </span>
                 <span className="num">{signedPct(h.pct)}</span>
               </li>
@@ -197,30 +183,29 @@ function DriftCard({ r }: { r: RunDetail }) {
           </ul>
         </>
       ) : null}
-    </Card>
+    </Section>
   )
 }
 
 function ZonesCard({ zones }: { zones: NonNullable<RunDetail['zones']> }) {
   const total = zones.reduce((a, z) => a + z.seconds, 0) || 1
   return (
-    <Card>
-      <Kicker>Time in heart-rate zones</Kicker>
-      <ul className="mt-3 space-y-3">
+    <Section title="Time in heart-rate zones">
+      <ul className="space-y-3">
         {zones
           .filter((z) => z.zone > 0 || z.seconds > 0)
           .map((z) => {
-            const range = z.low == null ? `up to ${z.high}` : z.high == null ? `${z.low} and up` : `${z.low}–${z.high}`
+            const range = z.low == null ? `up to ${z.high}` : z.high == null ? `${z.low} and up` : `${z.low} to ${z.high}`
             const share = (100 * z.seconds) / total
             return (
               <li key={z.zone}>
                 <p className="flex justify-between gap-3">
                   <span>
                     <span className="font-semibold">{z.zone ? `Zone ${z.zone}` : 'Below zone 1'}</span>
-                    <span className="text-muted num"> · {range} bpm</span>
+                    <span className="text-soft num">, {range} bpm</span>
                   </span>
                   <span className="num">
-                    {clock(z.seconds)} <span className="text-muted">({Math.round(share)}%)</span>
+                    {clock(z.seconds)} <span className="text-soft">({Math.round(share)}%)</span>
                   </span>
                 </p>
                 <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-raised">
@@ -230,17 +215,16 @@ function ZonesCard({ zones }: { zones: NonNullable<RunDetail['zones']> }) {
             )
           })}
       </ul>
-      <p className="mt-3 text-muted">The zones set on your watch.</p>
-    </Card>
+      <p className="mt-3 text-soft">The zones set on your watch.</p>
+    </Section>
   )
 }
 
 function SplitsCard({ splits }: { splits: RunDetail['splits'] }) {
   return (
-    <Card>
-      <Kicker>Splits</Kicker>
-      <table className="mt-2 w-full">
-        <thead className="label text-muted">
+    <Section title="Splits">
+      <table className="w-full">
+        <thead className="label text-soft">
           <tr>
             <th scope="col" className="py-1 text-left font-normal">Km</th>
             <th scope="col" className="py-1 text-right font-normal">Pace</th>
@@ -259,6 +243,6 @@ function SplitsCard({ splits }: { splits: RunDetail['splits'] }) {
           ))}
         </tbody>
       </table>
-    </Card>
+    </Section>
   )
 }

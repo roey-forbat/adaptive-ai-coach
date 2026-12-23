@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { dayLabel } from '../lib/format'
 import type { YearView } from '../lib/types'
 import { describe, level, monthLabels, monthName, weeksOf, type Cell } from '../lib/year'
-import { Card, Kicker } from './ui'
+import { Section } from './ui'
 
 // One hue, dark to light: more minutes is brighter. Neutral on purpose, because blue and
 // pink mean running and gym everywhere else (DESIGN.md).
@@ -28,14 +28,13 @@ export default function YearMap({ y }: { y: YearView }) {
   }
 
   return (
-    <Card>
-      <Kicker>Your last 12 months</Kicker>
-      <p className="mt-1">
-        <span className="font-display text-[1.75rem] leading-none num">{y.training_days}</span> training days ·{' '}
+    <Section title="Your last 12 months">
+      <p>
+        <span className="font-display text-[1.75rem] leading-none num">{y.training_days}</span> training days,{' '}
         <span className="font-display text-[1.75rem] leading-none num">{y.hours}</span> hours
       </p>
       {y.data_from && y.data_from > y.start ? (
-        <p className="mt-1 text-muted">Your data starts on {dayLabel(y.data_from)}.</p>
+        <p className="mt-1 text-soft">Your data starts on {dayLabel(y.data_from)}.</p>
       ) : null}
       <div
         tabIndex={0}
@@ -50,13 +49,13 @@ export default function YearMap({ y }: { y: YearView }) {
       <p className="mt-2 min-h-12" aria-live="polite">
         {c ? (
           <>
-            <span className="font-semibold">{dayLabel(c.date)}</span> <span className="text-muted">{describe(c)}</span>
+            <span className="font-semibold">{dayLabel(c.date)}</span> <span className="text-soft">{describe(c)}</span>
           </>
         ) : (
-          <span className="text-muted">Tap a day to see it.</span>
+          <span className="text-soft">Tap a day to see it.</span>
         )}
       </p>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-muted">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-soft">
         <Key fill="none" label="No data" />
         <Key fill={REST} label="No workout" />
         {['under 30 min', '30–59', '60–89', '90+'].map((label, i) => (
@@ -69,7 +68,7 @@ export default function YearMap({ y }: { y: YearView }) {
             Show months
           </summary>
           <table className="w-full">
-            <thead className="label text-muted">
+            <thead className="label text-soft">
               <tr>
                 <th scope="col" className="py-1 text-left font-normal">Month</th>
                 <th scope="col" className="py-1 text-right font-normal">Training days</th>
@@ -90,7 +89,7 @@ export default function YearMap({ y }: { y: YearView }) {
           </table>
         </details>
       ) : null}
-    </Card>
+    </Section>
   )
 }
 

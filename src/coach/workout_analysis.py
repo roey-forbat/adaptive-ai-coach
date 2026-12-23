@@ -341,7 +341,7 @@ def analyze_workout(
     )
     headline = f"{title} · {summary}"
     if swapped and other is not None:
-        headline += f" — instead of today's {session_short(other)}."
+        headline += f" — instead of the planned {session_short(other)}."
     elif lead is not None and (family == "run" or lead.tone == "warn"):
         # A gym verdict ("Done as planned: Gym, 47 min") would only repeat the summary.
         verdict = lead.text.split(". ")[0].rstrip(".")
@@ -351,7 +351,7 @@ def analyze_workout(
 
     # One "Planned:" line, said once (UX audit COPY-01).
     if swapped and other is not None:
-        planned_line: str | None = f"{session_short(other)}, not done yet"
+        planned_line: str | None = f"{session_short(other)}, not done"
     elif same is not None:
         planned_line = same.detail if same.detail and same.detail not in title else None
     elif facts.get("planned"):  # the calendar also had a session of this family that day

@@ -20,7 +20,7 @@ suite('the 12-month map', () => {
   })
   it('names months and days', () => {
     expect(monthLabels(weeksOf(y))).toEqual([{ col: 1, text: 'Dec' }])
-    expect(describe(weeksOf(y)[1]![2]!)).toBe('run 50 min (9 km) · gym 40 min')
+    expect(describe(weeksOf(y)[1]![2]!)).toBe('run 50 min (9 km), gym 40 min')
     expect(describe(weeksOf(y)[1]![0]!)).toBe('no workout recorded')
   })
   it('has four steps', () => {

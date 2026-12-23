@@ -101,7 +101,7 @@ export default function NewPlan({ onDone, onCancel }: { onDone: () => void; onCa
                   type="button"
                   aria-pressed={form.distance === d.id}
                   onClick={() => setForm({ ...form, distance: d.id })}
-                  className={`h-12 rounded-[14px] font-semibold ${form.distance === d.id ? 'bg-sunrise text-on-sunrise' : 'bg-raised'}`}
+                  className={`h-12 rounded-[14px] font-semibold ${form.distance === d.id ? 'bg-ink text-night' : 'bg-raised'}`}
                 >
                   {d.label}
                 </button>
@@ -132,7 +132,7 @@ export default function NewPlan({ onDone, onCancel }: { onDone: () => void; onCa
           </Field>
 
           <details className="group rounded-[14px] bg-raised px-3 py-2" open={needVolume || needFitness}>
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 font-semibold">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold">
               {needVolume || needFitness ? 'Your starting point (needed)' : 'Change your starting point'}
               <ChevronDown aria-hidden className="size-5 text-muted transition group-open:rotate-180" />
             </summary>
@@ -330,8 +330,8 @@ function PlanPreview({
         <Kicker>Your new plan</Kicker>
         <h2 className="mt-1 font-display text-[1.75rem] leading-tight">{plan.race.name}</h2>
         <p className="text-muted">
-          {dayLabel(plan.race.date)} · {plan.race.distance_km} km
-          {plan.race.goal_time ? ` · goal ${plan.race.goal_time} (${plan.race.goal_pace})` : ''}
+          {dayLabel(plan.race.date)}, {plan.race.distance_km} km
+          {plan.race.goal_time ? `, goal ${plan.race.goal_time} (${plan.race.goal_pace})` : ''}
         </p>
         <p className="mt-2 text-muted">
           {plan.weeks.length} weeks from {dayLabel(plan.start.date)}, starting at {km(plan.start.weekly_km)} a week.
@@ -370,10 +370,10 @@ function PlanPreview({
           {plan.weeks.map((w) => (
             <li key={w.week}>
               <details className="group rounded-[14px] bg-raised px-3 py-2">
-                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2">
                   <span className="label w-16 shrink-0">Week {w.week}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="text-muted">{w.phase} · </span>
+                    <span className="text-muted">{w.phase}, </span>
                     <span className="num">{km(w.total_km)}</span>
                   </span>
                   <ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition group-open:rotate-180" />
@@ -393,14 +393,14 @@ function PlanPreview({
         </ul>
         {plan.gym.length ? (
           <details className="group mt-3 rounded-[14px] bg-raised px-3 py-2">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between font-semibold">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold">
               Gym: {plan.gym.length} workouts a week
               <ChevronDown aria-hidden className="size-5 text-muted transition group-open:rotate-180" />
             </summary>
             {plan.gym.map((g) => (
               <div key={g.name} className="mt-2 pb-1">
                 <p className="font-semibold">{g.name}</p>
-                <p className="text-muted">{g.exercises.join(' · ')}</p>
+                <p className="text-muted">{g.exercises.join(', ')}</p>
               </div>
             ))}
           </details>

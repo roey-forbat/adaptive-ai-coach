@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertTriangle, CheckCircle2, CircleAlert, Info } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, CircleAlert, Info, type LucideIcon } from 'lucide-react'
 import type { Insight, Level, Tone } from '../lib/types'
 
 // Status is never color alone: every tone/level has an icon and words (DESIGN.md).
@@ -19,17 +19,47 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <section className={`rounded-[20px] bg-surface p-5 ${className}`}>{children}</section>
 }
 
+/** The heading of a card. */
 export function Kicker({ children }: { children: ReactNode }) {
-  return <p className="label text-muted">{children}</p>
+  return <h2 className="text-[1.125rem] leading-snug font-semibold">{children}</h2>
 }
 
-/** A block of Today: a plain heading on the night ground, no box (DESIGN.md, "Horizon"). */
+/** A block of a screen: a plain heading on the night ground, no box (DESIGN.md, "Horizon"). */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-2 text-[1.375rem] leading-tight font-semibold">{title}</h2>
       {children}
     </section>
+  )
+}
+
+/** One line that opens in place, on the night ground: tools and long reference texts. */
+export function Fold({
+  title,
+  sub,
+  icon: Icon,
+  open = false,
+  children,
+}: {
+  title: string
+  sub?: ReactNode
+  icon?: LucideIcon
+  open?: boolean
+  children: ReactNode
+}) {
+  return (
+    <details open={open} className="group border-b border-hairline">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3">
+        {Icon ? <Icon aria-hidden className="size-6 shrink-0 text-soft" /> : null}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[1.125rem] leading-snug font-semibold">{title}</span>
+          {sub ? <span className="block text-soft">{sub}</span> : null}
+        </span>
+        <ChevronDown aria-hidden className="size-5 shrink-0 text-soft transition group-open:rotate-180" />
+      </summary>
+      <div className="pb-6">{children}</div>
+    </details>
   )
 }
 
@@ -103,10 +133,12 @@ export function TagPill({ tone, children }: { tone: Tone; children: ReactNode })
 
 export function Stat({ value, label, sub }: { value: string | null; label: string; sub?: string | null }) {
   return (
-    <div className="rounded-[14px] bg-raised px-3 py-3">
-      <p className="font-display text-[1.75rem] leading-none num">{value ?? '–'}</p>
-      <p className="label mt-1.5 text-muted">{label}</p>
-      {sub ? <p className="mt-0.5 text-muted">{sub}</p> : null}
+    <div>
+      <p className="font-display text-[1.75rem] leading-tight num">{value ?? '–'}</p>
+      <p className="leading-snug text-soft">
+        {label}
+        {sub ? <span className="block">{sub}</span> : null}
+      </p>
     </div>
   )
 }

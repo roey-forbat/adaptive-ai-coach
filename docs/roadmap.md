@@ -54,7 +54,7 @@ Three directions were designed on demo data; the user chose **Horizon** plus the
 | # | Phase | Status |
 |---|---|---|
 | v4-1 | **Today:** the workout as a skyline (`session_face.py` → `/api/today` `hero` → `Horizon.tsx`), the week strip (`week.days`), before/after drawing on coach suggestions, plain sections instead of cards. Also: Saturday shows a rest day once the long run was done on Friday, and "4:50-4:55 (10KP)" is now read, so those sessions get a watch file | ⏳ built and deployed 2026-12-23 (coach-00021, image `v4-1-app`); waiting for the user's check on the phone |
-| v4-2 | Plan, Progress, Coach and Run in the same language | 💡 next |
+| v4-2 | **Plan, Progress, Coach and Run** in the same language: each screen opens with a skyline made of its own data (`Scenes.tsx`), plain sections and lines that open in place instead of cards, no all-caps labels. `/api/coach` gets `days`. The review of a past workout says "instead of the planned …", "not done" | ⏳ built and deployed 2026-12-23 (coach-00022, image `v4-2-app`), checked on demo data; waiting for the user's check on the phone |
 
 ## v3: the coach makes the plan (plan agreed 2026-12-10)
 

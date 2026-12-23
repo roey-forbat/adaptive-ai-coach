@@ -155,8 +155,8 @@ def test_gym_on_a_run_day_is_a_swapped_session(program: Program) -> None:
     mon = DaySession(date(2026, 11, 16), "quality", "Quality run", "8 km: 6x800 m at 5:00", 8)
     a = analyze_workout(_facts(**GYM_FACTS, planned=None), mon, program=program)
     assert a.tag == "Swapped session" and a.tone == "note"
-    assert a.headline == "Gym · 47 min — instead of today's Quality run · 8 km."
-    assert a.planned == "Quality run · 8 km, not done yet"
+    assert a.headline == "Gym · 47 min — instead of the planned Quality run · 8 km."
+    assert a.planned == "Quality run · 8 km, not done"
     texts = [p.text for p in a.points]
     assert not any("6x800" in t or t.startswith(("Planned:", "Extra session")) for t in texts)
     assert all(p.tone != "good" or "Quality run" not in p.text for p in a.points)
@@ -166,8 +166,8 @@ def test_run_on_a_gym_day_is_a_swapped_session(program: Program) -> None:
     legs = DaySession(date(2026, 11, 17), "strength", "Gym: Legs", "Workout B – Lower Body", None)
     a = analyze_workout(_facts(planned=None), legs, program=program)
     assert a.tag == "Swapped session" and a.tone == "note"
-    assert a.title == "Run" and a.planned == "Gym – Legs, not done yet"
-    assert "instead of today's Gym – Legs" in a.headline
+    assert a.title == "Run" and a.planned == "Gym – Legs, not done"
+    assert "instead of the planned Gym – Legs" in a.headline
 
 
 def test_two_sessions_planned_the_same_day_are_not_a_swap(program: Program) -> None:

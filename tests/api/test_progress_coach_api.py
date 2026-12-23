@@ -16,6 +16,7 @@ from coach.api import app as api
 from coach.program import load_program
 from coach.services.coach_view import build_coach
 from coach.services.progress import build_progress
+from coach.services.today import build_today
 from tests.api.test_api import LOCAL, TZ, _settings
 
 pytest_plugins = ["tests.api.test_api"]
@@ -84,9 +85,18 @@ def test_coach_reviews_and_numbers_only_summary(db: Path, program_file: Path) ->
     assert "@" not in out["summary"]
 
 
+def test_coach_week_strip_is_the_same_as_on_today(db: Path, program_file: Path) -> None:
+    today = date(2026, 11, 18)
+    program = load_program(program_file)
+    days = build_coach(db, TZ, program, today)["days"]
+    assert len(days) == 7
+    assert days == build_today(db, TZ, program, today)["week"]["days"]
+
+
 def test_coach_without_a_program_still_offers_the_summary(db: Path) -> None:
     out = build_coach(db, TZ, None, date(2026, 11, 18))
     assert out["available"] is False and out["this_week"] is None and out["summary"]
+    assert out["days"] == []  # no plan: no hills, never invented ones
 
 
 def test_endpoints_need_the_same_login(db: Path, program_file: Path, tmp_path: Path) -> None:

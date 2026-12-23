@@ -5,14 +5,14 @@ import { dayLabel } from '../lib/format'
 import type { DaysPreview, DaysView, PlanUpdateApplied, TrainingDays } from '../lib/types'
 import DayPicker, { runCount } from './DayPicker'
 import { AppliedCard } from './PlanUpdates'
-import { Card, Field, INPUT, Kicker } from './ui'
+import { Field, Fold, INPUT } from './ui'
 
 const KIND_TONE = {
-  quality: 'text-sunrise',
+  quality: 'text-run',
   easy: 'text-ink',
   long: 'text-ink',
   strength: 'text-ink',
-  rest: 'text-muted',
+  rest: 'text-soft',
 } as const
 
 const SUMMARY: Record<keyof TrainingDays, string> = { sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu' }
@@ -25,7 +25,6 @@ const SUMMARY: Record<keyof TrainingDays, string> = { sun: 'Sun', mon: 'Mon', tu
  */
 export default function ChangeDays({ onChanged }: { onChanged: () => void }) {
   const [view, setView] = useState<DaysView | null>(null)
-  const [open, setOpen] = useState(false)
   const [days, setDays] = useState<TrainingDays | null>(null)
   const [fromWeek, setFromWeek] = useState<number | null>(null)
   const [preview, setPreview] = useState<DaysPreview | null>(null)
@@ -83,41 +82,22 @@ export default function ChangeDays({ onChanged }: { onChanged: () => void }) {
     setBusy(null)
     if (!r.ok) return setError(r.reason)
     setPreview(null)
-    setOpen(false)
     setApplied(r.value)
     onChanged()
   }
 
   const current = (Object.keys(SUMMARY) as (keyof TrainingDays)[])
     .map((k) => `${SUMMARY[k]} ${view.days[k]}`)
-    .join(' · ')
+    .join(', ')
 
   return (
-    <Card>
-      <div className="flex items-center gap-2">
-        <CalendarDays aria-hidden className="size-5 text-sunrise" />
-        <Kicker>Your training days</Kicker>
-      </div>
+    <Fold icon={CalendarDays} title="Change my days" sub={current}>
       {note ? (
-        <p role="status" className="mt-2">
+        <p role="status" className="mb-3">
           {note}
         </p>
       ) : null}
-      {!open ? (
-        <>
-          <p className="mt-2 text-muted">{current} · Fri/Sat long run</p>
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(true)
-              setNote(null)
-            }}
-            className="mt-3 h-12 w-full rounded-[14px] bg-raised font-semibold"
-          >
-            Change my days
-          </button>
-        </>
-      ) : preview ? (
+      {preview ? (
         <PreviewDays
           preview={preview}
           busy={busy === 'apply'}
@@ -129,14 +109,14 @@ export default function ChangeDays({ onChanged }: { onChanged: () => void }) {
           }}
         />
       ) : (
-        <div className="mt-3">
+        <div>
           <DayPicker days={days} onChange={setDays} />
           <div className="mt-4">
             <Field label="From">
               <select value={fromWeek} onChange={(e) => setFromWeek(Number(e.target.value))} className={INPUT}>
                 {view.start_weeks.map((w) => (
                   <option key={w.week} value={w.week}>
-                    Week {w.week} · {dayLabel(w.start)}
+                    Week {w.week}, {dayLabel(w.start)}
                   </option>
                 ))}
               </select>
@@ -155,20 +135,9 @@ export default function ChangeDays({ onChanged }: { onChanged: () => void }) {
           >
             {busy === 'preview' ? 'Placing your sessions…' : 'Preview'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false)
-              setError(null)
-              setDays(view.days)
-            }}
-            className="mt-2 h-12 w-full rounded-[14px] font-semibold text-muted"
-          >
-            Cancel
-          </button>
         </div>
       )}
-    </Card>
+    </Fold>
   )
 }
 
@@ -187,16 +156,16 @@ function PreviewDays({
 }) {
   const n = preview.weeks.length
   return (
-    <div className="mt-3">
+    <div>
       <p className="font-semibold">From {dayLabel(preview.from.start)}</p>
       <ul className="mt-2 space-y-1">
         {preview.strip.map((d) => (
           <li key={d.day} className="rounded-[14px] bg-raised px-3 py-2">
             <p>
-              <span className="label mr-2 inline-block w-9 text-muted">{d.day}</span>
+              <span className="label mr-2 inline-block w-9 text-soft">{d.day}</span>
               <span className={`font-semibold ${KIND_TONE[d.kind]}`}>{d.title}</span>
             </p>
-            <p className="ml-11 text-muted">{d.reason}</p>
+            <p className="ml-11 text-soft">{d.reason}</p>
           </li>
         ))}
       </ul>
@@ -207,11 +176,11 @@ function PreviewDays({
         </p>
       ))}
       {preview.notes.map((w, i) => (
-        <p key={i} className="mt-2 text-muted">
+        <p key={i} className="mt-2 text-soft">
           {w}
         </p>
       ))}
-      <p className="mt-3 text-muted">
+      <p className="mt-3 text-soft">
         {n} week{n === 1 ? '' : 's'} change, from week {preview.from.week}. Earlier weeks stay as they are. You can undo
         this for 7 days.
       </p>
@@ -228,7 +197,7 @@ function PreviewDays({
       >
         {busy ? 'Saving…' : 'Use these days'}
       </button>
-      <button type="button" onClick={onBack} className="mt-2 h-12 w-full rounded-[14px] font-semibold text-muted">
+      <button type="button" onClick={onBack} className="mt-2 h-12 w-full rounded-[14px] font-semibold text-soft">
         Change the days
       </button>
     </div>

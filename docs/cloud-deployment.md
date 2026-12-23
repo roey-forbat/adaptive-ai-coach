@@ -34,6 +34,8 @@
 
 **v4-1 (2026-12-23, revision coach-00021, image tag `v4-1-app`):** the new Today screen (Horizon). No migration and no new packages; all 5 opt-in Postgres tests passed before the build. Built from the working folder before the change was committed. The 3 jobs use the same digest. Image `v3-8-app` was deleted before the build (the user's OK); `v3-9-app` (coach-00020) is kept for rollback.
 
+**v4-2 (2026-12-23, revision coach-00022, image tag `v4-2-app`):** Horizon on Plan, Progress, Coach and Run. No migration and no new packages; all 5 opt-in Postgres tests passed before the build. Built from the working folder before the change was committed. The 3 jobs use the same digest. Image `v3-9-app` was deleted before the build (the user's OK); `v4-1-app` (coach-00021) is kept for rollback.
+
 **Rollback:** `gcloud run services update-traffic coach --to-revisions <previous revision>=100 --region europe-west1` (and point the 3 jobs back at its image), using the previous revision whose image is still stored (keep one image for this after each deploy). The Streamlit dashboard can no longer be restored in the cloud: its image was deleted on 2026-12-01 at the user's request, and the code still runs locally.
 
 **Image storage (the user pays nothing, ever):** keep **at most 2 images**, the current build and the previous one for rollback. That is about 465 MB, inside the 0.5 GB free tier. **Before building a new image, delete the oldest**, so there are never 3. There is no cleanup rule on the repository. History: on 2026-12-01 the test service `coach-app`, the unused images and the Streamlit image were deleted.

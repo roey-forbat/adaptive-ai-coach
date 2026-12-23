@@ -1,10 +1,10 @@
-// Horizon: the pure geometry of the Today skyline (tested in horizon.test.ts).
+// Horizon: the pure geometry of the skylines (tested in horizon.test.ts).
 //
 // The hills are the workout: one hill per rep, low rolling ground for easy running, a climb for a
 // faster finish. Order, count and effort come from the plan (src/coach/session_face.py); the
 // widths are approximate, so nothing here ever draws a scale.
 
-import type { Hill, Rep } from './types'
+import type { Hill, Rep, WeekDay } from './types'
 
 export const W = 390 // the drawing's own width; the SVG stretches it to the screen
 export const RIDGE_H = 130
@@ -24,7 +24,7 @@ function swell(x: number): number {
 }
 
 /** The outline of blocks laid side by side, as [x, height above the ground line]. */
-export function outline(blocks: Block[], width = W, step = 1.5): [number, number][] {
+export function outline(blocks: Block[], width = W, step = 1.5, rough = false): [number, number][] {
   const total = blocks.reduce((a, b) => a + b.w, 0)
   if (!total) return []
   const spans: { a: number; b: number; h: number }[] = []
@@ -52,8 +52,8 @@ export function outline(blocks: Block[], width = W, step = 1.5): [number, number
       const t = (px - (l.b - left)) / (left + right || 1)
       if (t > 0 && t < 1) h = l.h + (r.h - l.h) * smooth(t)
     }
-    // The higher the hill, the calmer its outline.
-    out.push([px, Math.max(4, h + swell(px) * Math.max(0, 1 - Math.max(0, h - GROUND) / 30))])
+    // The higher the hill, the calmer its outline (a long range stays rough all the way up).
+    out.push([px, Math.max(4, h + swell(px) * (rough ? 0.8 : Math.max(0, 1 - Math.max(0, h - GROUND) / 30)))])
   }
   return out
 }
@@ -91,14 +91,72 @@ export function repRidge(reps: Rep[], base = RIDGE_H): string {
   const fastest = Math.min(...paces)
   // At least 15 s/km from top to bottom, so a 2-second wobble doesn't look like a collapse.
   const span = Math.max(15, Math.max(...paces) - fastest)
-  const slot = (1 - 2 * REP_EDGE) / reps.length
-  const blocks: Block[] = [{ w: REP_EDGE, h: 14 }]
-  for (const r of reps) {
-    const h = 98 - 44 * ((r.pace_s - fastest) / span)
-    blocks.push({ w: slot * 0.22, h: 36 }, { w: slot * 0.56, h }, { w: slot * 0.22, h: 36 })
+  return peaks(
+    paces.map((p) => 98 - 44 * ((p - fastest) / span)),
+    { edge: REP_EDGE, valley: 36, base },
+  )
+}
+
+/** One separate hill per height, side by side, with a valley between them. */
+export function peaks(heights: number[], { edge = 0, valley = 20, base = RIDGE_H } = {}): string {
+  const slot = (1 - 2 * edge) / heights.length
+  const blocks: Block[] = [{ w: edge, h: 14 }]
+  for (const h of heights) {
+    const low = Math.min(valley, h)
+    blocks.push({ w: slot * 0.22, h: low }, { w: slot * 0.56, h }, { w: slot * 0.22, h: low })
   }
-  blocks.push({ w: REP_EDGE, h: 14 })
-  return toPath(outline(blocks), base)
+  blocks.push({ w: edge, h: 14 })
+  return toPath(outline(blocks.filter((b) => b.w > 0)), base)
+}
+
+/**
+ * The plan as one mountain range, week by week: it climbs, dips on the down weeks and falls to
+ * the race. The ground is 60% of the biggest week, so a down week shows; no scale is drawn.
+ */
+export function planRidge(km: (number | null)[]): string {
+  const most = Math.max(1, ...km.map((v) => v ?? 0))
+  const floor = 0.6 * most
+  return toPath(
+    outline(
+      km.flatMap((v) => {
+        const h = 14 + 66 * Math.max(0, ((v ?? 0) - floor) / (most - floor))
+        return [{ w: 0.3, h: h * 0.84 }, { w: 0.4, h }, { w: 0.3, h: h * 0.84 }] // a summit per week
+      }),
+    ),
+    RIDGE_H,
+  )
+}
+
+/** Where a week stands along the plan's skyline, 0 to 1. */
+export function weekAt(index: number, weeks: number): number {
+  return (index + 0.5) / Math.max(1, weeks)
+}
+
+/** Many weeks as one mountain range, by training minutes; no data (null) is bare flat ground. */
+export function rangeRidge(values: (number | null)[]): string {
+  const most = Math.max(1, ...values.map((v) => v ?? 0))
+  return toPath(outline(values.map((v) => ({ w: 1, h: v == null ? 8 : 14 + 80 * (v / most) })), W, 1.5, true), RIDGE_H)
+}
+
+/** The real ground of a run from the watch's altitude; at least 40 m from bottom to top. */
+export function terrain(points: { km: number; alt_m: number | null }[]): string | null {
+  const known = points.filter((p): p is { km: number; alt_m: number } => p.alt_m != null)
+  const first = known[0]
+  const last = known[known.length - 1]
+  if (!first || !last || known.length < 5 || last.km <= first.km) return null
+  const alts = known.map((p) => p.alt_m)
+  const low = Math.min(...alts)
+  const span = Math.max(40, Math.max(...alts) - low)
+  return toPath(
+    known.map((p) => [(W * (p.km - first.km)) / (last.km - first.km), 18 + 80 * ((p.alt_m - low) / span)]),
+    RIDGE_H,
+  )
+}
+
+/** A week as heights for `peaks`: runs by distance, gym and cross-training at a fixed height. */
+export function weekHeights(days: WeekDay[]): number[] {
+  const longest = Math.max(0, ...days.map((d) => d.km ?? 0))
+  return days.map((d) => (d.family === null ? 14 : d.family === 'run' ? weekHill(d.km, longest) * 1.6 : 38))
 }
 
 export type Mesa = { path: string; lines: { x1: number; x2: number; y: number }[] }

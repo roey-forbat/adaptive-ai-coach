@@ -51,5 +51,5 @@ export function describe(c: Cell): string {
     d.strength_min ? `gym ${d.strength_min} min` : null,
     d.other_min ? `other ${d.other_min} min` : null,
   ].filter(Boolean)
-  return parts.join(' · ') || `${d.minutes} min`
+  return parts.join(', ') || `${d.minutes} min`
 }

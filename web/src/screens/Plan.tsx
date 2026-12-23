@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   CalendarCheck2,
   CheckCircle2,
-  ChevronDown,
   Circle,
   CircleDot,
   Moon,
@@ -13,7 +12,9 @@ import {
 import { applyCalendar, goSignIn, loadPlan, previewCalendar, SignInExpired } from '../lib/api'
 import { dateRange, dayLabel, km, pct } from '../lib/format'
 import type { CalendarPreview, DayStatus, Plan, PlanDay, WriteResult } from '../lib/types'
-import { Card, Field, INPUT, Kicker, Points } from '../components/ui'
+import { Card, Field, Fold, INPUT, Points, Section } from '../components/ui'
+import { SceneSkeleton } from '../components/Horizon'
+import { PlanScene } from '../components/Scenes'
 import ChangeDays from '../components/ChangeDays'
 import InjuryCard from '../components/InjuryCard'
 import NewPlan from '../components/NewPlan'
@@ -25,9 +26,9 @@ type Loaded = Extract<Plan, { available: true }>
 const STATUS: Record<DayStatus, { icon: LucideIcon; cls: string; label: string }> = {
   done: { icon: CheckCircle2, cls: 'text-done', label: 'Done' },
   missed: { icon: XCircle, cls: 'text-alert', label: 'Missed' },
-  today: { icon: CircleDot, cls: 'text-sunrise', label: 'Today' },
-  upcoming: { icon: Circle, cls: 'text-muted', label: 'Upcoming' },
-  rest: { icon: Moon, cls: 'text-muted', label: 'Rest' },
+  today: { icon: CircleDot, cls: 'text-ink', label: 'Today' },
+  upcoming: { icon: Circle, cls: 'text-soft', label: 'Upcoming' },
+  rest: { icon: Moon, cls: 'text-soft', label: 'Rest' },
 }
 
 export default function PlanScreen() {
@@ -59,10 +60,7 @@ export default function PlanScreen() {
 
   if (state.kind === 'loading') {
     return (
-      <div className="space-y-4 pt-2" aria-busy="true" aria-label="Loading the plan">
-        <div className="h-8 w-32 rounded bg-surface" />
-        <div className="h-96 rounded-[20px] bg-surface" />
-      </div>
+      <SceneSkeleton label="Loading the plan" />
     )
   }
   if (state.kind === 'error') {
@@ -70,7 +68,7 @@ export default function PlanScreen() {
       <div className="pt-8">
         <Card>
           <h1 className="font-display text-[1.75rem]">No plan</h1>
-          <p className="mt-2 text-muted">{state.message}</p>
+          <p className="mt-2 text-soft">{state.message}</p>
           {state.signin ? (
             <button
               type="button"
@@ -95,7 +93,7 @@ export default function PlanScreen() {
       <div className="space-y-4 pt-2">
         <header>
           <h1 className="font-display text-[1.75rem] leading-tight">New plan</h1>
-          <p className="text-muted">
+          <p className="text-soft">
             {state.plan.available
               ? 'Pick your next race; the coach builds the weeks from your running.'
               : 'No plan yet. Pick a race and the coach builds the weeks from your running.'}
@@ -106,93 +104,76 @@ export default function PlanScreen() {
     )
   }
   const p = state.plan
+  const again = () => {
+    setMade(false)
+    setMaking(true)
+    window.scrollTo({ top: 0 })
+  }
   return (
-    <div className="space-y-4 pt-2">
-      <header>
-        <h1 className="font-display text-[1.75rem] leading-tight">Plan</h1>
-        <p className="text-muted">
-          {p.race.name} · {dayLabel(p.race.date)}
-          {p.race.goal_time ? ` · goal ${p.race.goal_time}` : ''}
-          {p.race.goal_pace ? ` (${p.race.goal_pace})` : ''}
-        </p>
-        {state.offline ? <p className="mt-1 text-caution">Offline: showing the last copy.</p> : null}
-        {!state.offline ? (
-          <button
-            type="button"
-            onClick={() => {
-              setMade(false)
-              setMaking(true)
-              window.scrollTo({ top: 0 })
-            }}
-            className="mt-2 flex h-10 items-center gap-1.5 rounded-[14px] bg-raised px-3 font-semibold"
-          >
-            <Plus aria-hidden className="size-4" />
-            New plan
-          </button>
+    <div className="space-y-8">
+      <PlanScene
+        p={p}
+        action={
+          state.offline ? null : (
+            <button type="button" onClick={again} className="-my-0.5 -mr-2 flex h-12 shrink-0 items-center gap-1.5 rounded-full px-2 text-haze">
+              <Plus aria-hidden className="size-5" />
+              New plan
+            </button>
+          )
+        }
+      />
+      <div className="space-y-4 empty:hidden">
+        {state.offline ? <p className="text-caution">Offline: showing the last copy.</p> : null}
+        {made ? (
+          <p role="status" className="flex gap-2">
+            <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-done" />
+            Your new plan is active. To put its sessions in your calendar, open "Send to Google Calendar" below.
+          </p>
         ) : null}
-      </header>
-      {made ? (
-        <p role="status" className="flex gap-2 px-1">
-          <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-done" />
-          Your new plan is active. To put its sessions in your calendar, use "Send the plan to Google Calendar"
-          below.
-        </p>
-      ) : null}
-      <PlanUpdates stamp={null} withUndo onChanged={() => void refresh()} />
-      {p.week ? <WeekCard week={p.week} /> : null}
-      {!state.offline ? <InjuryCard onChanged={() => void refresh()} /> : null}
-      {p.can_change_days && !state.offline ? <ChangeDays onChanged={() => void refresh()} /> : null}
-      <CalendarCard plan={p} onWritten={refresh} />
+        <PlanUpdates stamp={null} withUndo onChanged={() => void refresh()} />
+      </div>
+      {p.week ? <Week week={p.week} /> : null}
+      <Section title="Change something">
+        {!state.offline ? <InjuryCard onChanged={() => void refresh()} /> : null}
+        {p.can_change_days && !state.offline ? <ChangeDays onChanged={() => void refresh()} /> : null}
+        <CalendarCard plan={p} onWritten={refresh} />
+      </Section>
       <ProgramSections program={p.program} />
     </div>
   )
 }
 
-function WeekCard({ week }: { week: NonNullable<Loaded['week']> }) {
+function Week({ week }: { week: NonNullable<Loaded['week']> }) {
   const share = pct(week.done_km, week.target_km)
   return (
-    <Card>
-      <Kicker>
-        Week {week.number} of {week.of}
-        {week.block ? ` · Block ${week.block.number}: ${week.block.name}` : ''}
-      </Kicker>
-      <h2 className="mt-1 font-display text-[1.75rem] leading-tight">{week.phase} week</h2>
-      <p className="text-muted">
-        {dateRange(week.start, week.end)}
-        {week.from_calendar ? ' · from your Google Calendar' : ''}
+    <Section title="This week">
+      <p className="num">
+        <span className="font-display text-[1.75rem]">{week.done_km}</span>
+        <span className="text-soft">
+          {' '}
+          of {week.target_km != null ? km(week.target_km) : '–'} run, {dateRange(week.start, week.end)}
+          {week.from_calendar ? ', from your Google Calendar' : ''}
+        </span>
       </p>
-
-      <div className="mt-3">
-        <p>
-          <span className="font-display text-[1.75rem] num">{week.done_km}</span>
-          <span className="text-muted"> of {week.target_km != null ? km(week.target_km) : '—'} run</span>
-        </p>
-        {share != null ? (
-          <div
-            className="mt-1 h-2 overflow-hidden rounded-full bg-raised"
-            role="progressbar"
-            aria-label="Running this week"
-            aria-valuenow={Math.round(share)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-run" style={{ width: `${share}%` }} />
-          </div>
-        ) : null}
-      </div>
-
-      <ol className="mt-4 space-y-1">
+      {share != null ? (
+        <div
+          className="mt-1 h-2 overflow-hidden rounded-full bg-raised"
+          role="progressbar"
+          aria-label="Running this week"
+          aria-valuenow={Math.round(share)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="h-full rounded-full bg-run" style={{ width: `${share}%` }} />
+        </div>
+      ) : null}
+      <ol className="mt-4 divide-y divide-hairline">
         {week.days.map((d) => (
           <DayRow key={d.date} d={d} />
         ))}
       </ol>
-      {week.suggestions.length ? (
-        <>
-          <p className="label mt-5 text-muted">Suggestions for this week</p>
-          <Points items={week.suggestions} />
-        </>
-      ) : null}
-    </Card>
+      {week.suggestions.length ? <Points items={week.suggestions} /> : null}
+    </Section>
   )
 }
 
@@ -200,21 +181,22 @@ function DayRow({ d }: { d: PlanDay }) {
   const s = STATUS[d.status]
   const Icon = s.icon
   const sub = d.status === 'done' && d.actual ? `Did: ${d.actual}` : d.detail
+  const today = d.status === 'today'
   return (
-    <li className={`flex gap-3 rounded-[14px] px-3 py-2.5 ${d.status === 'today' ? 'bg-raised' : ''}`}>
-      <Icon aria-label={s.label} className={`mt-0.5 size-6 shrink-0 ${s.cls}`} strokeWidth={2.2} />
-      <div className="min-w-0">
+    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)_1.5rem] gap-x-3 py-3">
+      <span className={`justify-self-start ${today ? 'h-6 rounded-full bg-ink px-2 font-semibold text-night' : 'text-soft'}`}>
+        {dayLabel(d.date).slice(0, 3)}
+      </span>
+      <div>
         <p>
-          <span className="label mr-2 text-muted">{dayLabel(d.date).split(' ').slice(0, 2).join(' ')}</span>
           <span className="font-semibold">{d.title}</span>
-          {d.km ? <span className="text-muted num"> · {km(d.km)}</span> : null}
+          {d.km ? <span className="text-soft num">, {km(d.km)}</span> : null}
         </p>
-        {sub ? <p className="text-muted">{sub}</p> : null}
-        {d.status === 'missed' && d.actual ? <p className="text-muted">Did instead: {d.actual}</p> : null}
-        {d.flexible && d.status !== 'done' ? (
-          <p className="text-muted">Friday or Saturday; rest on the other day.</p>
-        ) : null}
+        {sub ? <p className="text-soft">{sub}</p> : null}
+        {d.status === 'missed' && d.actual ? <p className="text-soft">Did instead: {d.actual}</p> : null}
+        {d.flexible && d.status !== 'done' ? <p className="text-soft">Friday or Saturday; rest on the other day.</p> : null}
       </div>
+      <Icon aria-label={s.label} className={`mt-0.5 size-6 ${s.cls}`} strokeWidth={2.2} />
     </li>
   )
 }
@@ -233,12 +215,9 @@ function CalendarCard({ plan, onWritten }: { plan: Loaded; onWritten: () => void
 
   if (!cal.read) {
     return (
-      <Card>
-        <Kicker>Google Calendar</Kicker>
-        <p className="mt-2 text-muted">
-          Calendar isn't connected here, so the plan can't be sent from this copy of the app.
-        </p>
-      </Card>
+      <Fold icon={CalendarCheck2} title="Send to Google Calendar" sub="Not connected in this copy of the app">
+        <p className="text-soft">Calendar isn't connected here, so the plan can't be sent from this copy of the app.</p>
+      </Fold>
     )
   }
 
@@ -266,12 +245,8 @@ function CalendarCard({ plan, onWritten }: { plan: Loaded; onWritten: () => void
   }
 
   return (
-    <Card>
-      <div className="flex items-center gap-2">
-        <CalendarCheck2 aria-hidden className="size-5 text-muted" />
-        <Kicker>Send the plan to Google Calendar</Kicker>
-      </div>
-      <p className="mt-2 text-muted">
+    <Fold icon={CalendarCheck2} title="Send to Google Calendar" sub="Put the plan's sessions in your calendar">
+      <p className="text-soft">
         One event per training day. Your existing event on that day is updated in place; nothing is ever
         deleted. Preview first: nothing is written until you press Write.
       </p>
@@ -325,7 +300,7 @@ function CalendarCard({ plan, onWritten }: { plan: Loaded; onWritten: () => void
         type="button"
         onClick={runPreview}
         disabled={busy !== null}
-        className="mt-4 h-12 w-full rounded-[14px] bg-raised font-semibold disabled:text-muted"
+        className="mt-4 h-12 w-full rounded-[14px] bg-raised font-semibold disabled:text-soft"
       >
         {busy === 'preview' ? 'Reading your calendar…' : 'Preview changes'}
       </button>
@@ -354,130 +329,116 @@ function CalendarCard({ plan, onWritten }: { plan: Loaded; onWritten: () => void
           onCancel={() => setPreview(null)}
         />
       ) : null}
-    </Card>
+    </Fold>
   )
 }
-
 
 // --- the full program --------------------------------------------------------------------
 
-function Section({ title, sub, children, open = false }: { title: string; sub?: string; children: ReactNode; open?: boolean }) {
-  return (
-    <details open={open} className="group rounded-[20px] bg-surface">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3">
-        <span>
-          <span className="font-semibold">{title}</span>
-          {sub ? <span className="block text-muted">{sub}</span> : null}
-        </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 text-muted transition group-open:rotate-180" />
-      </summary>
-      <div className="px-5 pb-5">{children}</div>
-    </details>
-  )
-}
-
 function ProgramSections({ program }: { program: Loaded['program'] }) {
   return (
-    <div className="space-y-3">
-      <p className="label px-1 pt-2 text-muted">The full program</p>
+    <Section title="The full program">
       {program.notes.length ? (
-        <Section title="Notes">
+        <Fold title="Notes">
           <ul className="list-disc space-y-1 pl-5">
             {program.notes.map((n, i) => (
               <li key={i}>{n}</li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
       {program.paces.length ? (
-        <Section title="Paces & effort">
+        <Fold title="Paces & effort">
           <ul className="space-y-3">
             {program.paces.map((p) => (
               <li key={p.type}>
                 <p className="font-semibold">
-                  {p.type} <span className="font-normal text-muted num">· {p.pace} · RPE {p.rpe}</span>
+                  {p.type} <span className="font-normal text-soft num">{p.pace}, effort {p.rpe}</span>
                 </p>
-                <p className="text-muted">{p.purpose}</p>
+                <p className="text-soft">{p.purpose}</p>
               </li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
       {program.weekly_structure.length ? (
-        <Section title="Weekly structure">
+        <Fold title="Weekly structure">
           <ul className="space-y-1">
             {program.weekly_structure.map((d, i) =>
               d.kind === 'header' ? (
-                <li key={i} className={`label text-sunrise ${i ? 'pt-2' : ''}`}>
+                <li key={i} className={`font-semibold ${i ? 'pt-3' : ''}`}>
                   {d.day}
                 </li>
               ) : (
                 <li key={i}>
-                  <span className="font-semibold">{d.day}</span> <span className="text-muted">· {d.session}</span>
+                  <span className="font-semibold">{d.day}</span> <span className="text-soft">{d.session}</span>
                 </li>
               ),
             )}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
       {program.blocks.map((b) => {
         const current = b.weeks.some((w) => w.state === 'current')
         const first = b.weeks[0]?.week
         const last = b.weeks[b.weeks.length - 1]?.week
         return (
-          <Section key={b.number} title={`Block ${b.number}: ${b.name}`} sub={`Weeks ${first}–${last} · ${b.goal}`} open={current}>
+          <Fold key={b.number} title={`Block ${b.number}: ${b.name}`} sub={`Weeks ${first} to ${last}. ${b.goal}`} open={current}>
             <ol className="space-y-2">
               {b.weeks.map((w) => (
                 <li
                   key={w.week}
-                  className={`rounded-[14px] px-3 py-2.5 ${w.state === 'current' ? 'bg-raised' : ''} ${w.state === 'past' ? 'text-muted' : ''}`}
+                  className={`rounded-[14px] px-3 py-2.5 ${w.state === 'current' ? 'bg-raised' : ''} ${w.state === 'past' ? 'text-soft' : ''}`}
                 >
                   <p className="font-semibold">
-                    Week {w.week} · {dateRange(w.start, w.end)}
-                    {w.total_km ? <span className="font-normal num"> · {km(w.total_km)}</span> : null}
-                    {w.state === 'current' ? <span className="label ml-2 text-sunrise">This week</span> : null}
+                    Week {w.week}
+                    <span className="font-normal text-soft num">
+                      , {dateRange(w.start, w.end)}
+                      {w.total_km ? `, ${km(w.total_km)}` : ''}
+                    </span>
+                    {w.state === 'current' ? <span className="ml-2 rounded-full bg-ink px-2 text-[0.8125rem] text-night">This week</span> : null}
                   </p>
-                  <p className="text-muted">{w.phase}</p>
+                  <p className="text-soft">{w.phase}</p>
                   <ul className="mt-1 space-y-0.5">
                     {[w.quality, w.easy, w.long].map((text, i) => (
                       <li key={i}>
-                        <span className="label mr-1 text-muted">{w.labels[i]}</span> {text}
+                        <span className="label mr-1 text-soft">{w.labels[i]}</span> {text}
                       </li>
                     ))}
                   </ul>
                 </li>
               ))}
             </ol>
-          </Section>
+          </Fold>
         )
       })}
       {program.race_week.length ? (
-        <Section title="Race week">
+        <Fold title="Race week">
           <ul className="space-y-1">
             {program.race_week.map((r) => (
               <li key={r.date}>
-                <span className="font-semibold">{dayLabel(r.date)}</span> <span className="text-muted">· {r.plan}</span>
+                <span className="font-semibold">{dayLabel(r.date)}</span> <span className="text-soft">{r.plan}</span>
               </li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
       {program.race_strategy.length ? (
-        <Section title="Race strategy" sub={program.race_note ?? undefined}>
+        <Fold title="Race strategy" sub={program.race_note ?? undefined}>
           <ul className="space-y-3">
             {program.race_strategy.map((r) => (
               <li key={r.segment}>
                 <p className="font-semibold">
-                  {r.segment} <span className="font-normal text-muted num">· {r.pace}</span>
+                  {r.segment} <span className="font-normal text-soft num">{r.pace}</span>
                 </p>
-                <p className="text-muted">{r.guidance}</p>
+                <p className="text-soft">{r.guidance}</p>
               </li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
       {program.success_signs.length ? (
-        <Section title="Signs you're ready">
+        <Fold title="Signs you're ready">
           <ul className="space-y-1">
             {program.success_signs.map((s, i) => (
               <li key={i} className="flex gap-2">
@@ -486,8 +447,8 @@ function ProgramSections({ program }: { program: Loaded['program'] }) {
               </li>
             ))}
           </ul>
-        </Section>
+        </Fold>
       ) : null}
-    </div>
+    </Section>
   )
 }

@@ -283,7 +283,7 @@ def _goal(
     }
 
 
-def _week_days(days: list[DayPlan]) -> list[dict[str, Any]]:
+def week_strip(days: list[DayPlan]) -> list[dict[str, Any]]:
     """The week strip. The long run "Friday or Saturday" is one session, so it is drawn once:
     where it was done, else today, else on the first of the two days."""
     either = [d for d in days if d.session.flexible and d.status != "rest"]
@@ -323,7 +323,7 @@ def _week(program: Program | None, view: WeekPlanView | None, today: date) -> di
         "done_km": view.done_km if view is not None else None,
         "target_km": view.target_km if view is not None else None,
         "plan_pct": plan_progress_pct(program, today),
-        "days": _week_days(view.days) if view is not None else [],
+        "days": week_strip(view.days) if view is not None else [],
     }
 
 

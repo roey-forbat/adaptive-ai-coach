@@ -1,6 +1,6 @@
 # Project journey: what we built and why
 
-This is a plain-language account of how the Adaptive AI Coach came together over three days, 2026-11-17 to 2026-11-19. It covers the decisions made along the way, the problems we hit, and how each one was solved. The technical reference is in the other docs; this page is the story.
+This is a plain-language account of how the Adaptive AI Coach came together: the first version in three days (2026-11-17 to 2026-11-19), then versions 2 to 4 up to 2026-12-23. It covers the decisions made along the way, the problems we hit, and how each one was solved. The technical reference is in the other docs; this page is the story.
 
 ## Ground rules (set on day one, kept throughout)
 
@@ -101,14 +101,28 @@ Problems along the way:
 
 ---
 
+## Versions 2 to 4 (2026-11-30 → 12-23): from a dashboard to a coach
+
+**18. A real phone app (v2, 30 Nov to 1 Dec).** A written product brief, a design system and a UX audit came first. Then a React app replaced the Streamlit dashboard in the cloud, with the same rules behind it. New: training load (descriptive), a race prediction labelled as an estimate, plan-change suggestions that never add intensity, and phone notifications.
+
+**19. The coach makes the plan (v3, 10 Dec).** It builds a 10K, half or marathon plan from recent running, and never raises weekly distance by more than 10%. When tests or missed weeks change the picture, it proposes an update; nothing changes without a click, and there is an Undo for 7 days.
+
+**20. Injuries and flexibility (19 Dec).** An injury period with a gradual return, a lighter option for tired days, cross-training, workout files for the watch, and a chat page on the owner's own Claude plan that can only propose changes.
+
+**21. Depth (22 Dec).** One run in detail, strength by exercise, the last 12 months, and a warning before the Garmin key expires.
+
+**22. Horizon (v4, 23 Dec).** Three design directions were drawn on demo data and one was chosen: every screen opens with a skyline made of its own data. *Problem:* one separate hill per week looked like a comb. *Fix:* the weeks became one mountain range, found by looking at screenshots rather than code.
+
+---
+
 ## Where it stands
 
 | | |
 |---|---|
 | Runs on | Google Cloud (Cloud Run + IAP), Neon Postgres. About $0/month. |
-| Daily rhythm | 05:25 brief · 17:30 check-in · Saturday 20:05 review · 03:00 sync + backup |
-| Code | ~11k lines of Python in `src/`, ~4.4k lines of tests (about 390 tests, all on synthetic data) |
-| Next | Multi-user: anyone connects their Garmin and gets a personalized plan for their race |
+| Daily rhythm | 05:30 brief · 17:30 check-in · Saturday 17:30 review · nightly sync + backup |
+| Code | ~23k lines of Python in `src/`, ~7k lines in the phone app, ~12k lines of tests (about 1,100, all on synthetic data) |
+| Next | A "run your own coach" kit, so other people can each run their own copy |
 
 ## Lessons worth keeping
 

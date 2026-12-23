@@ -39,7 +39,7 @@ export default function DayPicker({ days, onChange }: { days: TrainingDays; onCh
                     type="button"
                     aria-pressed={on}
                     onClick={() => onChange({ ...days, [r.key]: m.mark })}
-                    className={`h-12 rounded-[14px] font-semibold ${on ? 'bg-sunrise text-on-sunrise' : 'bg-raised text-muted'}`}
+                    className={`h-12 rounded-[14px] font-semibold ${on ? 'bg-ink text-night' : 'bg-raised text-soft'}`}
                   >
                     {m.label}
                   </button>

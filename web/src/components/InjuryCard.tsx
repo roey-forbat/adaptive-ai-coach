@@ -3,7 +3,7 @@ import { HeartPulse } from 'lucide-react'
 import { cancelInjury, injuryBack, loadInjury, saveInjury } from '../lib/api'
 import { dayLabel } from '../lib/format'
 import type { Injury } from '../lib/types'
-import { Card, Field, INPUT, Kicker } from './ui'
+import { Field, Fold, INPUT } from './ui'
 
 function iso(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0')
@@ -64,13 +64,17 @@ export default function InjuryCard({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <Card>
-      <div className="flex items-center gap-2">
-        <HeartPulse aria-hidden className="size-5 text-caution" />
-        <Kicker>Injury</Kicker>
-      </div>
-      {open ? (
-        <div className="mt-3 space-y-3">
+    <Fold
+      icon={HeartPulse}
+      title={p ? 'Injury period' : "I'm injured"}
+      sub={p ? `${dayLabel(p.start)} to ${dayLabel(p.end)}${p.note ? `, ${p.note}` : ''}` : 'Runs become cross-training or rest'}
+      open={p != null}
+    >
+      {open || !p ? (
+        <div className="space-y-3">
+          {!p ? (
+            <p className="text-soft">Set the dates. After the last one, two easier weeks bring you back to the plan.</p>
+          ) : null}
           <Field label="Injured since">
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={INPUT} />
           </Field>
@@ -100,25 +104,23 @@ export default function InjuryCard({ onChanged }: { onChanged: () => void }) {
           >
             {busy ? 'Saving…' : 'Save'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false)
-              setError(null)
-            }}
-            className="h-12 w-full rounded-[14px] font-semibold text-muted"
-          >
-            Cancel
-          </button>
+          {p ? (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                setError(null)
+              }}
+              className="h-12 w-full rounded-[14px] font-semibold text-soft"
+            >
+              Cancel
+            </button>
+          ) : null}
         </div>
-      ) : p ? (
+      ) : (
         <>
-          <p className="mt-2 font-semibold">
-            {dayLabel(p.start)} to {dayLabel(p.end)}
-            {p.note ? ` · ${p.note}` : ''}
-          </p>
-          <p className="mt-1 text-muted">{p.summary}</p>
-          <p className="mt-1 text-muted">
+          <p>{p.summary}</p>
+          <p className="mt-1 text-soft">
             See a physiotherapist for sharp pain, swelling, pain at rest or pain that changes how you walk.
           </p>
           {error ? (
@@ -144,22 +146,13 @@ export default function InjuryCard({ onChanged }: { onChanged: () => void }) {
               type="button"
               disabled={busy}
               onClick={() => void run(cancelInjury)}
-              className="h-12 rounded-[14px] font-semibold text-muted disabled:opacity-50"
+              className="h-12 rounded-[14px] font-semibold text-soft disabled:opacity-50"
             >
               Remove
             </button>
           </div>
         </>
-      ) : (
-        <>
-          <p className="mt-2 text-muted">
-            Injured? Set the dates: runs become cross-training or rest, then two easier weeks bring you back.
-          </p>
-          <button type="button" onClick={edit} className="mt-3 h-12 w-full rounded-[14px] bg-raised font-semibold">
-            I'm injured
-          </button>
-        </>
       )}
-    </Card>
+    </Fold>
   )
 }
